@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M&A Quality of Earnings & Monte Carlo EBITDA Risk Simulator</title>
+  <style>
+    :root {
+      --bg-primary: #0a0f1d;
+      --bg-secondary: #11192e;
+      --bg-card: #18233c;
+      --border: #243556;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #f43f5e;
+      --accent-purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .title { font-size: 24px; font-weight: 800; color: #fff; margin-top: 6px; }
+    .subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+    
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .metric-title { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-value { font-size: 26px; font-weight: 800; color: #fff; margin-top: 6px; }
+    .metric-sub { font-size: 12px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+    .pos { color: var(--accent-green); }
+    .neg { color: var(--accent-rose); }
+    .neu { color: var(--accent-blue); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    /* Chart SVG */
+    .chart-container {
+      width: 100%;
+      height: 280px;
+      position: relative;
+    }
+    svg { width: 100%; height: 100%; overflow: visible; }
+    
+    /* Table styling */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    th { text-align: left; padding: 10px; background: rgba(255,255,255,0.03); color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    td { padding: 10px; border-bottom: 1px solid var(--border); }
+    .conf-pill {
+      padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 10px;
+    }
+    .conf-high { background: rgba(52, 211, 153, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+    .conf-mid { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid var(--accent-amber); }
+
+    /* Control Inputs */
+    .control-row {
+      margin-bottom: 14px;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+    .btn-run {
+      width: 100%;
+      padding: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .btn-run:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div style="padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px;">
+    <a href="../index.html" style="color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; font-family: -apple-system, sans-serif;">&larr; Return to Investor Showcase</a>
+  </div>
+
+
+  <div class="header">
+    <div>
+      <span class="badge">Target M&A Financial Diligence</span>
+      <h1 class="title">Quality of Earnings (QoE) & EBITDA Waterfall Bridge</h1>
+      <p class="subtitle">Normalized Enterprise Valuation Engine & Monte Carlo Downside Risk Simulator</p>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 12px; color: var(--text-muted);">Deal Target: Horizon Tech SaaS (Pty)</div>
+      <div style="font-size: 14px; font-weight: 700; color: var(--accent-green); margin-top: 4px;">Enterprise Valuation: $112,200,000 (11.0x Multiple)</div>
+    </div>
+  </div>
+
+  <div class="grid-metrics">
+    <div class="metric-card">
+      <div class="metric-title">Reported LTM Revenue</div>
+      <div class="metric-value">$42.50M</div>
+      <div class="metric-sub neu">Verified GAAP Audited</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Reported EBITDA</div>
+      <div class="metric-value">$8.20M</div>
+      <div class="metric-sub neu">19.29% Margin Baseline</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Net QoE Adjustments</div>
+      <div class="metric-value" style="color: var(--accent-green);">+$2.00M</div>
+      <div class="metric-sub pos">+24.39% Bridge Uplift</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Target Adjusted EBITDA</div>
+      <div class="metric-value" style="color: var(--accent-blue);">$10.20M</div>
+      <div class="metric-sub pos">24.00% Pro-Forma Margin</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- WATERFALL BRIDGE CHART -->
+    <div class="card">
+      <div class="card-title">
+        <span>Quality of Earnings EBITDA Bridge (in $M)</span>
+        <span style="font-size: 12px; color: var(--text-muted);">Step-by-step audit adjustments</span>
+      </div>
+      <div class="chart-container" id="waterfall-container">
+        <svg viewBox="0 0 650 260" id="waterfall-svg">
+          <!-- Baseline horizontal guide lines -->
+          <line x1="40" y1="210" x2="620" y2="210" stroke="#243556" stroke-width="1" />
+          <line x1="40" y1="150" x2="620" y2="150" stroke="#243556" stroke-width="1" stroke-dasharray="3,3" />
+          <line x1="40" y1="90" x2="620" y2="90" stroke="#243556" stroke-width="1" stroke-dasharray="3,3" />
+          <line x1="40" y1="30" x2="620" y2="30" stroke="#243556" stroke-width="1" stroke-dasharray="3,3" />
+
+          <!-- Y-axis values -->
+          <text x="32" y="214" fill="#94a3b8" font-size="10" text-anchor="end">$0M</text>
+          <text x="32" y="154" fill="#94a3b8" font-size="10" text-anchor="end">$4M</text>
+          <text x="32" y="94" fill="#94a3b8" font-size="10" text-anchor="end">$8M</text>
+          <text x="32" y="34" fill="#94a3b8" font-size="10" text-anchor="end">$12M</text>
+
+          <!-- Bar 1: Reported EBITDA (8.2M) -> height = 8.2 * 15 = 123. y = 210 - 123 = 87 -->
+          <rect x="55" y="87" width="55" height="123" rx="4" fill="#38bdf8" />
+          <text x="82" y="80" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">$8.20M</text>
+          <text x="82" y="228" fill="#94a3b8" font-size="10" text-anchor="middle">Reported</text>
+
+          <!-- Bar 2: Patent Settlement (+0.65M) -> start at 8.2M (87), delta 9.75, end at 8.85M (77.25) -->
+          <rect x="145" y="77" width="55" height="10" rx="3" fill="#34d399" />
+          <text x="172" y="70" fill="#34d399" font-size="10" font-weight="700" text-anchor="middle">+$0.65M</text>
+          <text x="172" y="228" fill="#94a3b8" font-size="9" text-anchor="middle">Legal Settle</text>
+
+          <!-- Bar 3: Owner Discretionary (+0.82M) -> start at 8.85M (77), delta 12.3, end at 9.67M (64.7) -->
+          <rect x="235" y="65" width="55" height="12" rx="3" fill="#34d399" />
+          <text x="262" y="58" fill="#34d399" font-size="10" font-weight="700" text-anchor="middle">+$0.82M</text>
+          <text x="262" y="228" fill="#94a3b8" font-size="9" text-anchor="middle">Exec Comp</text>
+
+          <!-- Bar 4: Cloud Migration (+0.48M) -> start at 9.67M (65), delta 7.2, end at 10.15M (57.5) -->
+          <rect x="325" y="57" width="55" height="8" rx="3" fill="#34d399" />
+          <text x="352" y="50" fill="#34d399" font-size="10" font-weight="700" text-anchor="middle">+$0.48M</text>
+          <text x="352" y="228" fill="#94a3b8" font-size="9" text-anchor="middle">Cloud Migr</text>
+
+          <!-- Bar 5: AWS Synergies (+0.34M) -> start at 10.15M (58), delta 5.1, end at 10.49M (52.4) -->
+          <rect x="415" y="52" width="55" height="5" rx="2" fill="#34d399" />
+          <text x="442" y="45" fill="#34d399" font-size="10" font-weight="700" text-anchor="middle">+$0.34M</text>
+          <text x="442" y="228" fill="#94a3b8" font-size="9" text-anchor="middle">Synergies</text>
+
+          <!-- Bar 6: ASC 606 Deduction (-0.29M) -> start at 10.49M (52), delta 4.35 down, end at 10.20M (57) -->
+          <rect x="505" y="52" width="55" height="5" rx="2" fill="#f43f5e" />
+          <text x="532" y="45" fill="#f43f5e" font-size="10" font-weight="700" text-anchor="middle">-$0.29M</text>
+          <text x="532" y="228" fill="#94a3b8" font-size="9" text-anchor="middle">ASC 606</text>
+
+          <!-- Bar 7: Final Adjusted EBITDA (10.20M) -> height = 153. y = 210 - 153 = 57 -->
+          <rect x="585" y="57" width="50" height="153" rx="4" fill="#a855f7" />
+          <text x="610" y="50" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">$10.20M</text>
+          <text x="610" y="228" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">Adjusted</text>
+        </svg>
+      </div>
+
+      <!-- TABLE OF ADJUSTMENTS -->
+      <table>
+        <thead>
+          <tr>
+            <th>Adjustment Item</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Confidence</th>
+            <th style="text-align: right;">Impact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Patent Litigation Settlement (One-Off)</td>
+            <td><span class="pos">Add-Back</span></td>
+            <td>Non-Recurring</td>
+            <td><span class="conf-pill conf-high">95% Highly Defensible</span></td>
+            <td style="text-align: right; font-weight: 700;">+$650,000</td>
+          </tr>
+          <tr>
+            <td>Owner/Founder Discretionary Compensation</td>
+            <td><span class="pos">Add-Back</span></td>
+            <td>Owner Discretionary</td>
+            <td><span class="conf-pill conf-high">90% Radford Market Peg</span></td>
+            <td style="text-align: right; font-weight: 700;">+$820,000</td>
+          </tr>
+          <tr>
+            <td>Legacy ERP Cloud Migration Duplicate Run-Rate</td>
+            <td><span class="pos">Add-Back</span></td>
+            <td>Non-Recurring</td>
+            <td><span class="conf-pill conf-mid">88% Vendor Terminated</span></td>
+            <td style="text-align: right; font-weight: 700;">+$480,000</td>
+          </tr>
+          <tr>
+            <td>AWS Multi-Tenant Reserved Capacity Savings</td>
+            <td><span class="pos">Add-Back</span></td>
+            <td>Synergy Run-Rate</td>
+            <td><span class="conf-pill conf-mid">75% Buyer Contract</span></td>
+            <td style="text-align: right; font-weight: 700;">+$340,000</td>
+          </tr>
+          <tr>
+            <td>ASC 606 Professional Services Margin Normalization</td>
+            <td><span class="neg">Deduction</span></td>
+            <td>Accounting Alignment</td>
+            <td><span class="conf-pill conf-high">92% GAAP Verified</span></td>
+            <td style="text-align: right; font-weight: 700;">-$290,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- MONTE CARLO SIMULATOR CONTROLS & HISTOGRAM -->
+    <div class="card">
+      <div class="card-title">
+        <span>Monte Carlo Risk Simulator</span>
+        <span class="badge" style="background: rgba(168,85,247,0.15); color: var(--accent-purple); border-color: rgba(168,85,247,0.3);">5,000 Runs</span>
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>Revenue Volatility (σ)</span>
+          <span id="rev-vol-label">8.0%</span>
+        </div>
+        <input type="range" id="rev-vol" min="2" max="20" value="8" step="0.5" oninput="updateSimulation()">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>Margin Contraction Shock</span>
+          <span id="margin-shock-label">-1.5%</span>
+        </div>
+        <input type="range" id="margin-shock" min="-5" max="2" value="-1.5" step="0.5" oninput="updateSimulation()">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>Synergy Haircut Multiplier</span>
+          <span id="synergy-haircut-label">1.0x</span>
+        </div>
+        <input type="range" id="synergy-haircut" min="0.2" max="1.5" value="1.0" step="0.1" oninput="updateSimulation()">
+      </div>
+
+      <!-- Histogram distribution SVG -->
+      <div style="height: 140px; margin: 15px 0;" id="histogram-container">
+        <svg viewBox="0 0 350 120" id="hist-svg">
+          <!-- Dynamic bars rendered by JS -->
+        </svg>
+      </div>
+
+      <div style="background: rgba(0,0,0,0.25); border-radius: 8px; padding: 12px; font-size: 11px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <span style="color: var(--text-muted);">Mean Simulated EBITDA:</span>
+          <span style="font-weight: 700;" id="sim-mean">$9.88M</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <span style="color: var(--text-muted);">95% Value at Risk (VaR):</span>
+          <span style="font-weight: 700; color: var(--accent-rose);" id="sim-var">$1.42M</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+          <span style="color: var(--text-muted);">95% Expected Shortfall (CVaR):</span>
+          <span style="font-weight: 700; color: var(--accent-rose);" id="sim-cvar">$1.78M</span>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <span style="color: var(--text-muted);">Downside Hurdle Risk (< $8.2M):</span>
+          <span style="font-weight: 700; color: var(--accent-amber);" id="sim-prob">4.8%</span>
+        </div>
+      </div>
+
+      <button class="btn-run" onclick="updateSimulation()">Run Re-Sample Engine</button>
+    </div>
+  </div>
+
+  <script>
+    function updateSimulation() {
+      const revVol = parseFloat(document.getElementById('rev-vol').value);
+      const marginShock = parseFloat(document.getElementById('margin-shock').value);
+      const haircut = parseFloat(document.getElementById('synergy-haircut').value);
+
+      document.getElementById('rev-vol-label').innerText = revVol.toFixed(1) + '%';
+      document.getElementById('margin-shock-label').innerText = (marginShock > 0 ? '+' : '') + marginShock.toFixed(1) + '%';
+      document.getElementById('synergy-haircut-label').innerText = haircut.toFixed(1) + 'x';
+
+      // Re-sample 1000 quick iterations client-side for dynamic rendering
+      const iters = 1000;
+      const results = [];
+      const baseRev = 42.5;
+      const baseMargin = 8.2 / 42.5;
+      const baseAdjustments = (0.65*0.95 + 0.82*0.90 + 0.48*0.88 + 0.34*0.75*haircut - 0.29*0.92);
+
+      for (let i = 0; i < iters; i++) {
+        // Box-muller transform
+        let u1 = Math.random(), u2 = Math.random();
+        let z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        let z1 = Math.sqrt(-2.0 * Math.log(u1)) * Math.sin(2.0 * Math.PI * u2);
+
+        let simRev = baseRev * (1.0 + z0 * (revVol / 100.0));
+        let simMargin = baseMargin + (marginShock / 100.0) + (z1 * 0.02);
+        let simEbitda = simRev * simMargin + baseAdjustments * (0.8 + Math.random() * 0.35);
+        results.push(simEbitda);
+      }
+
+      results.sort((a,b) => a - b);
+      const mean = results.reduce((a,b) => a+b, 0) / iters;
+      const p05 = results[Math.floor(iters * 0.05)];
+      const tail5 = results.slice(0, Math.floor(iters * 0.05));
+      const tailAvg = tail5.reduce((a,b) => a+b, 0) / tail5.length;
+      const var95 = Math.max(0, 10.20 - p05);
+      const cvar95 = Math.max(0, 10.20 - tailAvg);
+      const belowHurdle = results.filter(x => x < 8.2).length / iters;
+
+      document.getElementById('sim-mean').innerText = '$' + mean.toFixed(2) + 'M';
+      document.getElementById('sim-var').innerText = '$' + var95.toFixed(2) + 'M';
+      document.getElementById('sim-cvar').innerText = '$' + cvar95.toFixed(2) + 'M';
+      document.getElementById('sim-prob').innerText = (belowHurdle * 100).toFixed(1) + '%';
+
+      // Render SVG distribution histogram
+      const histSvg = document.getElementById('hist-svg');
+      const minV = results[0];
+      const maxV = results[results.length - 1];
+      const numBins = 24;
+      const binWidth = (maxV - minV) / numBins;
+      const bins = new Array(numBins).fill(0);
+
+      results.forEach(x => {
+        let b = Math.min(numBins - 1, Math.floor((x - minV) / binWidth));
+        bins[b]++;
+      });
+
+      const maxCount = Math.max(...bins);
+      let svgContent = '';
+      const chartWidth = 330;
+      const chartHeight = 90;
+      const barW = chartWidth / numBins - 2;
+
+      bins.forEach((cnt, idx) => {
+        let barH = (cnt / maxCount) * chartHeight;
+        let x = 10 + idx * (barW + 2);
+        let y = 100 - barH;
+        let binMid = minV + idx * binWidth;
+        let color = binMid < 8.2 ? '#f43f5e' : (binMid < 9.5 ? '#fbbf24' : '#38bdf8');
+        svgContent += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="2" fill="${color}" opacity="0.85" />`;
+      });
+
+      // Hurdle threshold dashed line
+      let hurdleX = 10 + ((8.2 - minV) / (maxV - minV)) * chartWidth;
+      if (hurdleX >= 10 && hurdleX <= 340) {
+        svgContent += `<line x1="${hurdleX}" y1="10" x2="${hurdleX}" y2="105" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="3,3" />`;
+        svgContent += `<text x="${hurdleX + 2}" y="20" fill="#f43f5e" font-size="8" font-weight="700">Hurdle $8.2M</text>`;
+      }
+
+      histSvg.innerHTML = svgContent;
+    }
+
+    // Initialize on load
+    updateSimulation();
+  </script>
+</body>
+</html>

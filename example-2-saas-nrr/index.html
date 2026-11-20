@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B2B SaaS NRR Waterfall & Usage Billing Simulator</title>
+  <style>
+    :root {
+      --bg-primary: #090d16;
+      --bg-secondary: #0f172a;
+      --bg-card: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--accent-indigo);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+    .title { font-size: 24px; font-weight: 800; color: #fff; margin-top: 6px; }
+    .subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+    
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .metric-title { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+    .metric-value { font-size: 26px; font-weight: 800; color: #fff; margin-top: 6px; }
+    .metric-sub { font-size: 12px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+    .pos { color: var(--accent-emerald); }
+    .neg { color: var(--accent-rose); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    svg { width: 100%; height: 100%; overflow: visible; }
+
+    /* Control Inputs */
+    .control-row { margin-bottom: 14px; }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent-indigo);
+      cursor: pointer;
+    }
+
+    /* Cohort Matrix Table */
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+    th { text-align: left; padding: 8px; background: rgba(255,255,255,0.03); color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    td { padding: 8px; border-bottom: 1px solid var(--border); }
+    .heat-cell {
+      text-align: center; font-weight: 700; border-radius: 4px; padding: 4px;
+    }
+    .h-top { background: rgba(16, 185, 129, 0.25); color: #34d399; }
+    .h-mid { background: rgba(99, 102, 241, 0.25); color: #818cf8; }
+  </style>
+</head>
+<body>
+  <div style="padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px;">
+    <a href="../index.html" style="color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; font-family: -apple-system, sans-serif;">&larr; Return to Investor Showcase</a>
+  </div>
+
+
+  <div class="header">
+    <div>
+      <span class="badge">SaaS Revenue Analytics</span>
+      <h1 class="title">B2B Net Revenue Retention (NRR) & Graduated Billing Engine</h1>
+      <p class="subtitle">Cohort Retention Decomposition & Tiered Consumption Invoicing Simulator</p>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 12px; color: var(--text-muted);">Current Annualized ARR</div>
+      <div style="font-size: 18px; font-weight: 800; color: var(--accent-emerald); margin-top: 2px;">$33,570,000</div>
+    </div>
+  </div>
+
+  <div class="grid-metrics">
+    <div class="metric-card">
+      <div class="metric-title">Net Revenue Retention (NRR)</div>
+      <div class="metric-value" style="color: var(--accent-emerald);">117.4%</div>
+      <div class="metric-sub pos">+17.4% Net Expansion</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Gross Revenue Retention (GRR)</div>
+      <div class="metric-value">94.8%</div>
+      <div class="metric-sub" style="color: var(--text-muted);">Annual Churn: 5.2%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">LTM Expansion ARR</div>
+      <div class="metric-value" style="color: var(--accent-indigo);">+$12.30M</div>
+      <div class="metric-sub pos">Upsell / Usage Driven</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Annual Gross Churn</div>
+      <div class="metric-value" style="color: var(--accent-rose);">-$1.61M</div>
+      <div class="metric-sub neg">Voluntary + Involuntary</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- NRR WATERFALL CHART -->
+    <div class="card">
+      <div class="card-title">
+        <span>Annualized ARR Bridge ($M)</span>
+        <span style="font-size: 12px; color: var(--text-muted);">Decomposition of ARR Dynamics</span>
+      </div>
+      <div style="height: 260px;">
+        <svg viewBox="0 0 650 240">
+          <!-- Guide lines -->
+          <line x1="40" y1="200" x2="620" y2="200" stroke="#334155" stroke-width="1" />
+          <line x1="40" y1="140" x2="620" y2="140" stroke="#334155" stroke-width="1" stroke-dasharray="3,3" />
+          <line x1="40" y1="80" x2="620" y2="80" stroke="#334155" stroke-width="1" stroke-dasharray="3,3" />
+          <line x1="40" y1="20" x2="620" y2="20" stroke="#334155" stroke-width="1" stroke-dasharray="3,3" />
+
+          <text x="32" y="204" fill="#94a3b8" font-size="10" text-anchor="end">$0M</text>
+          <text x="32" y="144" fill="#94a3b8" font-size="10" text-anchor="end">$10M</text>
+          <text x="32" y="84" fill="#94a3b8" font-size="10" text-anchor="end">$20M</text>
+          <text x="32" y="24" fill="#94a3b8" font-size="10" text-anchor="end">$30M</text>
+
+          <!-- Starting ARR ($18.5M) -> height = 18.5 * 6 = 111. y = 200 - 111 = 89 -->
+          <rect x="55" y="89" width="55" height="111" rx="4" fill="#6366f1" />
+          <text x="82" y="80" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">$18.50M</text>
+          <text x="82" y="218" fill="#94a3b8" font-size="10" text-anchor="middle">Starting ARR</text>
+
+          <!-- Expansion (+$12.3M) -> from 18.5 (89) up by 73.8 to 30.8 (15.2) -->
+          <rect x="150" y="15" width="55" height="74" rx="4" fill="#10b981" />
+          <text x="177" y="10" fill="#10b981" font-size="10" font-weight="700" text-anchor="middle">+$12.30M</text>
+          <text x="177" y="218" fill="#94a3b8" font-size="10" text-anchor="middle">Expansion</text>
+
+          <!-- Contraction (-$2.3M) -> down 13.8 from 15.2 to 29.0 -->
+          <rect x="245" y="15" width="55" height="14" rx="3" fill="#f59e0b" />
+          <text x="272" y="10" fill="#f59e0b" font-size="10" font-weight="700" text-anchor="middle">-$2.31M</text>
+          <text x="272" y="218" fill="#94a3b8" font-size="10" text-anchor="middle">Contraction</text>
+
+          <!-- Churn (-$1.61M) -> down 9.6 from 29.0 to 38.6 -->
+          <rect x="340" y="29" width="55" height="10" rx="3" fill="#f43f5e" />
+          <text x="367" y="24" fill="#f43f5e" font-size="10" font-weight="700" text-anchor="middle">-$1.61M</text>
+          <text x="367" y="218" fill="#94a3b8" font-size="10" text-anchor="middle">Churn</text>
+
+          <!-- Retained Subtotal ($26.88M) -> height = 161. y = 200 - 161 = 39 -->
+          <rect x="435" y="39" width="55" height="161" rx="4" fill="#06b6d4" />
+          <text x="462" y="32" fill="#06b6d4" font-size="10" font-weight="700" text-anchor="middle">$26.88M</text>
+          <text x="462" y="218" fill="#94a3b8" font-size="10" text-anchor="middle">Net Retained</text>
+
+          <!-- New Logo ARR (+$6.69M) -> height = 40.1 -->
+          <rect x="525" y="0" width="55" height="40" rx="3" fill="#10b981" />
+          <text x="552" y="0" fill="#10b981" font-size="10" font-weight="700" text-anchor="middle">+$6.69M</text>
+          <text x="552" y="218" fill="#94a3b8" font-size="10" text-anchor="middle">New Logos</text>
+
+          <!-- Ending ARR ($33.57M) -> height = 201. y = 200 - 201 = -1 -->
+          <rect x="605" y="0" width="40" height="200" rx="4" fill="#a855f7" />
+          <text x="625" y="0" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">$33.57M</text>
+          <text x="625" y="218" fill="#94a3b8" font-size="9" text-anchor="middle">Ending</text>
+        </svg>
+      </div>
+
+      <!-- Cohort Matrix -->
+      <div style="margin-top: 10px; font-weight: 700; font-size: 13px; color: #fff;">Quarterly Cohort Net Retention Matrix</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Cohort</th>
+            <th>Starting ARR</th>
+            <th>Month 3</th>
+            <th>Month 6</th>
+            <th>Month 9</th>
+            <th>Month 12</th>
+            <th>Current Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight: 700;">2023-Q4</td>
+            <td>$3,200,000</td>
+            <td><div class="heat-cell h-mid">104.2%</div></td>
+            <td><div class="heat-cell h-mid">109.8%</div></td>
+            <td><div class="heat-cell h-top">116.5%</div></td>
+            <td><div class="heat-cell h-top">122.4%</div></td>
+            <td class="pos" style="font-weight: 700;">Super-Expansion</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700;">2024-Q1</td>
+            <td>$4,150,000</td>
+            <td><div class="heat-cell h-mid">102.8%</div></td>
+            <td><div class="heat-cell h-top">111.4%</div></td>
+            <td><div class="heat-cell h-top">118.9%</div></td>
+            <td><div class="heat-cell h-top">-</div></td>
+            <td class="pos" style="font-weight: 700;">On Track</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700;">2024-Q2</td>
+            <td>$4,900,000</td>
+            <td><div class="heat-cell h-mid">105.1%</div></td>
+            <td><div class="heat-cell h-top">114.7%</div></td>
+            <td><div class="heat-cell h-top">-</div></td>
+            <td><div class="heat-cell h-top">-</div></td>
+            <td class="pos" style="font-weight: 700;">High Velocity</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- USAGE-BASED BILLING SIMULATOR -->
+    <div class="card">
+      <div class="card-title">
+        <span>Tiered Consumption Invoice Calculator</span>
+        <span class="badge">Live Simulator</span>
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>Monthly API Event Volume</span>
+          <span id="events-label" style="font-weight: 700; color: var(--accent-cyan);">8,500,000</span>
+        </div>
+        <input type="range" id="events-slider" min="500000" max="30000000" value="8500000" step="250000" oninput="recalcInvoice()">
+      </div>
+
+      <div class="control-row">
+        <div class="control-label">
+          <span>Base Platform Commitment</span>
+          <span id="base-fee-label" style="font-weight: 700;">$4,500 / mo</span>
+        </div>
+        <input type="range" id="base-fee-slider" min="1500" max="10000" value="4500" step="500" oninput="recalcInvoice()">
+      </div>
+
+      <!-- INVOICE BREAKDOWN BOX -->
+      <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-top: 16px;">
+        <div style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 6px;">
+          Generated Invoice Line-Item Detail
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+          <span style="color: var(--text-muted);">Base Platform Fee (Includes 1M events):</span>
+          <span id="inv-base" style="font-weight: 600;">$4,500.00</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+          <span style="color: var(--text-muted);">Tier 1 (1M - 5M @ $0.0018/ev):</span>
+          <span id="inv-t1" style="font-weight: 600;">$7,200.00</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+          <span style="color: var(--text-muted);">Tier 2 (5M - 20M @ $0.0012/ev):</span>
+          <span id="inv-t2" style="font-weight: 600;">$4,200.00</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+          <span style="color: var(--text-muted);">Tier 3 (20M+ @ $0.0007/ev):</span>
+          <span id="inv-t3" style="font-weight: 600;">$0.00</span>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 13px; font-weight: 700; color: #fff;">Total Billed Amount:</span>
+          <span id="inv-total" style="font-size: 20px; font-weight: 800; color: var(--accent-emerald);">$15,900.00</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; font-size: 11px; color: var(--text-muted); line-height: 1.4;">
+        Pricing engine uses non-linear marginal brackets preventing sudden overage cliffs and guaranteeing continuous volume discounts.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function recalcInvoice() {
+      const events = parseFloat(document.getElementById('events-slider').value);
+      const baseFee = parseFloat(document.getElementById('base-fee-slider').value);
+
+      document.getElementById('events-label').innerText = events.toLocaleString();
+      document.getElementById('base-fee-label').innerText = '$' + baseFee.toLocaleString() + ' / mo';
+
+      const included = 1000000;
+      let billable = Math.max(0, events - included);
+
+      let t1 = 0, t2 = 0, t3 = 0;
+
+      // Tier 1: Next 4M units (1M to 5M)
+      if (billable > 0) {
+        let u1 = Math.min(billable, 4000000);
+        t1 = u1 * 0.0018;
+        billable -= u1;
+      }
+      // Tier 2: Next 15M units (5M to 20M)
+      if (billable > 0) {
+        let u2 = Math.min(billable, 15000000);
+        t2 = u2 * 0.0012;
+        billable -= u2;
+      }
+      // Tier 3: Unbounded 20M+
+      if (billable > 0) {
+        t3 = billable * 0.0007;
+      }
+
+      const total = baseFee + t1 + t2 + t3;
+
+      document.getElementById('inv-base').innerText = '$' + baseFee.toFixed(2);
+      document.getElementById('inv-t1').innerText = '$' + t1.toFixed(2);
+      document.getElementById('inv-t2').innerText = '$' + t2.toFixed(2);
+      document.getElementById('inv-t3').innerText = '$' + t3.toFixed(2);
+      document.getElementById('inv-total').innerText = '$' + total.toFixed(2);
+    }
+
+    recalcInvoice();
+  </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pharma Cold-Chain IoT Telemetry & Routing Engine</title>
+  <style>
+    :root {
+      --bg-primary: #070e17;
+      --bg-secondary: #0d1829;
+      --bg-card: #15243b;
+      --border: #1e3a5f;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .title { font-size: 24px; font-weight: 800; color: #fff; margin-top: 6px; }
+    .subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+    
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .metric-title { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+    .metric-value { font-size: 26px; font-weight: 800; color: #fff; margin-top: 6px; }
+    .metric-sub { font-size: 12px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+    .pos { color: var(--accent-emerald); }
+    .neg { color: var(--accent-rose); }
+    .neu { color: var(--accent-cyan); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    svg { width: 100%; height: 100%; overflow: visible; }
+
+    /* Waypoint Map SVG */
+    .map-box {
+      width: 100%;
+      height: 200px;
+      background: #08121f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+    th { text-align: left; padding: 8px; background: rgba(255,255,255,0.03); color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    td { padding: 8px; border-bottom: 1px solid var(--border); }
+    
+    .status-pill {
+      padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700; display: inline-block;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald); border: 1px solid var(--accent-emerald); }
+    .pill-amber { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); border: 1px solid var(--accent-amber); }
+  </style>
+</head>
+<body>
+  <div style="padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px;">
+    <a href="../index.html" style="color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; font-family: -apple-system, sans-serif;">&larr; Return to Investor Showcase</a>
+  </div>
+
+
+  <div class="header">
+    <div>
+      <span class="badge">Cold-Chain IoT Telemetry</span>
+      <h1 class="title">Biopharma Thermal Telemetry & Real-Time MKT Engine</h1>
+      <p class="subtitle">Multi-Stop Vaccine Transit Routing, Newton Decay Modeling & USP &lt;1079&gt; Compliance</p>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 12px; color: var(--text-muted);">Shipment ID: CC-EU-8841</div>
+      <div style="font-size: 14px; font-weight: 700; color: var(--accent-cyan); margin-top: 4px;">Batch: BNT162-LTM-09 (mRNA Biologics)</div>
+    </div>
+  </div>
+
+  <div class="grid-metrics">
+    <div class="metric-card">
+      <div class="metric-title">Mean Kinetic Temp (MKT)</div>
+      <div class="metric-value" style="color: var(--accent-emerald);">4.82&deg;C</div>
+      <div class="metric-sub pos">USP &lt;1079&gt; Certified (2&deg;C - 8&deg;C)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Payload Temp Extremes</div>
+      <div class="metric-value">4.1&deg;C / 5.9&deg;C</div>
+      <div class="metric-sub neu">Delta: 1.8&deg;C Over 214 km</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">IoT Sensor Battery</div>
+      <div class="metric-value" style="color: var(--accent-cyan);">96.8%</div>
+      <div class="metric-sub neu">BLE + LTE-M Active</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Transit Status</div>
+      <div class="metric-value" style="color: var(--accent-emerald);">DELIVERED</div>
+      <div class="metric-sub pos">0 Excursion Breaches</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- TEMPERATURE TIMELINE & GPS MAP -->
+    <div class="card">
+      <div class="card-title">
+        <span>Thermal Profile & Transit Exposure Timeline</span>
+        <span style="font-size: 12px; color: var(--text-muted);">Payload vs Ambient (&deg;C)</span>
+      </div>
+
+      <!-- Temperature Chart SVG -->
+      <div style="height: 220px; margin-bottom: 20px;">
+        <svg viewBox="0 0 650 200">
+          <!-- Safe Temperature Envelope (2C to 8C) -->
+          <!-- Y-axis: 0C at y=170, 10C at y=10. Scale: 16px per degree. 2C=138, 8C=42. Height=96 -->
+          <rect x="50" y="42" width="580" height="96" fill="rgba(16, 185, 129, 0.08)" stroke="rgba(16, 185, 129, 0.25)" stroke-dasharray="4,4" />
+          <text x="635" y="46" fill="#10b981" font-size="9" text-anchor="end">Safe Max (8&deg;C)</text>
+          <text x="635" y="134" fill="#10b981" font-size="9" text-anchor="end">Safe Min (2&deg;C)</text>
+
+          <!-- Grid lines -->
+          <line x1="50" y1="170" x2="630" y2="170" stroke="#1e3a5f" stroke-width="1" />
+          <line x1="50" y1="106" x2="630" y2="106" stroke="#1e3a5f" stroke-width="1" stroke-dasharray="2,2" />
+          <text x="40" y="174" fill="#94a3b8" font-size="10" text-anchor="end">0&deg;C</text>
+          <text x="40" y="110" fill="#94a3b8" font-size="10" text-anchor="end">4&deg;C</text>
+          <text x="40" y="46" fill="#94a3b8" font-size="10" text-anchor="end">8&deg;C</text>
+
+          <!-- Ambient Temperature Curve (Orange dotted, 22C to 28C) mapped at top -->
+          <path d="M 50 25 Q 200 15, 350 20 T 630 22" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,3" />
+          <text x="70" y="20" fill="#f59e0b" font-size="10" font-weight="700">Ambient Temp (~25&deg;C)</text>
+
+          <!-- Payload Temperature Line (Cyan solid, stays strictly within 4.1C - 5.9C) -->
+          <!-- 4.2C = 103, 4.5C = 98, 5.8C = 77 (at dock), 4.6C = 96, 4.4C = 100 -->
+          <path d="M 50 103 C 150 101, 230 94, 280 77 C 320 74, 380 96, 480 82 C 540 85, 590 99, 630 100" fill="none" stroke="#06b6d4" stroke-width="3" />
+          
+          <!-- Waypoint dots on payload line -->
+          <circle cx="50" cy="103" r="5" fill="#06b6d4" />
+          <circle cx="280" cy="77" r="5" fill="#f59e0b" /> <!-- Dock excursion bump -->
+          <circle cx="480" cy="82" r="5" fill="#f59e0b" />
+          <circle cx="630" cy="100" r="5" fill="#10b981" />
+
+          <!-- Annotations -->
+          <text x="280" y="65" fill="#f59e0b" font-size="9" font-weight="700" text-anchor="middle">Mannheim Dock (5.8&deg;C)</text>
+          <text x="480" y="70" fill="#f59e0b" font-size="9" font-weight="700" text-anchor="middle">Heidelberg Research (5.4&deg;C)</text>
+          <text x="630" y="115" fill="#10b981" font-size="9" font-weight="700" text-anchor="middle">Stuttgart (4.4&deg;C)</text>
+        </svg>
+      </div>
+
+      <!-- GPS ROUTE SCHEMATIC -->
+      <div style="font-weight: 700; font-size: 13px; color: #fff; margin-bottom: 8px;">GPS Transit Corridor Telemetry (214 km)</div>
+      <div class="map-box">
+        <svg viewBox="0 0 600 180">
+          <!-- Route Line -->
+          <line x1="80" y1="90" x2="220" y2="70" stroke="#06b6d4" stroke-width="3" />
+          <line x1="220" y1="70" x2="380" y2="110" stroke="#06b6d4" stroke-width="3" />
+          <line x1="380" y1="110" x2="520" y2="80" stroke="#06b6d4" stroke-width="3" />
+
+          <!-- Nodes -->
+          <!-- Node 1 -->
+          <circle cx="80" cy="90" r="12" fill="#0d1829" stroke="#06b6d4" stroke-width="3" />
+          <circle cx="80" cy="90" r="5" fill="#06b6d4" />
+          <text x="80" y="125" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Frankfurt Bio-Depot</text>
+          <text x="80" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">Depart: 08:00 AM</text>
+
+          <!-- Node 2 -->
+          <circle cx="220" cy="70" r="10" fill="#0d1829" stroke="#f59e0b" stroke-width="2" />
+          <circle cx="220" cy="70" r="4" fill="#f59e0b" />
+          <text x="220" y="45" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Mannheim Cross-Dock</text>
+          <text x="220" y="58" fill="#f59e0b" font-size="9" text-anchor="middle">25 min Dwell</text>
+
+          <!-- Node 3 -->
+          <circle cx="380" cy="110" r="10" fill="#0d1829" stroke="#f59e0b" stroke-width="2" />
+          <circle cx="380" cy="110" r="4" fill="#f59e0b" />
+          <text x="380" y="145" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Heidelberg Clinical Site</text>
+          <text x="380" y="158" fill="#f59e0b" font-size="9" text-anchor="middle">35 min Dwell</text>
+
+          <!-- Node 4 -->
+          <circle cx="520" cy="80" r="12" fill="#0d1829" stroke="#10b981" stroke-width="3" />
+          <circle cx="520" cy="80" r="5" fill="#10b981" />
+          <text x="520" y="115" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Stuttgart Hospital</text>
+          <text x="520" y="130" fill="#10b981" font-size="9" text-anchor="middle">Delivered: 12:45 PM</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- MKT SPECIFICATION & TELEMETRY LOG -->
+    <div class="card">
+      <div class="card-title">
+        <span>USP &lt;1079&gt; Stability Audit</span>
+        <span class="status-pill pill-green">Batch Certified</span>
+      </div>
+
+      <!-- MKT Formula Box -->
+      <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+        <div style="font-size: 11px; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase;">
+          Mean Kinetic Temperature Formulation
+        </div>
+        <div style="font-size: 12px; margin: 8px 0; color: #cbd5e1; font-family: monospace;">
+          T_MKT = (&Delta;H / R) / (-ln(&Sigma; exp(-&Delta;H / R*T_i) / n))
+        </div>
+        <div style="font-size: 11px; color: var(--text-muted);">
+          &Delta;H = 83.144 kJ/mol (Activation energy for protein denaturization). Weighting dynamically penalizes transient high-temperature thermal spikes.
+        </div>
+      </div>
+
+      <div style="font-weight: 700; font-size: 13px; color: #fff; margin-bottom: 8px;">Logged Waypoint Telemetry</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Stop / Waypoint</th>
+            <th>Ambient</th>
+            <th>Payload</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Frankfurt Depot</td>
+            <td>22.5&deg;C</td>
+            <td style="font-weight: 700; color: var(--accent-cyan);">4.2&deg;C</td>
+            <td><span class="status-pill pill-green">Optimal</span></td>
+          </tr>
+          <tr>
+            <td>Mannheim Hub</td>
+            <td>26.0&deg;C</td>
+            <td style="font-weight: 700; color: var(--accent-amber);">5.8&deg;C</td>
+            <td><span class="status-pill pill-amber">Dock Warming</span></td>
+          </tr>
+          <tr>
+            <td>Heidelberg Trial</td>
+            <td>28.5&deg;C</td>
+            <td style="font-weight: 700; color: var(--accent-amber);">5.4&deg;C</td>
+            <td><span class="status-pill pill-amber">Unload Dwell</span></td>
+          </tr>
+          <tr>
+            <td>Stuttgart Hospital</td>
+            <td>25.0&deg;C</td>
+            <td style="font-weight: 700; color: var(--accent-emerald);">4.4&deg;C</td>
+            <td><span class="status-pill pill-green">Secured</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top: 18px; padding: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px;">
+        <div style="font-size: 12px; font-weight: 700; color: var(--accent-emerald);">Regulatory Compliance Verified</div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
+          Calculated MKT of 4.82&deg;C confirms stability shelf-life remains uncompromised under Good Distribution Practices (GDP).
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

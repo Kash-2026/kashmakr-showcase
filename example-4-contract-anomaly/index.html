@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contract Anomaly & Regulatory Compliance Audit Interface</title>
+  <style>
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #111827;
+      --bg-card: #1f2937;
+      --border: #374151;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --accent-rose: #f43f5e;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--accent-rose);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+    .title { font-size: 24px; font-weight: 800; color: #fff; margin-top: 6px; }
+    .subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+    
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .metric-title { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+    .metric-value { font-size: 26px; font-weight: 800; color: #fff; margin-top: 6px; }
+    .metric-sub { font-size: 12px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+    .pos { color: var(--accent-emerald); }
+    .neg { color: var(--accent-rose); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    svg { width: 100%; height: 100%; overflow: visible; }
+
+    /* Redline Diff Comparison */
+    .diff-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .diff-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .diff-header {
+      font-weight: 700; font-size: 12px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+    }
+    .del-text { background: rgba(244, 63, 94, 0.25); color: #fda4af; padding: 2px 4px; border-radius: 3px; }
+    .add-text { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; padding: 2px 4px; border-radius: 3px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+    th { text-align: left; padding: 8px; background: rgba(255,255,255,0.03); color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    td { padding: 8px; border-bottom: 1px solid var(--border); }
+
+    .tag-pill {
+      padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700;
+    }
+    .tag-crit { background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); border: 1px solid var(--accent-rose); }
+    .tag-warn { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); border: 1px solid var(--accent-amber); }
+    .tag-pass { background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald); border: 1px solid var(--accent-emerald); }
+  </style>
+</head>
+<body>
+  <div style="padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px;">
+    <a href="../index.html" style="color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; font-family: -apple-system, sans-serif;">&larr; Return to Investor Showcase</a>
+  </div>
+
+
+  <div class="header">
+    <div>
+      <span class="badge">LegalTech & Compliance Engine</span>
+      <h1 class="title">Autonomous Contract Anomaly & Compliance Detector</h1>
+      <p class="subtitle">Algorithmic Playbook Verification, Redline Risk Scoring & GDPR / CCPA Coverage</p>
+    </div>
+    <div style="text-align: right;">
+      <div style="font-size: 12px; color: var(--text-muted);">Agreement: Master Cloud Services (MSA)</div>
+      <div style="font-size: 14px; font-weight: 700; color: var(--accent-rose); margin-top: 4px;">Counterparty: Apex Enterprise Solutions</div>
+    </div>
+  </div>
+
+  <div class="grid-metrics">
+    <div class="metric-card">
+      <div class="metric-title">Overall Risk Score</div>
+      <div class="metric-value" style="color: var(--accent-rose);">78 / 100</div>
+      <div class="metric-sub neg">CRITICAL / HIGH RISK</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Critical Deal Blockers</div>
+      <div class="metric-value" style="color: var(--accent-rose);">3 Flags</div>
+      <div class="metric-sub neg">Requires General Counsel Sign-off</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">GDPR Art 28 Coverage</div>
+      <div class="metric-value" style="color: var(--accent-amber);">50.0%</div>
+      <div class="metric-sub" style="color: var(--accent-amber);">2 of 4 Clauses Missing / Non-Compliant</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">CCPA / CPRA Alignment</div>
+      <div class="metric-value" style="color: var(--accent-amber);">33.3%</div>
+      <div class="metric-sub" style="color: var(--accent-amber);">Missing "Do Not Sell" Certification</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- REDLINE DIFF COMPARISON & ANOMALIES -->
+    <div class="card">
+      <div class="card-title">
+        <span>Clause Redline & Anomaly Analysis</span>
+        <span style="font-size: 12px; color: var(--text-muted);">Side-by-side playbook delta</span>
+      </div>
+
+      <!-- Limitation of Liability Comparison -->
+      <div class="diff-container">
+        <div class="diff-box">
+          <div class="diff-header" style="color: var(--accent-rose);">Draft Received (Apex Enterprise)</div>
+          CUSTOMER AGREES TO <span class="del-text">UNLIMITED LIABILITY</span> FOR ANY BREACH OF SECTION 5. Vendor's total aggregate liability is capped at <span class="del-text">$100.00</span>. In no event shall Vendor be liable for consequential damages or lost profits.
+        </div>
+        <div class="diff-box">
+          <div class="diff-header" style="color: var(--accent-emerald);">Standard Corporate Playbook Rule</div>
+          Neither party's aggregate liability shall exceed <span class="add-text">total fees paid</span> under this Agreement in the <span class="add-text">twelve (12) months</span> preceding the claim. Neither party liable for indirect damages.
+        </div>
+      </div>
+
+      <!-- Data Breach Notification Comparison -->
+      <div class="diff-container">
+        <div class="diff-box">
+          <div class="diff-header" style="color: var(--accent-amber);">Draft Received (Apex Enterprise)</div>
+          In the event of a confirmed security breach, Vendor will notify Customer <span class="del-text">promptly when commercially feasible</span>. Vendor may engage third-party sub-processors at its <span class="del-text">sole discretion without notice</span>.
+        </div>
+        <div class="diff-box">
+          <div class="diff-header" style="color: var(--accent-emerald);">GDPR Article 28 / 33 Standard</div>
+          Vendor shall notify Customer in writing <span class="add-text">without undue delay and in any event within 72 hours</span> of becoming aware of a confirmed Security Incident with <span class="add-text">prior written sub-processor consent</span>.
+        </div>
+      </div>
+
+      <div style="font-weight: 700; font-size: 13px; color: #fff; margin-top: 16px;">Flagged Clause Anomaly Ledger</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Clause Category</th>
+            <th>Severity</th>
+            <th>Issue Detected</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight: 700;">Limitation of Liability</td>
+            <td><span class="tag-pill tag-crit">CRITICAL</span></td>
+            <td>Unilateral uncapped liability exposure on Customer with $100 vendor cap</td>
+            <td style="color: var(--accent-rose); font-weight: 700;">Reject Clause</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700;">Data Breach (GDPR)</td>
+            <td><span class="tag-pill tag-crit">CRITICAL</span></td>
+            <td>"Commercially feasible" violates statutory 72-hour notification mandate</td>
+            <td style="color: var(--accent-rose); font-weight: 700;">Amend to 72h</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700;">Termination Rights</td>
+            <td><span class="tag-pill tag-warn">HIGH</span></td>
+            <td>Asymmetric immediate vendor termination vs 90-day customer delay</td>
+            <td style="color: var(--accent-amber); font-weight: 700;">Negotiate 30d Mutual</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700;">Intellectual Property</td>
+            <td><span class="tag-pill tag-crit">CRITICAL</span></td>
+            <td>Vendor retains ownership of custom deliverables and scripts</td>
+            <td style="color: var(--accent-rose); font-weight: 700;">Demand Work-for-Hire</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- REGULATORY COMPLIANCE HEATMAP & RISK METER -->
+    <div class="card">
+      <div class="card-title">
+        <span>Regulatory Coverage Matrix</span>
+        <span class="tag-pill tag-crit">Non-Compliant</span>
+      </div>
+
+      <!-- Risk Meter Gauge SVG -->
+      <div style="height: 140px; margin-bottom: 12px;">
+        <svg viewBox="0 0 350 140">
+          <!-- Semi-circle track -->
+          <path d="M 50 120 A 120 120 0 0 1 300 120" fill="none" stroke="#374151" stroke-width="18" stroke-linecap="round" />
+          
+          <!-- Danger Arc (78% of half-circle) -->
+          <!-- Total arc length ~ 377. 78% = 294 -->
+          <path d="M 50 120 A 120 120 0 0 1 300 120" fill="none" stroke="#f43f5e" stroke-width="18" stroke-linecap="round" stroke-dasharray="294, 380" />
+
+          <!-- Center Text -->
+          <text x="175" y="95" fill="#fff" font-size="28" font-weight="800" text-anchor="middle">78 / 100</text>
+          <text x="175" y="115" fill="#f43f5e" font-size="11" font-weight="700" text-anchor="middle">CRITICAL RISK TIER</text>
+        </svg>
+      </div>
+
+      <!-- Regulatory Checklist -->
+      <div style="font-weight: 700; font-size: 13px; color: #fff; margin-bottom: 8px;">Statutory Framework Verification</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Regulatory Mandate</th>
+            <th>Required Provision</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>GDPR Art. 28.1</td>
+            <td>Processor Written Instructions</td>
+            <td><span class="tag-pill tag-warn">Missing</span></td>
+          </tr>
+          <tr>
+            <td>GDPR Art. 28.2</td>
+            <td>Sub-processor Prior Consent</td>
+            <td><span class="tag-pill tag-crit">Violated</span></td>
+          </tr>
+          <tr>
+            <td>GDPR Art. 28.3</td>
+            <td>72-Hour Security Breach Notice</td>
+            <td><span class="tag-pill tag-crit">Non-Compliant</span></td>
+          </tr>
+          <tr>
+            <td>GDPR Art. 28.4</td>
+            <td>Personal Data Return / Deletion</td>
+            <td><span class="tag-pill tag-pass">Satisfied</span></td>
+          </tr>
+          <tr>
+            <td>CCPA / CPRA</td>
+            <td>Prohibition on Selling Personal Info</td>
+            <td><span class="tag-pill tag-crit">Omitted</span></td>
+          </tr>
+          <tr>
+            <td>CCPA / CPRA</td>
+            <td>Service Provider Certification</td>
+            <td><span class="tag-pill tag-warn">Missing</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top: 16px; padding: 12px; background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: 8px; font-size: 11px; line-height: 1.5;">
+        <strong style="color: var(--accent-rose);">Recommendation:</strong> Execute standard Data Processing Addendum (DPA) incorporating Standard Contractual Clauses (SCCs) before signing.
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
