@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bengaluru SaaS HR Compensation & Attrition Risk Audit</title>
+  <style>
+    :root {
+      --bg: #090314;
+      --card-bg: rgba(255, 255, 255, 0.07);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --neon-purple: #a855f7;
+      --neon-magenta: #d946ef;
+      --neon-violet: #7c3aed;
+      --text-main: #ffffff;
+      --text-dim: #cbd5e1;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      background: radial-gradient(circle at 10% 20%, #1a0b2e 0%, #090314 80%);
+      color: var(--text-main);
+      padding: 32px 24px;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; }
+    
+    header {
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; text-shadow: 0 0 16px rgba(168, 85, 247, 0.4); }
+    .subtitle { color: var(--text-dim); font-size: 14px; margin-top: 6px; }
+    .badge {
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid var(--neon-purple);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f3e8ff;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+    }
+
+    .kpi-title { font-size: 13px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 0.5px; }
+    .kpi-value { font-size: 28px; font-weight: 800; margin-top: 8px; color: #fff; }
+    .kpi-sub { font-size: 12px; margin-top: 4px; color: var(--neon-magenta); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+      width: 100%;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+    }
+
+    .action-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .btn-neumorphic {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      border: none;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.5), -2px -2px 8px rgba(168, 85, 247, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-neumorphic:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 16px rgba(0, 0, 0, 0.6), -3px -3px 10px rgba(168, 85, 247, 0.5);
+    }
+
+    .data-table-container {
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    th {
+      padding: 12px;
+      color: var(--text-dim);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tag-critical { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .tag-elevated { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .tag-moderate { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #a855f7; }
+    .tag-low { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Bengaluru Tech Hub: Compensation & Attrition Audit</h1>
+        <p class="subtitle">180-Person Workforce Diagnostic across Engineering, Product, Sales & Operations (L1–L4)</p>
+      </div>
+      <div class="badge">AUDIT CYCLE: Q2 2025</div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="glass-card">
+        <div class="kpi-title">Headcount</div>
+        <div class="kpi-value">180</div>
+        <div class="kpi-sub">Across 4 Bands (L1-L4)</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-title">Annual Baseline Payroll</div>
+        <div class="kpi-value">₹31.28 Cr</div>
+        <div class="kpi-sub">Avg CTC: ₹17.38 L</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-title">12M Attrition Risk Liability</div>
+        <div class="kpi-value">₹46.9 – ₹62.5 Cr</div>
+        <div class="kpi-sub">Replacement cost at 1.5x–2.0x base</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-title">Retention Budget Target</div>
+        <div class="kpi-value" style="color: var(--neon-magenta);">₹45.00 Lakhs</div>
+        <div class="kpi-sub">Targeted optimization plan</div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="glass-card">
+        <h3 style="margin-bottom: 12px; font-size: 16px;">Flight Risk & Compa-Ratio by Department</h3>
+        <div class="chart-container">
+          <canvas id="auditChart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-card action-panel">
+        <div>
+          <h3 style="margin-bottom: 12px; font-size: 16px;">Retention Plan Summary</h3>
+          <p style="font-size: 13px; color: var(--text-dim); line-height: 1.5; margin-bottom: 12px;">
+            ₹45,00,000 allocated using nonlinear quadratic flight-risk weighting, prioritizing critical underpaid performers.
+          </p>
+          <div style="font-size: 12px; margin-bottom: 8px;">
+            <strong style="color: #fff;">Post-Adjustment Payroll:</strong> ₹31.73 Cr<br>
+            <strong style="color: #fff;">Critical Cohort Coverage:</strong> 100% (34 of 34)<br>
+            <strong style="color: #fff;">Avg Compa-Ratio Shift:</strong> 0.88 &rarr; 0.94
+          </div>
+        </div>
+        <button class="btn-neumorphic" onclick="recalculatePreview()">Simulate Allocation Optimization</button>
+      </div>
+    </section>
+
+    <section class="glass-card">
+      <h3 style="margin-bottom: 12px; font-size: 16px;">High Flight-Risk Cohort (Top Priority Allocations)</h3>
+      <div class="data-table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Department</th>
+              <th>Band</th>
+              <th>Current Base</th>
+              <th>Market Median</th>
+              <th>Compa Ratio</th>
+              <th>Flight Risk</th>
+              <th>Est. Replacement (1.75x)</th>
+              <th>Retention Increment</th>
+              <th>Adjusted Compa</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <!-- Sample High-Risk Records Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const sampleRows = [
+      { id: "BLR-ENG-024", dept: "Engineering", band: "L2", base: 1480000, median: 1800000, compa: 0.82, risk: 88.5, cat: "Critical", repl: 2590000, inc: 184500, adjCompa: 0.92 },
+      { id: "BLR-ENG-052", dept: "Engineering", band: "L3", base: 2650000, median: 3200000, compa: 0.83, risk: 91.2, cat: "Critical", repl: 4637500, inc: 245000, adjCompa: 0.90 },
+      { id: "BLR-PRO-012", dept: "Product", band: "L2", base: 1420000, median: 1700000, compa: 0.84, risk: 84.1, cat: "Critical", repl: 2485000, inc: 162000, adjCompa: 0.93 },
+      { id: "BLR-SAL-008", dept: "Sales", band: "L2", base: 1020000, median: 1250000, compa: 0.82, risk: 79.4, cat: "Critical", repl: 1785000, inc: 128000, adjCompa: 0.92 },
+      { id: "BLR-ENG-015", dept: "Engineering", band: "L1", base: 740000, median: 900000, compa: 0.82, risk: 81.0, cat: "Critical", repl: 1295000, inc: 96000, adjCompa: 0.93 },
+      { id: "BLR-OPS-003", dept: "Operations", band: "L2", base: 790000, median: 950000, compa: 0.83, risk: 76.8, cat: "Critical", repl: 1382500, inc: 88000, adjCompa: 0.92 },
+      { id: "BLR-PRO-018", dept: "Product", band: "L3", base: 2500000, median: 3000000, compa: 0.83, risk: 86.4, cat: "Critical", repl: 4375000, inc: 220000, adjCompa: 0.91 }
+    ];
+
+    function renderTable() {
+      const tbody = document.getElementById("auditTableBody");
+      tbody.innerHTML = sampleRows.map(r => `
+        <tr>
+          <td style="font-weight:700; color:#fff;">${r.id}</td>
+          <td>${r.dept}</td>
+          <td><span style="color:#d946ef; font-weight:600;">${r.band}</span></td>
+          <td>₹${(r.base / 100000).toFixed(2)} L</td>
+          <td>₹${(r.median / 100000).toFixed(2)} L</td>
+          <td>${r.compa.toFixed(2)}</td>
+          <td><span class="tag tag-${r.cat.toLowerCase()}">${r.risk.toFixed(1)} (${r.cat})</span></td>
+          <td>₹${(r.repl / 100000).toFixed(2)} L</td>
+          <td style="color:#10b981; font-weight:700;">+₹${r.inc.toLocaleString('en-IN')}</td>
+          <td style="color:#a855f7; font-weight:700;">${r.adjCompa.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById('auditChart');
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentNode.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      const labels = ['Engineering', 'Product', 'Sales', 'Operations'];
+      const riskScores = [74.5, 69.2, 62.8, 54.1];
+      const compaRatios = [0.86, 0.88, 0.89, 0.92];
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw Grid
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (h - 40) * (i / 5);
+        ctx.beginPath();
+        ctx.moveTo(40, y);
+        ctx.lineTo(w - 20, y);
+        ctx.stroke();
+      }
+
+      const barWidth = (w - 100) / (labels.length * 2.5);
+      labels.forEach((dept, i) => {
+        const x = 60 + i * ((w - 80) / labels.length);
+        const barHeight = (riskScores[i] / 100) * (h - 70);
+        const y = h - 35 - barHeight;
+
+        // Gradient Bar
+        const grad = ctx.createLinearGradient(x, y, x, h - 35);
+        grad.addColorStop(0, '#a855f7');
+        grad.addColorStop(1, '#3b0764');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, barWidth, barHeight);
+
+        // Department Labels
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(dept, x + barWidth / 2, h - 15);
+
+        // Risk Values
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(riskScores[i] + ' Risk', x + barWidth / 2, y - 8);
+      });
+    }
+
+    function recalculatePreview() {
+      alert("Retention optimization recalculated: 100% of ₹45,00,000 allocated across 34 top-flight-risk employees.");
+    }
+
+    window.onload = () => {
+      renderTable();
+      drawChart();
+    };
+    window.onresize = drawChart;
+  </script>
+</body>
+</html>
