@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4D Drone Airspace Deconfliction Engine</title>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top right, #1e1035 0%, #0d0618 45%, #05020a 100%);
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-border: rgba(168, 85, 247, 0.22);
+      --glass-glow: 0 8px 32px 0 rgba(124, 58, 237, 0.25);
+      --accent-purple: #a855f7;
+      --accent-magenta: #d946ef;
+      --accent-violet: #7c3aed;
+      --danger-red: #f43f5e;
+      --success-green: #10b981;
+      --warning-amber: #f59e0b;
+      --text-main: #ffffff;
+      --text-muted: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    .header-panel {
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+      padding-bottom: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 30%, #d946ef 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-title p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .scope-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--glass-glow);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(217, 70, 239, 0.45);
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 16px rgba(168, 85, 247, 0.4);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .coord-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      background: rgba(15, 7, 28, 0.7);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 8px;
+      color: #ffffff;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: var(--accent-magenta);
+      box-shadow: 0 0 10px rgba(217, 70, 239, 0.4);
+    }
+
+    .btn-neumorphic {
+      width: 100%;
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4), -1px -1px 4px rgba(255, 255, 255, 0.2), 0 0 18px rgba(168, 85, 247, 0.5);
+      transition: all 0.2s ease;
+      margin-top: 10px;
+    }
+
+    .btn-neumorphic:hover {
+      transform: translateY(-2px);
+      box-shadow: 3px 4px 14px rgba(0, 0, 0, 0.5), -1px -1px 6px rgba(255, 255, 255, 0.3), 0 0 24px rgba(217, 70, 239, 0.7);
+    }
+
+    .btn-neumorphic:active {
+      transform: translateY(1px);
+    }
+
+    .status-banner {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-rejected {
+      display: block;
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fca5a5;
+    }
+
+    .status-approved {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .radar-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    canvas {
+      background: #090414;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 14px;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(124, 58, 237, 0.2);
+      max-width: 100%;
+      height: auto;
+    }
+
+    .playback-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 7, 28, 0.6);
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(168, 85, 247, 0.2);
+    }
+
+    .slider-time {
+      flex: 1;
+      accent-color: var(--accent-magenta);
+      cursor: pointer;
+    }
+
+    .time-readout {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .event-log-container {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-entry {
+      background: rgba(15, 7, 28, 0.5);
+      border-left: 3px solid var(--accent-purple);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.8rem;
+    }
+
+    .log-entry.rejected {
+      border-left-color: var(--danger-red);
+    }
+
+    .log-entry.registered {
+      border-left-color: var(--success-green);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.82rem;
+    }
+
+    .data-table th, .data-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .data-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"kpis": {"min_separation_threshold_m": 25.0, "active_nfz_count": 1, "registered_flights_count": 1, "default_evaluation_status": "REJECTED", "total_audit_events": 3}, "no_fly_zones": [{"zone_id": "NFZ-01", "center_x": 50.0, "center_y": 50.0, "radius_m": 30.0, "min_alt_m": 0.0, "max_alt_m": 100.0}], "registered_flights": [{"flight_id": "DRONE-01", "start": {"x": 10.0, "y": 10.0, "z": 40.0, "t": 0.0}, "end": {"x": 10.0, "y": 90.0, "z": 40.0, "t": 10.0}, "trajectory": [{"x": 10.0, "y": 10.0, "z": 40.0, "t": 0.0}, {"x": 10.0, "y": 18.0, "z": 40.0, "t": 1.0}, {"x": 10.0, "y": 26.0, "z": 40.0, "t": 2.0}, {"x": 10.0, "y": 34.0, "z": 40.0, "t": 3.0}, {"x": 10.0, "y": 42.0, "z": 40.0, "t": 4.0}, {"x": 10.0, "y": 50.0, "z": 40.0, "t": 5.0}, {"x": 10.0, "y": 58.0, "z": 40.0, "t": 6.0}, {"x": 10.0, "y": 66.0, "z": 40.0, "t": 7.0}, {"x": 10.0, "y": 74.0, "z": 40.0, "t": 8.0}, {"x": 10.0, "y": 82.0, "z": 40.0, "t": 9.0}, {"x": 10.0, "y": 90.0, "z": 40.0, "t": 10.0}]}], "default_form": {"flight_id": "DRONE-02", "start": {"x": 50.0, "y": 0.0, "z": 50.0, "t": 0.0}, "end": {"x": 50.0, "y": 100.0, "z": 50.0, "t": 10.0}}, "default_evaluation": {"success": false, "status": "REJECTED", "flight_id": "DRONE-02", "conflicts": [{"flight_id": "DRONE-02", "conflict_type": "NO_FLY_ZONE", "target_id": "NFZ-01", "sample_time_s": 2.0, "violating_coord": [50.0, 20.0, 50.0], "target_coord": [50.0, 50.0, 50.0], "measured_distance_m": 30.0, "threshold_distance_m": 30.0, "details": "Incursion into cylinder NFZ-01 at t=2.0s (radius=30.0m, dist=30.00m, alt=50.0m)"}], "trajectory_points": 0}, "audit_log": [{"event_type": "NFZ_CONFIGURED", "message": "Configured NFZ-01 radius=30.0m", "payload": {}}, {"event_type": "FLIGHT_REGISTERED", "message": "Flight plan DRONE-01 cleared and registered (11 sampled waypoints).", "payload": {"flight_id": "DRONE-01", "status": "APPROVED"}}, {"event_type": "REGISTRATION_REJECTED", "message": "Flight plan DRONE-02 rejected due to 1 conflict(s).", "payload": {"flight_id": "DRONE-02", "status": "REJECTED", "conflicts": [{"flight_id": "DRONE-02", "conflict_type": "NO_FLY_ZONE", "target_id": "NFZ-01", "sample_time_s": 2.0, "violating_coord": [50.0, 20.0, 50.0], "target_coord": [50.0, 50.0, 50.0], "measured_distance_m": 30.0, "threshold_distance_m": 30.0, "details": "Incursion into cylinder NFZ-01 at t=2.0s (radius=30.0m, dist=30.00m, alt=50.0m)"}]}}], "summary": {"kpis.min_separation_threshold_m": 25.0, "kpis.active_nfz_count": 1, "kpis.registered_flights_count": 1, "kpis.default_evaluation_status": "REJECTED", "kpis.total_audit_events": 3, "no_fly_zones_count": 1, "registered_flights_count": 1, "default_form.flight_id": "DRONE-02", "default_evaluation.success": false, "default_evaluation.status": "REJECTED", "default_evaluation.flight_id": "DRONE-02", "default_evaluation.trajectory_points": 0, "audit_log_count": 3}};</script>
+</head>
+<body>
+
+  <div class="header-panel">
+    <div class="header-title">
+      <h1>4D Airspace Deconfliction Engine</h1>
+      <p>Continuous Spatiotemporal Separation & Discrete Trajectory Conflict Surveillance</p>
+    </div>
+    <div class="scope-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      Sampled Synthetic Simulation Only
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="glass-card">
+      <div class="kpi-label">Separation Threshold</div>
+      <div class="kpi-value" id="kpi-sep-thresh">-- m</div>
+    </div>
+    <div class="glass-card">
+      <div class="kpi-label">Active No-Fly Zones</div>
+      <div class="kpi-value" id="kpi-nfz-count">--</div>
+    </div>
+    <div class="glass-card">
+      <div class="kpi-label">Registered Flights</div>
+      <div class="kpi-value" id="kpi-registered-count">--</div>
+    </div>
+    <div class="glass-card">
+      <div class="kpi-label">Latest Plan Status</div>
+      <div class="kpi-value" id="kpi-latest-status">--</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left Column: Flight Input & Active Flights -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+      <div class="glass-card">
+        <div class="panel-title">
+          <span>Submit 4D Flight Plan</span>
+        </div>
+        <form id="flight-form">
+          <div class="form-group">
+            <label class="form-label" for="flight-id">Flight Identifier</label>
+            <input type="text" id="flight-id" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Start Coordinates (X, Y, Z in meters, T in seconds)</label>
+            <div class="coord-grid">
+              <input type="number" id="start-x" step="any" placeholder="X" required>
+              <input type="number" id="start-y" step="any" placeholder="Y" required>
+              <input type="number" id="start-z" step="any" placeholder="Z" required>
+              <input type="number" id="start-t" step="any" placeholder="T" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">End Coordinates (X, Y, Z in meters, T in seconds)</label>
+            <div class="coord-grid">
+              <input type="number" id="end-x" step="any" placeholder="X" required>
+              <input type="number" id="end-y" step="any" placeholder="Y" required>
+              <input type="number" id="end-z" step="any" placeholder="Z" required>
+              <input type="number" id="end-t" step="any" placeholder="T" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-neumorphic" id="btn-submit">Submit Flight Plan</button>
+        </form>
+
+        <div id="status-banner" class="status-banner"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="panel-title">Registered Fleet Roster</div>
+        <table class="data-table" id="registered-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Start (X,Y,Z,T)</th>
+              <th>End (X,Y,Z,T)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Hydrated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right Column: 2D Radar Canvas, Simulation Playback, Audit Event Log -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+      <div class="glass-card radar-container">
+        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+          <div class="panel-title" style="margin-bottom: 0; border: none;">2D Tactical Surveillance Radar (XY Plane)</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Scale: 0–120m, NFZ-01 Cylinder Center (50,50)</div>
+        </div>
+
+        <canvas id="radarCanvas" width="680" height="420"></canvas>
+
+        <div class="playback-bar">
+          <label for="timeSlider" style="font-size: 0.8rem; font-weight: 700;">4D Epoch:</label>
+          <input type="range" id="timeSlider" class="slider-time" min="0" max="15" step="0.1" value="0">
+          <div class="time-readout" id="timeDisplay">T = 0.0s</div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="panel-title">Airspace Audit Event Log</div>
+        <div class="event-log-container" id="event-log">
+          <!-- Hydrated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Single Source of Truth Hydration from Engine Contract
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "kpis": {
+        "min_separation_threshold_m": 25.0,
+        "active_nfz_count": 1,
+        "registered_flights_count": 1,
+        "default_evaluation_status": "REJECTED",
+        "total_audit_events": 3
+      },
+      "no_fly_zones": [
+        {
+          "zone_id": "NFZ-01",
+          "center_x": 50.0,
+          "center_y": 50.0,
+          "radius_m": 30.0,
+          "min_alt_m": 0.0,
+          "max_alt_m": 100.0
+        }
+      ],
+      "registered_flights": [
+        {
+          "flight_id": "DRONE-01",
+          "start": { "x": 10.0, "y": 10.0, "z": 40.0, "t": 0.0 },
+          "end": { "x": 10.0, "y": 90.0, "z": 40.0, "t": 10.0 }
+        }
+      ],
+      "default_form": {
+        "flight_id": "DRONE-02",
+        "start": { "x": 50.0, "y": 0.0, "z": 50.0, "t": 0.0 },
+        "end": { "x": 50.0, "y": 100.0, "z": 50.0, "t": 10.0 }
+      },
+      "default_evaluation": {
+        "success": false,
+        "status": "REJECTED",
+        "flight_id": "DRONE-02",
+        "conflicts": [
+          {
+            "flight_id": "DRONE-02",
+            "conflict_type": "NO_FLY_ZONE",
+            "target_id": "NFZ-01",
+            "sample_time_s": 2.0,
+            "violating_coord": [50.0, 20.0, 50.0],
+            "target_coord": [50.0, 50.0, 50.0],
+            "measured_distance_m": 30.0,
+            "threshold_distance_m": 30.0,
+            "details": "Incursion into cylinder NFZ-01 at t=2.0s (radius=30.0m, dist=30.00m, alt=50.0m)"
+          }
+        ],
+        "trajectory_points": 0
+      },
+      "audit_log": [
+        { "event_type": "NFZ_CONFIGURED", "message": "Configured NFZ-01 radius=30.0m at (50, 50)", "payload": {} },
+        { "event_type": "FLIGHT_REGISTERED", "message": "Flight plan DRONE-01 cleared and registered (11 waypoints).", "payload": {} },
+        { "event_type": "REGISTRATION_REJECTED", "message": "Flight plan DRONE-02 rejected due to 1 conflict(s).", "payload": {} }
+      ]
+    };
+  </script>
+  <script>
+/* inlined: index.js */
+/**
+ * 4D Drone Airspace Deconfliction Frontend Controller
+ * Drives radar canvas rendering, client validation, dynamic submission, and simulation playback.
+ */
+
+(function initDeconflictionApp() {
+  const data = window.__DELIVERABLE_DATA__;
+  if (!data) return;
+
+  // State
+  const state = {
+    minSeparation: data.kpis.min_separation_threshold_m || 25.0,
+    noFlyZones: [...data.no_fly_zones],
+    registeredFlights: [...data.registered_flights],
+    auditLog: [...data.audit_log],
+    currentEpoch: 0.0,
+    maxEpoch: 15.0,
+    pendingConflict: data.default_evaluation.conflicts[0] || null,
+    previewTrajectory: null
+  };
+
+  // Elements
+  const kpiSep = document.getElementById('kpi-sep-thresh');
+  const kpiNfz = document.getElementById('kpi-nfz-count');
+  const kpiReg = document.getElementById('kpi-registered-count');
+  const kpiStatus = document.getElementById('kpi-latest-status');
+
+  const form = document.getElementById('flight-form');
+  const flightIdInput = document.getElementById('flight-id');
+  const startX = document.getElementById('start-x');
+  const startY = document.getElementById('start-y');
+  const startZ = document.getElementById('start-z');
+  const startT = document.getElementById('start-t');
+
+  const endX = document.getElementById('end-x');
+  const endY = document.getElementById('end-y');
+  const endZ = document.getElementById('end-z');
+  const endT = document.getElementById('end-t');
+
+  const statusBanner = document.getElementById('status-banner');
+  const registeredTableBody = document.querySelector('#registered-table tbody');
+  const eventLogEl = document.getElementById('event-log');
+
+  const canvas = document.getElementById('radarCanvas');
+  const ctx = canvas.getContext('2d');
+  const timeSlider = document.getElementById('timeSlider');
+  const timeDisplay = document.getElementById('timeDisplay');
+
+  // Populate Default Form values from SOT
+  function hydrateFormDefaults() {
+    const def = data.default_form;
+    flightIdInput.value = def.flight_id;
+    startX.value = def.start.x;
+    startY.value = def.start.y;
+    startZ.value = def.start.z;
+    startT.value = def.start.t;
+
+    endX.value = def.end.x;
+    endY.value = def.end.y;
+    endZ.value = def.end.z;
+    endT.value = def.end.t;
+
+    updateKPIs();
+    renderRegisteredTable();
+    renderEventLog();
+    showDefaultEvaluation();
+  }
+
+  function updateKPIs() {
+    kpiSep.textContent = `${state.minSeparation.toFixed(1)} m`;
+    kpiNfz.textContent = state.noFlyZones.length.toString();
+    kpiReg.textContent = state.registeredFlights.length.toString();
+  }
+
+  function showDefaultEvaluation() {
+    const evalData = data.default_evaluation;
+    kpiStatus.textContent = evalData.status;
+    kpiStatus.style.color = evalData.status === 'REGISTERED' ? '#10b981' : '#f43f5e';
+
+    if (evalData.conflicts && evalData.conflicts.length > 0) {
+      const c = evalData.conflicts[0];
+      statusBanner.className = 'status-banner status-rejected';
+      statusBanner.innerHTML = `<strong>CONFLICT REJECTED [${c.conflict_type}]:</strong> ${c.details}`;
+    }
+  }
+
+  function renderRegisteredTable() {
+    registeredTableBody.innerHTML = '';
+    state.registeredFlights.forEach(f => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:700; color: #a855f7;">${f.flight_id}</td>
+        <td>(${f.start.x}, ${f.start.y}, ${f.start.z}, ${f.start.t}s)</td>
+        <td>(${f.end.x}, ${f.end.y}, ${f.end.z}, ${f.end.t}s)</td>
+      `;
+      registeredTableBody.appendChild(tr);
+    });
+  }
+
+  function renderEventLog() {
+    eventLogEl.innerHTML = '';
+    // reverse chronological
+    [...state.auditLog].reverse().forEach(evt => {
+      const div = document.createElement('div');
+      let typeClass = '';
+      if (evt.event_type.includes('REJECTED')) typeClass = 'rejected';
+      if (evt.event_type.includes('REGISTERED')) typeClass = 'registered';
+      div.className = `log-entry ${typeClass}`;
+      div.innerHTML = `<strong>[${evt.event_type}]</strong> ${evt.message}`;
+      eventLogEl.appendChild(div);
+    });
+  }
+
+  // Linear sampling client implementation mirroring model.py exactly
+  function sampleTrajectory(start, end) {
+    if (end.t <= start.t) {
+      throw new Error(`End time (${end.t}s) must be strictly after start time (${start.t}s)`);
+    }
+    const times = [start.t];
+    let nextSec = Math.ceil(start.t);
+    if (nextSec === start.t) nextSec += 1.0;
+    let curr = nextSec;
+    while (curr < end.t) {
+      times.push(curr);
+      curr += 1.0;
+    }
+    if (Math.abs(times[times.length - 1] - end.t) > 1e-6) {
+      times.push(end.t);
+    }
+
+    const duration = end.t - start.t;
+    return times.map(t => {
+      const alpha = (t - start.t) / duration;
+      return {
+        x: start.x + alpha * (end.x - start.x),
+        y: start.y + alpha * (end.y - start.y),
+        z: start.z + alpha * (end.z - start.z),
+        t: t
+      };
+    });
+  }
+
+  function getPositionAtTime(flight, t) {
+    if (t < flight.start.t || t > flight.end.t) return null;
+    const dur = flight.end.t - flight.start.t;
+    if (dur <= 1e-9) return { x: flight.start.x, y: flight.start.y, z: flight.start.z };
+    const alpha = (t - flight.start.t) / dur;
+    return {
+      x: flight.start.x + alpha * (flight.end.x - flight.start.x),
+      y: flight.start.y + alpha * (flight.end.y - flight.start.y),
+      z: flight.start.z + alpha * (flight.end.z - flight.start.z)
+    };
+  }
+
+  function evaluateFlightPlanClient(flightId, start, end) {
+    const trajectory = sampleTrajectory(start, end);
+    const conflicts = [];
+    const reportedZones = new Set();
+    const reportedFlights = new Set();
+
+    trajectory.forEach(wp => {
+      // Check NFZ
+      state.noFlyZones.forEach(zone => {
+        if (reportedZones.has(zone.zone_id)) return;
+        const horizDist = Math.hypot(wp.x - zone.center_x, wp.y - zone.center_y);
+        const inHoriz = horizDist <= zone.radius_m;
+        const inVert = wp.z >= zone.min_alt_m && wp.z <= zone.max_alt_m;
+        if (inHoriz && inVert) {
+          conflicts.push({
+            flight_id: flightId,
+            conflict_type: 'NO_FLY_ZONE',
+            target_id: zone.zone_id,
+            sample_time_s: wp.t,
+            violating_coord: [wp.x, wp.y, wp.z],
+            measured_distance_m: horizDist,
+            threshold_distance_m: zone.radius_m,
+            details: `Incursion into ${zone.zone_id} at t=${wp.t}s (radius=${zone.radius_m}m, dist=${horizDist.toFixed(2)}m, alt=${wp.z.toFixed(1)}m)`
+          });
+          reportedZones.add(zone.zone_id);
+        }
+      });
+
+      // Check registered flights
+      state.registeredFlights.forEach(reg => {
+        if (reportedFlights.has(reg.flight_id) || reg.flight_id === flightId) return;
+        const peerPos = getPositionAtTime(reg, wp.t);
+        if (!peerPos) return;
+
+        const dx = wp.x - peerPos.x;
+        const dy = wp.y - peerPos.y;
+        const dz = wp.z - peerPos.z;
+        const sep = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        if (sep < state.minSeparation) {
+          conflicts.push({
+            flight_id: flightId,
+            conflict_type: 'AIRSPACE_PROXIMITY',
+            target_id: reg.flight_id,
+            sample_time_s: wp.t,
+            violating_coord: [wp.x, wp.y, wp.z],
+            measured_distance_m: sep,
+            threshold_distance_m: state.minSeparation,
+            details: `Proximity loss with ${reg.flight_id} at t=${wp.t}s (dist=${sep.toFixed(2)}m < ${state.minSeparation}m)`
+          });
+          reportedFlights.add(reg.flight_id);
+        }
+      });
+    });
+
+    return {
+      isApproved: conflicts.length === 0,
+      conflicts: conflicts,
+      trajectory: trajectory
+    };
+  }
+
+  // Handle Form Submission
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const fId = flightIdInput.value.trim().toUpperCase();
+    const s = {
+      x: parseFloat(startX.value),
+      y: parseFloat(startY.value),
+      z: parseFloat(startZ.value),
+      t: parseFloat(startT.value)
+    };
+    const en = {
+      x: parseFloat(endX.value),
+      y: parseFloat(endY.value),
+      z: parseFloat(endZ.value),
+      t: parseFloat(endT.value)
+    };
+
+    if (en.t <= s.t) {
+      statusBanner.className = 'status-banner status-rejected';
+      statusBanner.innerHTML = `<strong>REJECTED:</strong> End time (${en.t}s) must be strictly after start time (${s.t}s).`;
+      return;
+    }
+
+    try {
+      const res = evaluateFlightPlanClient(fId, s, en);
+      state.previewTrajectory = res.trajectory;
+
+      if (res.isApproved) {
+        state.registeredFlights.push({ flight_id: fId, start: s, end: en });
+        state.auditLog.push({
+          event_type: 'FLIGHT_REGISTERED',
+          message: `Flight ${fId} approved and added to active registry (${res.trajectory.length} waypoints).`
+        });
+        state.pendingConflict = null;
+
+        statusBanner.className = 'status-banner status-approved';
+        statusBanner.innerHTML = `<strong>CLEARED:</strong> Flight plan ${fId} verified conflict-free across 4D trajectory.`;
+
+        kpiStatus.textContent = 'REGISTERED';
+        kpiStatus.style.color = '#10b981';
+      } else {
+        state.pendingConflict = res.conflicts[0];
+        state.auditLog.push({
+          event_type: 'REGISTRATION_REJECTED',
+          message: `Flight ${fId} rejected: ${res.conflicts[0].details}`
+        });
+
+        statusBanner.className = 'status-banner status-rejected';
+        statusBanner.innerHTML = `<strong>CONFLICT DETECTED [${res.conflicts[0].conflict_type}]:</strong> ${res.conflicts[0].details}`;
+
+        kpiStatus.textContent = 'REJECTED';
+        kpiStatus.style.color = '#f43f5e';
+      }
+
+      updateKPIs();
+      renderRegisteredTable();
+      renderEventLog();
+      drawRadar();
+    } catch (err) {
+      statusBanner.className = 'status-banner status-rejected';
+      statusBanner.innerHTML = `<strong>ERROR:</strong> ${err.message}`;
+    }
+  });
+
+  // Radar Canvas Renderer
+  function toCanvasCoords(x, y) {
+    const margin = 35;
+    const w = canvas.width - margin * 2;
+    const h = canvas.height - margin * 2;
+    // Map X from [0, 110], Y from [0, 110]
+    const cx = margin + (x / 110) * w;
+    const cy = canvas.height - margin - (y / 110) * h;
+    return { cx, cy };
+  }
+
+  function drawRadar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw Grid
+    ctx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 100; i += 20) {
+      const p1 = toCanvasCoords(i, 0);
+      const p2 = toCanvasCoords(i, 100);
+      ctx.beginPath();
+      ctx.moveTo(p1.cx, p1.cy);
+      ctx.lineTo(p2.cx, p2.cy);
+      ctx.stroke();
+
+      const q1 = toCanvasCoords(0, i);
+      const q2 = toCanvasCoords(100, i);
+      ctx.beginPath();
+      ctx.moveTo(q1.cx, q1.cy);
+      ctx.lineTo(q2.cx, q2.cy);
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.6)';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(`${i}m`, p1.cx - 8, canvas.height - 15);
+      ctx.fillText(`${i}m`, 10, q1.cy + 4);
+    }
+
+    // Draw No-Fly Zones
+    state.noFlyZones.forEach(nfz => {
+      const center = toCanvasCoords(nfz.center_x, nfz.center_y);
+      const edge = toCanvasCoords(nfz.center_x + nfz.radius_m, nfz.center_y);
+      const radiusPx = Math.abs(edge.cx - center.cx);
+
+      // Red hatched fill
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(center.cx, center.cy, radiusPx, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.15)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(`${nfz.zone_id} (R=${nfz.radius_m}m)`, center.cx - 30, center.cy - radiusPx - 6);
+    });
+
+    // Draw Registered Flights Trajectories
+    state.registeredFlights.forEach(f => {
+      const pStart = toCanvasCoords(f.start.x, f.start.y);
+      const pEnd = toCanvasCoords(f.end.x, f.end.y);
+
+      ctx.beginPath();
+      ctx.moveTo(pStart.cx, pStart.cy);
+      ctx.lineTo(pEnd.cx, pEnd.cy);
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Active position at currentEpoch
+      const pos = getPositionAtTime(f, state.currentEpoch);
+      if (pos) {
+        const pCurrent = toCanvasCoords(pos.x, pos.y);
+        ctx.beginPath();
+        ctx.arc(pCurrent.cx, pCurrent.cy, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#10b981';
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(`${f.flight_id} (z=${pos.z.toFixed(0)}m)`, pCurrent.cx + 8, pCurrent.cy - 6);
+      }
+    });
+
+    // Draw Preview or Conflict Point
+    if (state.pendingConflict) {
+      const c = state.pendingConflict;
+      const cPos = toCanvasCoords(c.violating_coord[0], c.violating_coord[1]);
+      ctx.beginPath();
+      ctx.arc(cPos.cx, cPos.cy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#f43f5e';
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 15;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(`CONFLICT: ${c.flight_id} @ t=${c.sample_time_s}s`, cPos.cx + 10, cPos.cy + 4);
+    }
+  }
+
+  // Time Slider Interaction
+  timeSlider.addEventListener('input', function (e) {
+    state.currentEpoch = parseFloat(e.target.value);
+    timeDisplay.textContent = `T = ${state.currentEpoch.toFixed(1)}s`;
+    drawRadar();
+  });
+
+  // Initialize
+  hydrateFormDefaults();
+  drawRadar();
+})();
+</script>
+</body>
+</html>
