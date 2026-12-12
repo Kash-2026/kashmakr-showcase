@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Market Technical & Valuation Engine | Eikon Terminal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at 10% 20%, #1e1035 0%, #0a0612 90%);
+      color: #ffffff;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 40%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .badge {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #d8b4fe;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    .col-4 { grid-column: span 4; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+    .card-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c084fc;
+      margin-bottom: 16px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 14px;
+    }
+    .metric-label { color: #a1a1aa; }
+    .metric-val { font-weight: 700; color: #ffffff; }
+    .btn-bar {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .neumorphic-btn {
+      background: linear-gradient(145deg, #1f113a, #150a28);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 3px 3px 8px rgba(0,0,0,0.4), -1px -1px 4px rgba(168,85,247,0.2);
+      transition: all 0.2s ease;
+    }
+    .neumorphic-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 4px 6px 12px rgba(168, 85, 247, 0.3);
+      border-color: #d946ef;
+    }
+    .kpi-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-box {
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .kpi-title { font-size: 11px; text-transform: uppercase; color: #a1a1aa; margin-bottom: 6px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: #38bdf8; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 10px;
+      color: #c084fc;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+      font-weight: 700;
+    }
+    td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .tag {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag-doji {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: rgba(234, 179, 8, 0.4);
+      color: #fde047;
+    }
+    canvas {
+      width: 100%;
+      height: 220px;
+      background: rgba(10, 6, 18, 0.8);
+      border-radius: 12px;
+      margin-top: 14px;
+      border: 1px solid rgba(168, 85, 247, 0.2);
+    }
+    .status-fair { color: #38bdf8; font-weight: bold; }
+    .disclaimer { font-size: 11px; color: #71717a; margin-top: 8px; font-style: italic; }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"ticker_panel": {"ticker": "AAPL", "company_name": "Apple Inc.", "price": "150.00", "trailing_eps": "6.00", "forward_eps": "7.50", "eps_growth_pct": "15.00", "market_cap": "$2.34T", "volume": "54,231,900", "week_52_range": "124.17 - 198.23", "source": "SEC EDGAR Form 10-K & Daily Market Consolidated Tape", "observation_date": "2023-12-29"}, "valuation": {"trailing_pe": "25.00", "forward_pe": "20.00", "peg": "1.67", "earnings_yield_pct": "4.00"}, "technical_rows": [{"index": 0, "open": "100.00", "high": "102.00", "low": "88.00", "close": "90.00", "ema3": "N/A", "patterns": [], "pattern_name": "Neutral"}, {"index": 1, "open": "89.00", "high": "103.00", "low": "88.00", "close": "101.00", "ema3": "N/A", "patterns": ["Bullish Engulfing"], "pattern_name": "Bullish Engulfing"}, {"index": 2, "open": "100.00", "high": "105.00", "low": "95.00", "close": "100.50", "ema3": "97.17", "patterns": ["Doji"], "pattern_name": "Doji"}, {"index": 3, "open": "100.00", "high": "102.50", "low": "95.00", "close": "102.00", "ema3": "99.58", "patterns": ["Hammer"], "pattern_name": "Hammer"}], "history_comparison": {"current_pe": "21.02", "ten_year_avg_pe": "23.20", "relative_spread_pct": "-9.40", "earnings_yield_pct": "4.76", "bond_yield_pct": "7.00", "yield_gap_vs_bonds": "-2.24", "assessment": "Fairly Valued", "disclaimer": "Bond yield comparison is context, not investment advice."}, "summary": {"ticker_panel.ticker": "AAPL", "ticker_panel.company_name": "Apple Inc.", "ticker_panel.price": "150.00", "ticker_panel.trailing_eps": "6.00", "ticker_panel.forward_eps": "7.50", "ticker_panel.eps_growth_pct": "15.00", "ticker_panel.market_cap": "$2.34T", "ticker_panel.volume": "54,231,900", "ticker_panel.week_52_range": "124.17 - 198.23", "ticker_panel.source": "SEC EDGAR Form 10-K & Daily Market Consolidated Tape", "ticker_panel.observation_date": "2023-12-29", "valuation.trailing_pe": "25.00", "valuation.forward_pe": "20.00", "valuation.peg": "1.67", "valuation.earnings_yield_pct": "4.00", "technical_rows_count": 4, "history_comparison.current_pe": "21.02", "history_comparison.ten_year_avg_pe": "23.20", "history_comparison.relative_spread_pct": "-9.40", "history_comparison.earnings_yield_pct": "4.76", "history_comparison.bond_yield_pct": "7.00", "history_comparison.yield_gap_vs_bonds": "-2.24", "history_comparison.assessment": "Fairly Valued", "history_comparison.disclaimer": "Bond yield comparison is context, not investment advice."}};</script>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>MARKET TECHNICAL & VALUATION ENGINE</h1>
+      <span style="font-size: 12px; color: #a1a1aa;">Bundled Synthetic Snapshot &bull; Deterministic Technical &amp; Valuation Workbench (Not Live Market Feed)</span>
+    </div>
+    <div class="badge" id="sourceBadge">Bundled Snapshot (Not Real-Time)</div>
+  </div>
+
+  <div class="kpi-container">
+    <div class="kpi-box">
+      <div class="kpi-title">Trailing P/E</div>
+      <div class="kpi-value" id="kpiTrailingPE">--</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title">Forward P/E</div>
+      <div class="kpi-value" id="kpiForwardPE">--</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title">PEG Ratio</div>
+      <div class="kpi-value" id="kpiPEG">--</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-title">Earnings Yield</div>
+      <div class="kpi-value" id="kpiEarningsYield">--</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Ticker Panel -->
+    <div class="glass-card col-4">
+      <div class="card-title">Ticker Overview <span id="tickerSymbol">AAPL</span></div>
+      <div class="metric-row"><span class="metric-label">Company Name</span><span class="metric-val" id="companyName">--</span></div>
+      <div class="metric-row"><span class="metric-label">Market Price</span><span class="metric-val" id="marketPrice">--</span></div>
+      <div class="metric-row"><span class="metric-label">Trailing EPS</span><span class="metric-val" id="trailingEps">--</span></div>
+      <div class="metric-row"><span class="metric-label">Forward EPS</span><span class="metric-val" id="forwardEps">--</span></div>
+      <div class="metric-row"><span class="metric-label">Market Cap</span><span class="metric-val" id="marketCap">--</span></div>
+      <div class="metric-row"><span class="metric-label">Volume</span><span class="metric-val" id="volume">--</span></div>
+      <div class="metric-row"><span class="metric-label">52-Week Range</span><span class="metric-val" id="week52">--</span></div>
+      <div class="metric-row"><span class="metric-label">Obs. Date</span><span class="metric-val" id="obsDate">--</span></div>
+
+      <div style="margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <label style="font-size:11px; color:#a1a1aa;">Price ($)<input id="inp-price" type="number" step="0.01" value="150" style="width:100%; padding:6px; border-radius:6px; background:#0f071c; color:#fff; border:1px solid rgba(168,85,247,0.35);"></label>
+        <label style="font-size:11px; color:#a1a1aa;">Trailing EPS ($)<input id="inp-eps" type="number" step="0.01" value="6" style="width:100%; padding:6px; border-radius:6px; background:#0f071c; color:#fff; border:1px solid rgba(168,85,247,0.35);"></label>
+        <label style="font-size:11px; color:#a1a1aa;">Forward EPS ($)<input id="inp-feps" type="number" step="0.01" value="7.50" style="width:100%; padding:6px; border-radius:6px; background:#0f071c; color:#fff; border:1px solid rgba(168,85,247,0.35);"></label>
+        <label style="font-size:11px; color:#a1a1aa;">EPS Growth (%)<input id="inp-growth" type="number" step="0.01" value="15" style="width:100%; padding:6px; border-radius:6px; background:#0f071c; color:#fff; border:1px solid rgba(168,85,247,0.35);"></label>
+      </div>
+
+      <div class="btn-bar">
+        <button class="neumorphic-btn" onclick="triggerAction('load')">Load Data</button>
+        <button class="neumorphic-btn" onclick="triggerAction('val')">Compute Valuation</button>
+      </div>
+    </div>
+
+    <!-- Technical Chart & Indicators -->
+    <div class="glass-card col-8">
+      <div class="card-title">Technical Chart & EMA(3) Overlay</div>
+      <canvas id="candleChart"></canvas>
+      <div style="margin-top: 10px;">
+        <label for="inp-ohlc" style="display:block; font-size:11px; color:#a1a1aa; margin-bottom:4px;">OHLC Rows (index,open,high,low,close)</label>
+        <textarea id="inp-ohlc" rows="4" style="width:100%; padding:8px; border-radius:6px; background:#0f071c; color:#fff; border:1px solid rgba(168,85,247,0.35); font-family:monospace; font-size:12px;">0,100,102,88,90
+1,89,103,88,101
+2,100,105,95,100.50
+3,100,102.50,95,102</textarea>
+        <div id="ohlc-error" style="display:none; margin-top:6px; padding:8px 10px; border-radius:6px; background:rgba(244,63,94,0.16); border:1px solid rgba(244,63,94,0.5); color:#fda4af; font-size:12px; font-weight:600;"></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Index</th>
+            <th>Open</th>
+            <th>High</th>
+            <th>Low</th>
+            <th>Close</th>
+            <th>EMA(3)</th>
+            <th>Detected Pattern</th>
+          </tr>
+        </thead>
+        <tbody id="candleTableBody"></tbody>
+      </table>
+      <div class="btn-bar">
+        <button class="neumorphic-btn" onclick="triggerAction('tech')">Detect Patterns & Compute EMA(3)</button>
+      </div>
+    </div>
+
+    <!-- History Comparison -->
+    <div class="glass-card col-12">
+      <div class="card-title">Historical Valuation & Macro Yield Spread</div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+        <div class="metric-row"><span class="metric-label">Current P/E:</span><span class="metric-val" id="histCurrentPE">--</span></div>
+        <div class="metric-row"><span class="metric-label">10-Year Avg P/E:</span><span class="metric-val" id="histAvgPE">--</span></div>
+        <div class="metric-row"><span class="metric-label">Rel. Premium / (Discount):</span><span class="metric-val" id="histSpread">--</span></div>
+        <div class="metric-row"><span class="metric-label">Historical Assessment:</span><span class="metric-val status-fair" id="histAssessment">--</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 10px;">
+        <div class="metric-row"><span class="metric-label">Current Earnings Yield:</span><span class="metric-val" id="histEarningsYield">--</span></div>
+        <div class="metric-row"><span class="metric-label">10-Yr Benchmark Bond Yield:</span><span class="metric-val" id="bondYield">--</span></div>
+        <div class="metric-row"><span class="metric-label">Earnings Yield Gap vs Bonds:</span><span class="metric-val" id="yieldGap">--</span></div>
+      </div>
+      <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+        <label style="font-size:11px; color:#a1a1aa;">Current P/E<input id="inp-hist-pe" type="number" step="0.01" value="21.02" style="width:100%; padding:6px; border-radius:6px; background:#0f071c; color:#fff; border:1px solid rgba(168,85,247,0.35);"></label>
+        <label style="font-size:11px; color:#a1a1aa;">10-Yr Avg P/E<input id="inp-hist-avg" type="number" step="0.01" value="23.20" style="width:100%; padding:6px; border-radius:6px; background:#0f071c; color:#fff; border:1px solid rgba(168,85,247,0.35);"></label>
+        <label style="font-size:11px; color:#a1a1aa;">Bond Yield (%)<input id="inp-bond-yield" type="number" step="0.01" value="7.00" style="width:100%; padding:6px; border-radius:6px; background:#0f071c; color:#fff; border:1px solid rgba(168,85,247,0.35);"></label>
+      </div>
+      <div class="disclaimer" id="histDisclaimer"></div>
+      <div class="btn-bar">
+        <button class="neumorphic-btn" onclick="triggerAction('hist')">Assess Valuation vs History</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Single source of truth payload injected by model.py
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "ticker_panel": {
+        "ticker": "AAPL",
+        "company_name": "Apple Inc.",
+        "price": "150.00",
+        "trailing_eps": "6.00",
+        "forward_eps": "7.50",
+        "eps_growth_pct": "15.00",
+        "market_cap": "$2.34T",
+        "volume": "54,231,900",
+        "week_52_range": "124.17 - 198.23",
+        "source": "SEC EDGAR Form 10-K & Daily Market Consolidated Tape",
+        "observation_date": "2023-12-29"
+      },
+      "valuation": {
+        "trailing_pe": "25.00",
+        "forward_pe": "20.00",
+        "peg": "1.67",
+        "earnings_yield_pct": "4.00"
+      },
+      "technical_rows": [
+        { "index": 0, "open": "100.00", "high": "102.00", "low": "88.00", "close": "90.00", "ema3": "N/A", "patterns": [], "pattern_name": "Neutral" },
+        { "index": 1, "open": "89.00", "high": "103.00", "low": "88.00", "close": "101.00", "ema3": "N/A", "patterns": ["Bullish Engulfing"], "pattern_name": "Bullish Engulfing" },
+        { "index": 2, "open": "100.00", "high": "105.00", "low": "95.00", "close": "100.50", "ema3": "97.17", "patterns": ["Doji"], "pattern_name": "Doji" },
+        { "index": 3, "open": "100.00", "high": "102.50", "low": "95.00", "close": "102.00", "ema3": "99.58", "patterns": [], "pattern_name": "Neutral" }
+      ],
+      "history_comparison": {
+        "current_pe": "21.02",
+        "ten_year_avg_pe": "23.20",
+        "relative_spread_pct": "-9.40",
+        "earnings_yield_pct": "4.76",
+        "bond_yield_pct": "7.00",
+        "yield_gap_vs_bonds": "-2.24",
+        "assessment": "Fairly Valued",
+        "disclaimer": "Bond yield comparison is context, not investment advice."
+      }
+    };
+
+    function renderTerminal() {
+      const data = window.__DELIVERABLE_DATA__;
+      const tp = data.ticker_panel;
+      const val = data.valuation;
+      const hist = data.history_comparison;
+
+      // KPIs
+      document.getElementById('kpiTrailingPE').innerText = val.trailing_pe;
+      document.getElementById('kpiForwardPE').innerText = val.forward_pe;
+      document.getElementById('kpiPEG').innerText = val.peg;
+      document.getElementById('kpiEarningsYield').innerText = val.earnings_yield_pct + '%';
+
+      // Ticker Panel
+      document.getElementById('tickerSymbol').innerText = tp.ticker;
+      document.getElementById('companyName').innerText = tp.company_name;
+      document.getElementById('marketPrice').innerText = '$' + tp.price;
+      document.getElementById('trailingEps').innerText = '$' + tp.trailing_eps;
+      document.getElementById('forwardEps').innerText = '$' + tp.forward_eps;
+      document.getElementById('marketCap').innerText = tp.market_cap;
+      document.getElementById('volume').innerText = tp.volume;
+      document.getElementById('week52').innerText = tp.week_52_range;
+      document.getElementById('obsDate').innerText = tp.observation_date;
+      document.getElementById('sourceBadge').innerText = tp.source;
+
+      // History Comparison
+      document.getElementById('histCurrentPE').innerText = hist.current_pe;
+      document.getElementById('histAvgPE').innerText = hist.ten_year_avg_pe;
+      document.getElementById('histSpread').innerText = hist.relative_spread_pct + '%';
+      document.getElementById('histAssessment').innerText = hist.assessment;
+      const hEyEl = document.getElementById('histEarningsYield');
+      if (hEyEl) hEyEl.innerText = hist.earnings_yield_pct !== 'N/A' ? hist.earnings_yield_pct + '%' : 'N/A';
+      document.getElementById('bondYield').innerText = hist.bond_yield_pct + '%';
+      document.getElementById('yieldGap').innerText = hist.yield_gap_vs_bonds + '%';
+      document.getElementById('histDisclaimer').innerText = hist.disclaimer;
+
+      // Table
+      const tb = document.getElementById('candleTableBody');
+      tb.innerHTML = '';
+      data.technical_rows.forEach(r => {
+        let tagClass = 'tag';
+        if (r.pattern_name.includes('Doji')) tagClass = 'tag tag-doji';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>#${r.index}</td>
+          <td>$${r.open}</td>
+          <td>$${r.high}</td>
+          <td>$${r.low}</td>
+          <td>$${r.close}</td>
+          <td>${r.ema3 !== 'N/A' ? '$' + r.ema3 : 'N/A'}</td>
+          <td><span class="${tagClass}">${r.pattern_name}</span></td>
+        `;
+        tb.appendChild(tr);
+      });
+
+      drawChart(data.technical_rows);
+    }
+
+    function drawChart(rows) {
+      const cv = document.getElementById('candleChart');
+      const ctx = cv.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = cv.clientWidth * dpr;
+      cv.height = cv.clientHeight * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = cv.clientWidth;
+      const h = cv.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+      ctx.lineWidth = 1;
+      for (let y = 30; y < h; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const allVals = rows.flatMap(r => [parseFloat(r.low), parseFloat(r.high), ...(r.ema3 !== 'N/A' ? [parseFloat(r.ema3)] : [])]);
+      const minVal = Math.min(...allVals) - 2;
+      const maxVal = Math.max(...allVals) + 2;
+      const getY = (val) => h - ((val - minVal) / (maxVal - minVal || 1)) * (h - 40) - 20;
+
+      const colW = w / (rows.length + 1);
+
+      // Draw Candlesticks
+      rows.forEach((r, i) => {
+        const x = (i + 1) * colW;
+        const o = parseFloat(r.open);
+        const hi = parseFloat(r.high);
+        const lo = parseFloat(r.low);
+        const c = parseFloat(r.close);
+
+        const isUp = c >= o;
+        ctx.strokeStyle = isUp ? '#22c55e' : '#ef4444';
+        ctx.fillStyle = isUp ? '#22c55e' : '#ef4444';
+
+        // High-Low Wick
+        ctx.beginPath();
+        ctx.moveTo(x, getY(hi));
+        ctx.lineTo(x, getY(lo));
+        ctx.stroke();
+
+        // Body
+        const top = getY(Math.max(o, c));
+        const btm = getY(Math.min(o, c));
+        const bodyHeight = Math.max(2, btm - top);
+        ctx.fillRect(x - 12, top, 24, bodyHeight);
+      });
+
+      // Draw EMA(3) Line
+      ctx.strokeStyle = '#d946ef';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let started = false;
+      rows.forEach((r, i) => {
+        if (r.ema3 !== 'N/A') {
+          const x = (i + 1) * colW;
+          const y = getY(parseFloat(r.ema3));
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else { ctx.lineTo(x, y); }
+        }
+      });
+      ctx.stroke();
+    }
+
+    function computeValuationInteractive() {
+      const price = Number(document.getElementById('inp-price').value);
+      const eps = Number(document.getElementById('inp-eps').value);
+      const feps = Number(document.getElementById('inp-feps').value);
+      const growth = Number(document.getElementById('inp-growth').value);
+
+      const tPE = (Number.isFinite(price) && price > 0 && Number.isFinite(eps) && eps > 0) ? (price / eps) : null;
+      const fPE = (Number.isFinite(price) && price > 0 && Number.isFinite(feps) && feps > 0) ? (price / feps) : null;
+      const peg = (tPE !== null && Number.isFinite(growth) && growth > 0) ? (tPE / growth) : null;
+      const ey = (Number.isFinite(price) && price > 0 && Number.isFinite(eps)) ? ((eps / price) * 100) : null;
+
+      window.__DELIVERABLE_DATA__.valuation = {
+        trailing_pe: tPE !== null ? tPE.toFixed(2) : 'N/A',
+        forward_pe: fPE !== null ? fPE.toFixed(2) : 'N/A',
+        peg: peg !== null ? peg.toFixed(2) : 'N/A',
+        earnings_yield_pct: ey !== null ? ey.toFixed(2) : 'N/A',
+      };
+      if (Number.isFinite(price) && price > 0) window.__DELIVERABLE_DATA__.ticker_panel.price = price.toFixed(2);
+      if (Number.isFinite(eps)) window.__DELIVERABLE_DATA__.ticker_panel.trailing_eps = eps.toFixed(2);
+      if (Number.isFinite(feps)) window.__DELIVERABLE_DATA__.ticker_panel.forward_eps = feps.toFixed(2);
+      renderTerminal();
+    }
+
+    function detectPatternsInteractive() {
+      const raw = document.getElementById('inp-ohlc').value.trim();
+      const errEl = document.getElementById('ohlc-error');
+      const lines = raw ? raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : [];
+      if (lines.length === 0) {
+        errEl.textContent = 'Invalid OHLC input: at least 1 candle row is required.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const parsed = [];
+      for (let idx = 0; idx < lines.length; idx++) {
+        const parts = lines[idx].split(',').map(s => s.trim());
+        if (parts.length !== 5) {
+          errEl.textContent = `Invalid OHLC row ${idx}: expected 5 comma-separated values (index,open,high,low,close).`;
+          errEl.style.display = 'block';
+          return;
+        }
+        const [cIdx, o, h, l, c] = parts.map(Number);
+        if (![cIdx, o, h, l, c].every(Number.isFinite)) {
+          errEl.textContent = `Invalid OHLC row ${idx}: non-finite numeric value.`;
+          errEl.style.display = 'block';
+          return;
+        }
+        if (l > Math.min(o, c) || h < Math.max(o, c)) {
+          errEl.textContent = `Invalid OHLC row ${idx}: low (${l}) must be <= min(open,close) and high (${h}) must be >= max(open,close).`;
+          errEl.style.display = 'block';
+          return;
+        }
+        parsed.push({ index: cIdx, open: o, high: h, low: l, close: c });
+      }
+
+      errEl.style.display = 'none';
+      errEl.textContent = '';
+
+      const k = 2 / (3 + 1);
+      let prevEma = null;
+      const rows = parsed.map((row, i) => {
+        let emaStr = 'N/A';
+        if (i === 2) {
+          prevEma = (parsed[0].close + parsed[1].close + parsed[2].close) / 3;
+          emaStr = prevEma.toFixed(2);
+        } else if (i > 2 && prevEma !== null) {
+          prevEma = (row.close - prevEma) * k + prevEma;
+          emaStr = prevEma.toFixed(2);
+        }
+
+        const range = row.high - row.low;
+        const body = Math.abs(row.close - row.open);
+        const upperShadow = row.high - Math.max(row.open, row.close);
+        const lowerShadow = Math.min(row.open, row.close) - row.low;
+        const patterns = [];
+
+        if (range > 0 && body <= 0.10 * range) {
+          patterns.push('doji');
+        }
+        if (row.close > row.open && body > 0 && lowerShadow >= 2 * body && upperShadow <= 0.30 * body) {
+          patterns.push('hammer');
+        }
+        if (i > 0) {
+          const prev = parsed[i - 1];
+          if (prev.close < prev.open && row.close > row.open && row.open <= prev.close && row.close >= prev.open) {
+            patterns.push('bullish_engulfing');
+          }
+        }
+
+        return {
+          index: row.index,
+          open: row.open.toFixed(2),
+          high: row.high.toFixed(2),
+          low: row.low.toFixed(2),
+          close: row.close.toFixed(2),
+          ema3: emaStr,
+          patterns,
+          pattern_name: patterns.length ? patterns.join(', ') : 'Neutral',
+        };
+      });
+
+      window.__DELIVERABLE_DATA__.technical_rows = rows;
+      renderTerminal();
+    }
+
+    function assessHistoryInteractive() {
+      const currPe = Number(document.getElementById('inp-hist-pe').value);
+      const avgPe = Number(document.getElementById('inp-hist-avg').value);
+      const bondY = Number(document.getElementById('inp-bond-yield').value);
+
+      const relPct = (Number.isFinite(currPe) && Number.isFinite(avgPe) && avgPe > 0) ? ((currPe - avgPe) / avgPe) * 100 : null;
+      const ey = (Number.isFinite(currPe) && currPe > 0) ? (100 / currPe) : null;
+      const gap = (ey !== null && Number.isFinite(bondY)) ? (ey - bondY) : null;
+      let assessment = 'N/A';
+      if (relPct !== null) {
+        if (relPct <= -10) assessment = 'UNDERVALUED relative to history';
+        else if (relPct >= 10) assessment = 'EXPENSIVE relative to history';
+        else assessment = 'FAIRLY VALUED relative to history';
+      }
+
+      window.__DELIVERABLE_DATA__.history_comparison = {
+        current_pe: Number.isFinite(currPe) ? currPe.toFixed(2) : 'N/A',
+        ten_year_avg_pe: Number.isFinite(avgPe) ? avgPe.toFixed(2) : 'N/A',
+        relative_spread_pct: relPct !== null ? relPct.toFixed(2) : 'N/A',
+        earnings_yield_pct: ey !== null ? ey.toFixed(2) : 'N/A',
+        bond_yield_pct: Number.isFinite(bondY) ? bondY.toFixed(2) : 'N/A',
+        yield_gap_vs_bonds: gap !== null ? gap.toFixed(2) : 'N/A',
+        assessment,
+        disclaimer: 'Bond yield comparison is context, not investment advice.',
+      };
+      renderTerminal();
+    }
+
+    function triggerAction(action) {
+      if (action === 'val') return computeValuationInteractive();
+      if (action === 'tech') return detectPatternsInteractive();
+      if (action === 'hist') return assessHistoryInteractive();
+      renderTerminal();
+    }
+
+    window.onload = renderTerminal;
+  </script>
+</body>
+</html>
