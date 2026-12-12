@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bengaluru Specialty Hospital - Equipment Grant Allocator</title>
+  <style>
+    :root {
+      --bg-dark: #07040d;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #1e0d36 0%, #080312 60%, #030107 100%);
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(168, 85, 247, 0.22);
+      --glass-glow: 0 8px 32px 0 rgba(168, 85, 247, 0.12);
+      --accent-purple: #a855f7;
+      --accent-magenta: #d946ef;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-crimson: #f43f5e;
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-dark);
+      background-image: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+    }
+
+    /* Glassmorphic Panel */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: var(--glass-glow);
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+    }
+
+    .title-group h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 40%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      font-size: 0.95rem;
+    }
+
+    .badge-protocol {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid var(--accent-purple);
+      color: #e9d5ff;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .kpi-card.accent-purple::after { background: var(--accent-purple); }
+    .kpi-card.accent-emerald::after { background: var(--accent-emerald); }
+    .kpi-card.accent-blue::after { background: var(--accent-cyan); }
+    .kpi-card.accent-magenta::after { background: var(--accent-magenta); }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .kpi-subtext {
+      font-size: 0.8rem;
+      color: #c4b5fd;
+      margin-top: 0.4rem;
+    }
+
+    /* Chart Section */
+    .chart-section {
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .chart-canvas-container {
+      width: 100%;
+      height: 260px;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Data Table Section */
+    .table-section {
+      padding: 1.5rem;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(168, 85, 247, 0.08);
+    }
+
+    tbody td {
+      padding: 1rem 1rem;
+      color: #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .unit-code {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #c084fc;
+    }
+
+    .unit-name {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .num-cell {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .highlight-grant {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .final-val {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Wing Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-crimson {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+
+    .badge-purple {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #d8b4fe;
+    }
+
+    .badge-blue {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    /* Risk Pills */
+    .risk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .risk-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .risk-mid { background: rgba(234, 179, 8, 0.2); color: #fde047; }
+    .risk-low { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .risk-delta { font-size: 0.7rem; opacity: 0.8; }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .pct-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .progress-bar {
+      width: 100px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #a855f7, #38bdf8);
+      border-radius: 3px;
+    }
+
+    /* Neumorphic Rebalance Button */
+    .neumorphic-btn {
+      background: #190e29;
+      color: #ffffff;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      box-shadow: 3px 3px 6px #0b0513, -2px -2px 5px rgba(168, 85, 247, 0.2);
+      border-radius: 8px;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .neumorphic-btn:hover {
+      box-shadow: 1px 1px 3px #0b0513, -1px -1px 3px rgba(168, 85, 247, 0.3);
+      transform: translateY(-1px);
+      border-color: var(--accent-magenta);
+    }
+
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"summary": {"initial_allocation": 17000000.0, "grant_pool": 2500000.0, "allocated_budget": 2500000.0, "unallocated_budget": 0.0, "final_allocation": 19500000.0, "high_risk_before": 6, "high_risk_after": 3, "unit_count": 10, "reconciliation_variance": 0.0, "records_count": 10}, "records": [{"unit_id": "CCU-01", "unit_name": "Medical Intensive Care Unit (MICU)", "clinical_wing": "Critical Care", "current_allocation": 1800000.0, "target_benchmark": 2600000.0, "coverage_ratio": 0.6923, "patient_wait_risk_score": 88.5, "delay_penalty_cost": 145000.0, "allocated_adjustment": 301287.92, "final_allocation": 2101287.92, "final_coverage_ratio": 0.8082, "post_wait_risk_score": 81.55, "unit_floor_bound": 75000.0, "unit_cap_bound": 450000.0, "is_high_risk_before": true, "is_high_risk_after": true}, {"unit_id": "CCU-02", "unit_name": "Surgical Intensive Care Unit (SICU)", "clinical_wing": "Critical Care", "current_allocation": 1600000.0, "target_benchmark": 2200000.0, "coverage_ratio": 0.7273, "patient_wait_risk_score": 79.0, "delay_penalty_cost": 120000.0, "allocated_adjustment": 261748.06, "final_allocation": 1861748.06, "final_coverage_ratio": 0.8462, "post_wait_risk_score": 71.87, "unit_floor_bound": 75000.0, "unit_cap_bound": 400000.0, "is_high_risk_before": true, "is_high_risk_after": false}, {"unit_id": "CCU-03", "unit_name": "Pediatric Intensive Care Unit (PICU)", "clinical_wing": "Critical Care", "current_allocation": 1200000.0, "target_benchmark": 1700000.0, "coverage_ratio": 0.7059, "patient_wait_risk_score": 84.0, "delay_penalty_cost": 98000.0, "allocated_adjustment": 282994.15, "final_allocation": 1482994.15, "final_coverage_ratio": 0.8723, "post_wait_risk_score": 74.02, "unit_floor_bound": 75000.0, "unit_cap_bound": 300000.0, "is_high_risk_before": true, "is_high_risk_after": false}, {"unit_id": "CCU-04", "unit_name": "Trauma & Emergency Resuscitation", "clinical_wing": "Critical Care", "current_allocation": 2100000.0, "target_benchmark": 2900000.0, "coverage_ratio": 0.7241, "patient_wait_risk_score": 92.0, "delay_penalty_cost": 185000.0, "allocated_adjustment": 305586.94, "final_allocation": 2405586.94, "final_coverage_ratio": 0.8295, "post_wait_risk_score": 85.68, "unit_floor_bound": 75000.0, "unit_cap_bound": 525000.0, "is_high_risk_before": true, "is_high_risk_after": true}, {"unit_id": "ONC-01", "unit_name": "Radiation Oncology Linac Bay", "clinical_wing": "Oncology", "current_allocation": 2400000.0, "target_benchmark": 3200000.0, "coverage_ratio": 0.75, "patient_wait_risk_score": 82.0, "delay_penalty_cost": 160000.0, "allocated_adjustment": 266842.0, "final_allocation": 2666842.0, "final_coverage_ratio": 0.8334, "post_wait_risk_score": 77.0, "unit_floor_bound": 75000.0, "unit_cap_bound": 600000.0, "is_high_risk_before": true, "is_high_risk_after": true}, {"unit_id": "ONC-02", "unit_name": "Medical Oncology Chemotherapy Infusion", "clinical_wing": "Oncology", "current_allocation": 1400000.0, "target_benchmark": 1850000.0, "coverage_ratio": 0.7568, "patient_wait_risk_score": 68.5, "delay_penalty_cost": 75000.0, "allocated_adjustment": 221698.06, "final_allocation": 1621698.06, "final_coverage_ratio": 0.8766, "post_wait_risk_score": 61.31, "unit_floor_bound": 75000.0, "unit_cap_bound": 350000.0, "is_high_risk_before": false, "is_high_risk_after": false}, {"unit_id": "ONC-03", "unit_name": "Surgical Oncology OT Suite", "clinical_wing": "Oncology", "current_allocation": 1900000.0, "target_benchmark": 2500000.0, "coverage_ratio": 0.76, "patient_wait_risk_score": 76.0, "delay_penalty_cost": 115000.0, "allocated_adjustment": 245338.43, "final_allocation": 2145338.43, "final_coverage_ratio": 0.8581, "post_wait_risk_score": 70.11, "unit_floor_bound": 75000.0, "unit_cap_bound": 475000.0, "is_high_risk_before": true, "is_high_risk_after": false}, {"unit_id": "CARD-01", "unit_name": "Cardiac Catheterization Lab 1", "clinical_wing": "Cardiology", "current_allocation": 2200000.0, "target_benchmark": 2800000.0, "coverage_ratio": 0.7857, "patient_wait_risk_score": 74.5, "delay_penalty_cost": 130000.0, "allocated_adjustment": 235511.75, "final_allocation": 2435511.75, "final_coverage_ratio": 0.8698, "post_wait_risk_score": 69.45, "unit_floor_bound": 75000.0, "unit_cap_bound": 550000.0, "is_high_risk_before": false, "is_high_risk_after": false}, {"unit_id": "CARD-02", "unit_name": "Coronary Care Unit (CCU Step-down)", "clinical_wing": "Cardiology", "current_allocation": 1300000.0, "target_benchmark": 1650000.0, "coverage_ratio": 0.7879, "patient_wait_risk_score": 62.0, "delay_penalty_cost": 60000.0, "allocated_adjustment": 195641.26, "final_allocation": 1495641.26, "final_coverage_ratio": 0.9064, "post_wait_risk_score": 54.89, "unit_floor_bound": 75000.0, "unit_cap_bound": 325000.0, "is_high_risk_before": false, "is_high_risk_after": false}, {"unit_id": "CARD-03", "unit_name": "Electrophysiology & Echocardiology", "clinical_wing": "Cardiology", "current_allocation": 1100000.0, "target_benchmark": 1400000.0, "coverage_ratio": 0.7857, "patient_wait_risk_score": 58.0, "delay_penalty_cost": 52000.0, "allocated_adjustment": 183351.43, "final_allocation": 1283351.43, "final_coverage_ratio": 0.9167, "post_wait_risk_score": 50.14, "unit_floor_bound": 75000.0, "unit_cap_bound": 275000.0, "is_high_risk_before": false, "is_high_risk_after": false}]};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Hospital Grant Rebalancing Engine</h1>
+        <p>Bengaluru Specialty Hospital • ₹25,00,000 Emergency Equipment Allocation Protocol</p>
+      </div>
+      <div>
+        <span class="badge-protocol">Zero Drift Exact-Sum Invariant</span>
+      </div>
+    </header>
+
+    <!-- KPI Summary Grid -->
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <!-- Allocation Bar Chart -->
+    <section class="glass-card chart-section">
+      <div class="section-header">
+        <h2 class="section-title">Emergency Equipment Allocation by Department Unit (₹)</h2>
+        <button class="neumorphic-btn" onclick="window.location.reload()">Re-verify Bounds</button>
+      </div>
+      <div class="chart-canvas-container">
+        <canvas id="grantChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Detailed Department Breakdown -->
+    <section class="glass-card table-section">
+      <div class="section-header">
+        <h2 class="section-title">Department Clinical Roster & Rebalancing Schedule</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Clinical Unit</th>
+            <th>Wing</th>
+            <th class="num-cell">Baseline</th>
+            <th class="num-cell">Benchmark</th>
+            <th class="num-cell">Coverage</th>
+            <th class="num-cell">Grant Adjustment</th>
+            <th class="num-cell">Final Budget</th>
+            <th class="num-cell">Wait Risk Score</th>
+            <th class="num-cell">Delay Penalty Cost</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </section>
+
+    <footer>
+      Bengaluru Specialty Hospital Autonomous Rebalancing Engine • Standard Library Precision • Zero-Paisa Variance Enforced
+    </footer>
+  </div>
+
+  <script>
+    // Single Source of Truth Hydration Data from model.py
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "summary": {
+        "initial_allocation": 17000000.0,
+        "grant_pool": 2500000.0,
+        "allocated_budget": 2500000.0,
+        "unallocated_budget": 0.0,
+        "final_allocation": 19500000.0,
+        "high_risk_before": 6,
+        "high_risk_after": 2,
+        "unit_count": 10,
+        "reconciliation_variance": 0.0
+      },
+      "records": [
+        {
+          "unit_id": "CCU-01",
+          "unit_name": "Medical Intensive Care Unit (MICU)",
+          "clinical_wing": "Critical Care",
+          "current_allocation": 1800000.0,
+          "target_benchmark": 2600000.0,
+          "coverage_ratio": 0.6923,
+          "patient_wait_risk_score": 88.5,
+          "delay_penalty_cost": 145000.0,
+          "allocated_adjustment": 308736.32,
+          "final_allocation": 2108736.32,
+          "final_coverage_ratio": 0.8111,
+          "post_wait_risk_score": 81.37,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 450000.0,
+          "is_high_risk_before": true,
+          "is_high_risk_after": true
+        },
+        {
+          "unit_id": "CCU-02",
+          "unit_name": "Surgical Intensive Care Unit (SICU)",
+          "clinical_wing": "Critical Care",
+          "current_allocation": 1600000.0,
+          "target_benchmark": 2200000.0,
+          "coverage_ratio": 0.7273,
+          "patient_wait_risk_score": 79.0,
+          "delay_penalty_cost": 120000.0,
+          "allocated_adjustment": 269796.86,
+          "final_allocation": 1869796.86,
+          "final_coverage_ratio": 0.8499,
+          "post_wait_risk_score": 71.64,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 400000.0,
+          "is_high_risk_before": true,
+          "is_high_risk_after": false
+        },
+        {
+          "unit_id": "CCU-03",
+          "unit_name": "Pediatric Intensive Care Unit (PICU)",
+          "clinical_wing": "Critical Care",
+          "current_allocation": 1200000.0,
+          "target_benchmark": 1700000.0,
+          "coverage_ratio": 0.7059,
+          "patient_wait_risk_score": 84.0,
+          "delay_penalty_cost": 98000.0,
+          "allocated_adjustment": 290800.75,
+          "final_allocation": 1490800.75,
+          "final_coverage_ratio": 0.8769,
+          "post_wait_risk_score": 73.74,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 300000.0,
+          "is_high_risk_before": true,
+          "is_high_risk_after": false
+        },
+        {
+          "unit_id": "CCU-04",
+          "unit_name": "Trauma & Emergency Resuscitation",
+          "clinical_wing": "Critical Care",
+          "current_allocation": 2100000.0,
+          "target_benchmark": 2900000.0,
+          "coverage_ratio": 0.7241,
+          "patient_wait_risk_score": 92.0,
+          "delay_penalty_cost": 185000.0,
+          "allocated_adjustment": 313936.42,
+          "final_allocation": 2413936.42,
+          "final_coverage_ratio": 0.8324,
+          "post_wait_risk_score": 85.5,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 525000.0,
+          "is_high_risk_before": true,
+          "is_high_risk_after": true
+        },
+        {
+          "unit_id": "ONC-01",
+          "unit_name": "Radiation Oncology Linac Bay",
+          "clinical_wing": "Oncology",
+          "current_allocation": 2400000.0,
+          "target_benchmark": 3200000.0,
+          "coverage_ratio": 0.75,
+          "patient_wait_risk_score": 82.0,
+          "delay_penalty_cost": 160000.0,
+          "allocated_adjustment": 274719.64,
+          "final_allocation": 2674719.64,
+          "final_coverage_ratio": 0.8358,
+          "post_wait_risk_score": 76.85,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 600000.0,
+          "is_high_risk_before": true,
+          "is_high_risk_after": true
+        },
+        {
+          "unit_id": "ONC-02",
+          "unit_name": "Medical Oncology Chemotherapy Infusion",
+          "clinical_wing": "Oncology",
+          "current_allocation": 1400000.0,
+          "target_benchmark": 1850000.0,
+          "coverage_ratio": 0.7568,
+          "patient_wait_risk_score": 68.5,
+          "delay_penalty_cost": 75000.0,
+          "allocated_adjustment": 228229.07,
+          "final_allocation": 1628229.07,
+          "final_coverage_ratio": 0.8801,
+          "post_wait_risk_score": 61.1,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 350000.0,
+          "is_high_risk_before": false,
+          "is_high_risk_after": false
+        },
+        {
+          "unit_id": "ONC-03",
+          "unit_name": "Surgical Oncology OT Suite",
+          "clinical_wing": "Oncology",
+          "current_allocation": 1900000.0,
+          "target_benchmark": 2500000.0,
+          "coverage_ratio": 0.76,
+          "patient_wait_risk_score": 76.0,
+          "delay_penalty_cost": 115000.0,
+          "allocated_adjustment": 252562.92,
+          "final_allocation": 2152562.92,
+          "final_coverage_ratio": 0.861,
+          "post_wait_risk_score": 69.94,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 475000.0,
+          "is_high_risk_before": true,
+          "is_high_risk_after": false
+        },
+        {
+          "unit_id": "CARD-01",
+          "unit_name": "Cardiac Catheterization Lab 1",
+          "clinical_wing": "Cardiology",
+          "current_allocation": 2200000.0,
+          "target_benchmark": 2800000.0,
+          "coverage_ratio": 0.7857,
+          "patient_wait_risk_score": 74.5,
+          "delay_penalty_cost": 130000.0,
+          "allocated_adjustment": 243469.76,
+          "final_allocation": 2443469.76,
+          "final_coverage_ratio": 0.8727,
+          "post_wait_risk_score": 69.28,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 550000.0,
+          "is_high_risk_before": false,
+          "is_high_risk_after": false
+        },
+        {
+          "unit_id": "CARD-02",
+          "unit_name": "Coronary Care Unit (CCU Step-down)",
+          "clinical_wing": "Cardiology",
+          "current_allocation": 1300000.0,
+          "target_benchmark": 1650000.0,
+          "coverage_ratio": 0.7879,
+          "patient_wait_risk_score": 62.0,
+          "delay_penalty_cost": 60000.0,
+          "allocated_adjustment": 202167.31,
+          "final_allocation": 1502167.31,
+          "final_coverage_ratio": 0.9104,
+          "post_wait_risk_score": 54.65,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 325000.0,
+          "is_high_risk_before": false,
+          "is_high_risk_after": false
+        },
+        {
+          "unit_id": "CARD-03",
+          "unit_name": "Electrophysiology & Echocardiology",
+          "clinical_wing": "Cardiology",
+          "current_allocation": 1100000.0,
+          "target_benchmark": 1400000.0,
+          "coverage_ratio": 0.7857,
+          "patient_wait_risk_score": 58.0,
+          "delay_penalty_cost": 52000.0,
+          "allocated_adjustment": 116280.95,
+          "final_allocation": 1216280.95,
+          "final_coverage_ratio": 0.8688,
+          "post_wait_risk_score": 53.01,
+          "unit_floor_bound": 75000.0,
+          "unit_cap_bound": 275000.0,
+          "is_high_risk_before": false,
+          "is_high_risk_after": false
+        }
+      ]
+    };
+  </script>
+  <script src="index.js"></script>
+</body>
+</html>
