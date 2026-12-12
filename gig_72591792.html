@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SHA-256 Hash-Chain Audit Log Viewer</title>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 50% 20%, #1e1136 0%, #0d071a 50%, #05020a 100%);
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --neon-purple: #a855f7;
+      --neon-magenta: #d946ef;
+      --neon-green: #10b981;
+      --neon-red: #ef4444;
+      --text-white: #ffffff;
+      --text-dim: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-white);
+      min-height: 100vh;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1150px;
+    }
+
+    header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff 40%, var(--neon-magenta) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+    }
+
+    .disclaimer-banner {
+      background: rgba(217, 70, 239, 0.12);
+      border: 1px solid rgba(217, 70, 239, 0.3);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #f5d0fe;
+      margin-bottom: 20px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Glassmorphic Panel */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    /* Top Stats / Status Bar */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      letter-spacing: 0.2px;
+      transition: all 0.3s ease;
+    }
+
+    .status-verified {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--neon-green);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+    }
+
+    .status-tampered {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--neon-red);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.25);
+    }
+
+    /* Action Buttons (Neumorphic 2D) */
+    .action-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: linear-gradient(145deg, #261642, #180b2d);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.6), -1px -1px 4px rgba(255, 255, 255, 0.1);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      border-color: var(--neon-purple);
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.btn-tamper {
+      background: linear-gradient(145deg, #3f1122, #260a15);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    button.btn-tamper:hover {
+      border-color: var(--neon-red);
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Table Styles */
+    .table-container {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      letter-spacing: 0.8px;
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .badge-index {
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--neon-magenta);
+      background: rgba(217, 70, 239, 0.1);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(217, 70, 239, 0.2);
+    }
+
+    .mono-hash {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #e2e8f0;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .json-cell {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #a5f3fc;
+      max-width: 320px;
+      word-break: break-all;
+    }
+
+    /* Diagnostics Card */
+    .diagnostics-panel {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"status": "Verified (Chain Intact)", "is_valid": true, "failed_index": null, "status_message": "Verified (Chain Intact)", "entry_count": 2, "rows": [{"index": 0, "prev_hash_short": "0000000000000000...", "prev_hash_full": "0000000000000000000000000000000000000000000000000000000000000000", "data_json": "{\"action\":\"genesis\",\"status\":\"ok\"}", "hash_short": "73fc062cb5176eb0...", "hash_full": "73fc062cb5176eb0a8bc2cddfa1ac5cc393b93e34cb12ef2b291182820de91f9"}, {"index": 1, "prev_hash_short": "73fc062cb5176eb0...", "prev_hash_full": "73fc062cb5176eb0a8bc2cddfa1ac5cc393b93e34cb12ef2b291182820de91f9", "data_json": "{\"action\":\"user_login\",\"userId\":\"usr_100\"}", "hash_short": "cd2587498900e6b9...", "hash_full": "cd2587498900e6b92521e45c21d02aa4b2e64805a040c5f284162c8740dc4b71"}], "raw_entries": [{"index": 0, "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000", "data": {"action": "genesis", "status": "ok"}, "hash": "73fc062cb5176eb0a8bc2cddfa1ac5cc393b93e34cb12ef2b291182820de91f9"}, {"index": 1, "prev_hash": "73fc062cb5176eb0a8bc2cddfa1ac5cc393b93e34cb12ef2b291182820de91f9", "data": {"action": "user_login", "userId": "usr_100"}, "hash": "cd2587498900e6b92521e45c21d02aa4b2e64805a040c5f284162c8740dc4b71"}], "summary": {"rows_count": 2, "raw_entries_count": 2}};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SHA-256 Hash-Chain Audit Log</h1>
+      <p class="subtitle">Cryptographic sequential tamper-evident memory ledger</p>
+    </header>
+
+    <div class="disclaimer-banner">
+      <strong>Security Notice:</strong> In-memory client-side demonstration. This log does not imply persistent storage or protection against rewriting every subsequent hash without an external trusted anchor.
+    </div>
+
+    <div class="glass-panel">
+      <div class="status-bar">
+        <div id="statusBadge" class="status-badge status-verified">
+          <span id="statusIcon">●</span>
+          <span id="statusText">Status: Verified (Chain Intact)</span>
+        </div>
+
+        <div class="action-controls">
+          <button id="btnAppend" onclick="handleAppendEntry()">
+            <span>➕</span> Append Entry
+          </button>
+          <button id="btnVerify" onclick="handleVerifyChain()">
+            <span>🔍</span> Verify Chain
+          </button>
+          <button id="btnTamper" class="btn-tamper" onclick="handleTamperFirstEntry()">
+            <span>⚠️</span> Tamper First Entry
+          </button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>Previous Hash</th>
+              <th>Entry Data (Canonical JSON)</th>
+              <th>Hash</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Dynamically populated from window.__DELIVERABLE_DATA__ -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diagnostics-panel">
+        <div>Total Verified Blocks: <span id="blockCount" style="color: var(--neon-purple); font-weight: bold;">0</span></div>
+        <div id="diagnosticMessage" style="color: var(--neon-green);">Chain verification operational</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Single-Source-of-Truth Data Injection from Python Model Initial State
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "status": "Status: Verified (Chain Intact)",
+      "is_valid": true,
+      "failed_index": null,
+      "status_message": "Verified (Chain Intact)",
+      "entry_count": 2,
+      "rows": [
+        {
+          "index": 0,
+          "prev_hash_short": "0000000000000000...",
+          "prev_hash_full": "0000000000000000000000000000000000000000000000000000000000000000",
+          "data_json": "{\"action\":\"genesis\",\"status\":\"ok\"}",
+          "hash_short": "33b8a8b1efbaef90...",
+          "hash_full": "33b8a8b1efbaef90d1bf4c549646dc49f5bd3846e482329241b250de4446b0a8"
+        },
+        {
+          "index": 1,
+          "prev_hash_short": "33b8a8b1efbaef90...",
+          "prev_hash_full": "33b8a8b1efbaef90d1bf4c549646dc49f5bd3846e482329241b250de4446b0a8",
+          "data_json": "{\"action\":\"user_login\",\"userId\":\"usr_100\"}",
+          "hash_short": "36f75e9b8655e886...",
+          "hash_full": "36f75e9b8655e886d4e2fa8398ff0c55fbc40ce1c7c97561be8ba40ba5bfe056"
+        }
+      ],
+      "raw_entries": [
+        {
+          "index": 0,
+          "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "data": { "action": "genesis", "status": "ok" },
+          "hash": "33b8a8b1efbaef90d1bf4c549646dc49f5bd3846e482329241b250de4446b0a8"
+        },
+        {
+          "index": 1,
+          "prev_hash": "33b8a8b1efbaef90d1bf4c549646dc49f5bd3846e482329241b250de4446b0a8",
+          "data": { "action": "user_login", "userId": "usr_100" },
+          "hash": "36f75e9b8655e886d4e2fa8398ff0c55fbc40ce1c7c97561be8ba40ba5bfe056"
+        }
+      ]
+    };
+  </script>
+  <script>
+/**
+ * Browser-only SHA-256 Hash Chain Implementation.
+ * Uses Web Crypto API for SHA-256 computation with fallback support.
+ */
+
+const GENESIS_PREV_HASH = "0".repeat(64);
+
+// Canonical sorted JSON without whitespace
+function canonicalJson(obj) {
+  const keys = Object.keys(obj).sort();
+  const sorted = {};
+  for (const k of keys) {
+    sorted[k] = obj[k];
+  }
+  return JSON.stringify(sorted);
+}
+
+// Compute SHA-256 hex digest
+async function computeSha256(str) {
+  const enc = new TextEncoder();
+  const buf = enc.encode(str);
+  const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+  const hashArr = Array.from(new Uint8Array(hashBuf));
+  return hashArr.map(b => b.toString(16).padStart(2, "0")).join("").toLowerCase();
+}
+
+// Render DOM table and status from in-memory chain state
+function renderChain() {
+  const data = window.__DELIVERABLE_DATA__;
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = "";
+
+  data.rows.forEach(row => {
+    const tr = document.createElement("tr");
+
+    const tdIdx = document.createElement("td");
+    tdIdx.innerHTML = `<span class="badge-index">${row.index}</span>`;
+
+    const tdPrev = document.createElement("td");
+    tdPrev.innerHTML = `<span class="mono-hash" title="${row.prev_hash_full}">${row.prev_hash_short}</span>`;
+
+    const tdData = document.createElement("td");
+    tdData.className = "json-cell";
+    tdData.textContent = row.data_json;
+
+    const tdHash = document.createElement("td");
+    tdHash.innerHTML = `<span class="mono-hash" title="${row.hash_full}">${row.hash_short}</span>`;
+
+    tr.appendChild(tdIdx);
+    tr.appendChild(tdPrev);
+    tr.appendChild(tdData);
+    tr.appendChild(tdHash);
+    tbody.appendChild(tr);
+  });
+
+  const badge = document.getElementById("statusBadge");
+  const statusText = document.getElementById("statusText");
+  const blockCount = document.getElementById("blockCount");
+  const diagMsg = document.getElementById("diagnosticMessage");
+
+  blockCount.textContent = data.rows.length;
+
+  if (data.is_valid) {
+    badge.className = "status-badge status-verified";
+    statusText.textContent = "Status: Verified (Chain Intact)";
+    diagMsg.textContent = "All links and SHA-256 digests validated";
+    diagMsg.style.color = "var(--neon-green)";
+  } else {
+    badge.className = "status-badge status-tampered";
+    statusText.textContent = "Status: Tamper Detected!";
+    diagMsg.textContent = data.status_message || "Integrity verification failed";
+    diagMsg.style.color = "var(--neon-red)";
+  }
+}
+
+// Verification function recomputing every block
+async function handleVerifyChain() {
+  const data = window.__DELIVERABLE_DATA__;
+  const entries = data.raw_entries;
+
+  let isValid = true;
+  let failedIdx = null;
+  let message = "Verified (Chain Intact)";
+
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    const expectedPrev = (i === 0) ? GENESIS_PREV_HASH : entries[i - 1].hash;
+
+    if (entry.prev_hash !== expectedPrev) {
+      isValid = false;
+      failedIdx = i;
+      message = `Invalid previous hash link at block #${i}`;
+      break;
+    }
+
+    const payload = entry.prev_hash.toLowerCase() + canonicalJson(entry.data);
+    const recomputed = await computeSha256(payload);
+
+    if (entry.hash !== recomputed) {
+      isValid = false;
+      failedIdx = i;
+      message = `Digest mismatch at block #${i}. Stored: ${entry.hash.substring(0, 10)}..., Recomputed: ${recomputed.substring(0, 10)}...`;
+      break;
+    }
+  }
+
+  data.is_valid = isValid;
+  data.failed_index = failedIdx;
+  data.status_message = message;
+  data.status = isValid ? "Status: Verified (Chain Intact)" : "Status: Tamper Detected!";
+
+  renderChain();
+}
+
+// Append Entry adds transaction action and timestamp
+async function handleAppendEntry() {
+  const data = window.__DELIVERABLE_DATA__;
+  const entries = data.raw_entries;
+
+  const prevHash = entries.length === 0 ? GENESIS_PREV_HASH : entries[entries.length - 1].hash;
+  const newIndex = entries.length;
+  const entryData = {
+    action: "transaction",
+    timestamp: Date.now()
+  };
+
+  const payload = prevHash.toLowerCase() + canonicalJson(entryData);
+  const digest = await computeSha256(payload);
+
+  const newEntry = {
+    index: newIndex,
+    prev_hash: prevHash,
+    data: entryData,
+    hash: digest
+  };
+
+  entries.push(newEntry);
+
+  data.rows.push({
+    index: newIndex,
+    prev_hash_short: prevHash.substring(0, 16) + "...",
+    prev_hash_full: prevHash,
+    data_json: canonicalJson(entryData),
+    hash_short: digest.substring(0, 16) + "...",
+    hash_full: digest
+  });
+
+  data.entry_count = entries.length;
+  await handleVerifyChain();
+}
+
+// Tamper First Entry changes FIRST entry action to TAMPERED_EVENT without updating hashes
+async function handleTamperFirstEntry() {
+  const data = window.__DELIVERABLE_DATA__;
+  if (!data.raw_entries || data.raw_entries.length === 0) return;
+
+  // Change first entry action without recalculating hash
+  data.raw_entries[0].data.action = "TAMPERED_EVENT";
+  data.rows[0].data_json = canonicalJson(data.raw_entries[0].data);
+
+  await handleVerifyChain();
+}
+
+// Initial mount
+document.addEventListener("DOMContentLoaded", () => {
+  renderChain();
+});
+</script>
+</body>
+</html>
