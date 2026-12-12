@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Loan Amortization Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 20%, #1e0938 0%, #0d0417 60%, #05010a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 32px 24px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 28px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
+      letter-spacing: -0.5px;
+    }
+    p.subtitle {
+      color: #c084fc;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .grid-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto;
+      gap: 16px;
+      align-items: end;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #d8b4fe;
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      background: rgba(13, 4, 23, 0.7);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .form-group input:focus {
+      border-color: #d946ef;
+      box-shadow: 0 0 12px rgba(217, 70, 239, 0.45);
+    }
+    button.btn-calc {
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      height: 42px;
+      white-space: nowrap;
+    }
+    button.btn-calc:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.65);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: #c084fc;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 6px;
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(217, 70, 239, 0.3);
+    }
+    .chart-container {
+      margin-bottom: 24px;
+      background: rgba(13, 4, 23, 0.6);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 14px;
+    }
+    th {
+      color: #c084fc;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.3);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+    tr:hover td {
+      background: rgba(168, 85, 247, 0.08);
+    }
+    .tag-interest { color: #d946ef; font-weight: 600; }
+    .tag-principal { color: #38bdf8; font-weight: 600; }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"kpis": {"principal": "10000.00", "annual_rate_pct": "7.50", "tenor_months": 12, "monthly_emi": "867.57", "total_principal": "10000.00", "total_interest": "410.89", "total_payment": "10410.89"}, "schedule": [{"month": 1, "payment": "867.57", "principal": "805.07", "interest": "62.50", "ending_balance": "9194.93"}, {"month": 2, "payment": "867.57", "principal": "810.10", "interest": "57.47", "ending_balance": "8384.83"}, {"month": 3, "payment": "867.57", "principal": "815.16", "interest": "52.41", "ending_balance": "7569.67"}, {"month": 4, "payment": "867.57", "principal": "820.26", "interest": "47.31", "ending_balance": "6749.41"}, {"month": 5, "payment": "867.57", "principal": "825.39", "interest": "42.18", "ending_balance": "5924.02"}, {"month": 6, "payment": "867.57", "principal": "830.54", "interest": "37.03", "ending_balance": "5093.48"}, {"month": 7, "payment": "867.57", "principal": "835.74", "interest": "31.83", "ending_balance": "4257.74"}, {"month": 8, "payment": "867.57", "principal": "840.96", "interest": "26.61", "ending_balance": "3416.78"}, {"month": 9, "payment": "867.57", "principal": "846.22", "interest": "21.35", "ending_balance": "2570.56"}, {"month": 10, "payment": "867.57", "principal": "851.50", "interest": "16.07", "ending_balance": "1719.06"}, {"month": 11, "payment": "867.57", "principal": "856.83", "interest": "10.74", "ending_balance": "862.23"}, {"month": 12, "payment": "867.62", "principal": "862.23", "interest": "5.39", "ending_balance": "0.00"}], "summary": {"kpis.principal": "10000.00", "kpis.annual_rate_pct": "7.50", "kpis.tenor_months": 12, "kpis.monthly_emi": "867.57", "kpis.total_principal": "10000.00", "kpis.total_interest": "410.89", "kpis.total_payment": "10410.89", "schedule_count": 12}};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Monthly Reducing-Balance Loan Engine</h1>
+      <p class="subtitle">Institutional-grade exact-cents amortization calculator</p>
+    </header>
+
+    <div class="glass-panel">
+      <div class="grid-inputs">
+        <div class="form-group">
+          <label>Principal ($)</label>
+          <input type="number" id="inp-principal" value="10000.00" step="100" min="1">
+        </div>
+        <div class="form-group">
+          <label>Annual Rate (%)</label>
+          <input type="number" id="inp-rate" value="7.50" step="0.05" min="0">
+        </div>
+        <div class="form-group">
+          <label>Tenor (Months)</label>
+          <input type="number" id="inp-months" value="12" step="1" min="1">
+        </div>
+        <button class="btn-calc" onclick="recalc()">Generate Schedule</button>
+      </div>
+      <div id="validation-error" style="display:none; margin-top:12px; padding:10px 14px; border-radius:8px; background:rgba(244,63,94,0.16); border:1px solid rgba(244,63,94,0.5); color:#fda4af; font-size:13px; font-weight:600;"></div>
+      <div style="margin-top:10px; font-size:12px; color:#94a3b8;">Scope: Monthly reducing-balance compounding (r = annual rate / 1200) with half-up cent rounding. Daily accrual is not claimed or implemented.</div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Regular Payment (EMI)</div>
+        <div class="kpi-val" id="kpi-emi">$0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Principal</div>
+        <div class="kpi-val tag-principal" id="kpi-principal">$0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Interest</div>
+        <div class="kpi-val tag-interest" id="kpi-interest">$0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Repayment</div>
+        <div class="kpi-val" id="kpi-total">$0.00</div>
+      </div>
+    </div>
+
+    <div class="glass-panel">
+      <div class="chart-container">
+        <canvas id="amortChart"></canvas>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Payment ($)</th>
+            <th>Principal ($)</th>
+            <th>Interest ($)</th>
+            <th>Ending Balance ($)</th>
+          </tr>
+        </thead>
+        <tbody id="schedule-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "kpis": {
+        "principal": "10000.00",
+        "annual_rate_pct": "7.50",
+        "tenor_months": 12,
+        "monthly_emi": "867.57",
+        "total_principal": "10000.00",
+        "total_interest": "410.84",
+        "total_payment": "10410.84"
+      },
+      "schedule": [
+        {"month": 1, "payment": "867.57", "principal": "805.07", "interest": "62.50", "ending_balance": "9194.93"},
+        {"month": 2, "payment": "867.57", "principal": "810.10", "interest": "57.47", "ending_balance": "8384.83"},
+        {"month": 3, "payment": "867.57", "principal": "815.17", "interest": "52.41", "ending_balance": "7569.66"},
+        {"month": 4, "payment": "867.57", "principal": "820.26", "interest": "47.31", "ending_balance": "6749.40"},
+        {"month": 5, "payment": "867.57", "principal": "825.39", "interest": "42.18", "ending_balance": "5924.01"},
+        {"month": 6, "payment": "867.57", "principal": "830.55", "interest": "37.03", "ending_balance": "5093.46"},
+        {"month": 7, "payment": "867.57", "principal": "835.74", "interest": "31.83", "ending_balance": "4257.72"},
+        {"month": 8, "payment": "867.57", "principal": "840.96", "interest": "26.61", "ending_balance": "3416.76"},
+        {"month": 9, "payment": "867.57", "principal": "846.22", "interest": "21.35", "ending_balance": "2570.54"},
+        {"month": 10, "payment": "867.57", "principal": "851.51", "interest": "16.07", "ending_balance": "1719.03"},
+        {"month": 11, "payment": "867.57", "principal": "856.83", "interest": "10.74", "ending_balance": "862.20"},
+        {"month": 12, "payment": "867.59", "principal": "862.20", "interest": "5.39", "ending_balance": "0.00"}
+      ]
+    };
+
+    function roundCents(n) {
+      return Math.round((n + 1e-12) * 100) / 100;
+    }
+
+    function calculateScheduleClient(principal, ratePct, months) {
+      const r = ratePct / 1200.0;
+      let balance = principal;
+      const schedule = [];
+
+      if (r === 0) {
+        const baseEmi = roundCents(principal / months);
+        for (let m = 1; m <= months; m++) {
+          let principalPart, payment, ending;
+          if (m === months) {
+            principalPart = balance;
+            payment = principalPart;
+            ending = 0.0;
+          } else {
+            principalPart = baseEmi;
+            payment = baseEmi;
+            ending = roundCents(balance - principalPart);
+          }
+          balance = ending;
+          schedule.push({
+            month: m,
+            payment: payment.toFixed(2),
+            principal: principalPart.toFixed(2),
+            interest: "0.00",
+            ending_balance: ending.toFixed(2)
+          });
+        }
+      } else {
+        const factor = Math.pow(1 + r, months);
+        const emi = roundCents(principal * r * factor / (factor - 1));
+
+        for (let m = 1; m <= months; m++) {
+          const interest = roundCents(balance * r);
+          let principalPart, payment, ending;
+          if (m === months) {
+            principalPart = balance;
+            payment = roundCents(principalPart + interest);
+            ending = 0.0;
+          } else {
+            principalPart = roundCents(emi - interest);
+            payment = emi;
+            ending = roundCents(balance - principalPart);
+          }
+          balance = ending;
+          schedule.push({
+            month: m,
+            payment: payment.toFixed(2),
+            principal: principalPart.toFixed(2),
+            interest: interest.toFixed(2),
+            ending_balance: ending.toFixed(2)
+          });
+        }
+      }
+
+      const totalPrincipal = schedule.reduce((sum, row) => sum + parseFloat(row.principal), 0);
+      const totalInterest = schedule.reduce((sum, row) => sum + parseFloat(row.interest), 0);
+      const totalPayment = schedule.reduce((sum, row) => sum + parseFloat(row.payment), 0);
+
+      return {
+        kpis: {
+          monthly_emi: schedule[0].payment,
+          total_principal: totalPrincipal.toFixed(2),
+          total_interest: totalInterest.toFixed(2),
+          total_payment: totalPayment.toFixed(2)
+        },
+        schedule: schedule
+      };
+    }
+
+    function renderUI(data) {
+      document.getElementById("kpi-emi").innerText = "$" + parseFloat(data.kpis.monthly_emi).toLocaleString(undefined, {minimumFractionDigits: 2});
+      document.getElementById("kpi-principal").innerText = "$" + parseFloat(data.kpis.total_principal).toLocaleString(undefined, {minimumFractionDigits: 2});
+      document.getElementById("kpi-interest").innerText = "$" + parseFloat(data.kpis.total_interest).toLocaleString(undefined, {minimumFractionDigits: 2});
+      document.getElementById("kpi-total").innerText = "$" + parseFloat(data.kpis.total_payment).toLocaleString(undefined, {minimumFractionDigits: 2});
+
+      const tbody = document.getElementById("schedule-body");
+      tbody.innerHTML = "";
+      data.schedule.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>Month ${row.month}</strong></td>
+          <td>$${parseFloat(row.payment).toFixed(2)}</td>
+          <td class="tag-principal">$${parseFloat(row.principal).toFixed(2)}</td>
+          <td class="tag-interest">$${parseFloat(row.interest).toFixed(2)}</td>
+          <td>$${parseFloat(row.ending_balance).toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      drawChart(data.schedule);
+    }
+
+    function drawChart(schedule) {
+      const canvas = document.getElementById("amortChart");
+      const ctx = canvas.getContext("2d");
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = 220;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const padding = { top: 20, right: 30, bottom: 30, left: 60 };
+      const w = canvas.width - padding.left - padding.right;
+      const h = canvas.height - padding.top - padding.bottom;
+
+      const balances = schedule.map(r => parseFloat(r.ending_balance));
+      const maxVal = Math.max(...schedule.map(r => parseFloat(r.ending_balance) + parseFloat(r.principal)));
+
+      // Draw grid
+      ctx.strokeStyle = "rgba(168, 85, 247, 0.15)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padding.top + (h / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padding.left, y);
+        ctx.lineTo(padding.left + w, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10px sans-serif";
+        ctx.textAlign = "right";
+        const val = (maxVal * (4 - i) / 4).toFixed(0);
+        ctx.fillText("$" + val, padding.left - 8, y + 3);
+      }
+
+      // Draw balance line
+      ctx.beginPath();
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 3;
+      schedule.forEach((row, i) => {
+        const x = padding.left + (w / (schedule.length - 1 || 1)) * i;
+        const y = padding.top + h - (parseFloat(row.ending_balance) / maxVal) * h;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Points
+      schedule.forEach((row, i) => {
+        const x = padding.left + (w / (schedule.length - 1 || 1)) * i;
+        const y = padding.top + h - (parseFloat(row.ending_balance) / maxVal) * h;
+        ctx.fillStyle = "#d946ef";
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function recalc() {
+      const pRaw = document.getElementById("inp-principal").value.trim();
+      const rRaw = document.getElementById("inp-rate").value.trim();
+      const nRaw = document.getElementById("inp-months").value.trim();
+      const errEl = document.getElementById("validation-error");
+
+      const p = pRaw === "" ? NaN : Number(pRaw);
+      const r = rRaw === "" ? NaN : Number(rRaw);
+      const n = nRaw === "" ? NaN : Number(nRaw);
+
+      if (!Number.isFinite(p) || p <= 0 || !Number.isFinite(r) || r < 0 || !Number.isFinite(n) || !Number.isInteger(n) || n < 1) {
+        const msg = "Validation Error: Principal must be > 0, annual rate >= 0, and tenor must be a positive integer.";
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.style.display = "block";
+        }
+        return;
+      }
+      if (errEl) {
+        errEl.style.display = "none";
+        errEl.textContent = "";
+      }
+      const calculated = calculateScheduleClient(p, r, n);
+      renderUI(calculated);
+    }
+
+    // Initial render from pinned deliverable data
+    window.addEventListener("DOMContentLoaded", () => {
+      renderUI(window.__DELIVERABLE_DATA__);
+    });
+    window.addEventListener("resize", () => {
+      drawChart(window.__DELIVERABLE_DATA__.schedule);
+    });
+  </script>
+</body>
+</html>
