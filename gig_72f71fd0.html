@@ -584,6 +584,236 @@
       ]
     };
   </script>
-  <script src="index.js"></script>
+  <script>
+/* inlined: index.js */
+// Hospital Equipment Grant Allocator Interactive UI Controller
+(function () {
+  "use strict";
+
+  function formatINR(val) {
+    if (val === undefined || val === null) return "₹0.00";
+    return (
+      "₹" +
+      Number(val).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    );
+  }
+
+  function formatPct(val) {
+    if (val === undefined || val === null) return "0.0%";
+    return (Number(val) * 100).toFixed(1) + "%";
+  }
+
+  function renderKPIs(summary) {
+    const kpiContainer = document.getElementById("kpi-grid");
+    if (!kpiContainer) return;
+
+    const cards = [
+      {
+        label: "Total Grant Pool",
+        value: formatINR(summary.grant_pool),
+        subtext: "Exact ₹25,00,000 Allocation",
+        accent: "accent-purple",
+      },
+      {
+        label: "Allocated Budget",
+        value: formatINR(summary.allocated_budget),
+        subtext: `Unallocated: ${formatINR(summary.unallocated_budget)} (Zero Drift)`,
+        accent: "accent-emerald",
+      },
+      {
+        label: "Total Department Baseline",
+        value: formatINR(summary.initial_allocation),
+        subtext: `Post-Grant: ${formatINR(summary.final_allocation)}`,
+        accent: "accent-blue",
+      },
+      {
+        label: "High Wait Risk Units",
+        value: `${summary.high_risk_after} / ${summary.unit_count}`,
+        subtext: `Reduced from ${summary.high_risk_before} units pre-grant`,
+        accent: "accent-magenta",
+      },
+    ];
+
+    kpiContainer.innerHTML = cards
+      .map(
+        (c) => `
+      <div class="glass-card kpi-card ${c.accent}">
+        <div class="kpi-label">${c.label}</div>
+        <div class="kpi-value">${c.value}</div>
+        <div class="kpi-subtext">${c.subtext}</div>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  function renderTable(records) {
+    const tbody = document.getElementById("table-body");
+    if (!tbody) return;
+
+    tbody.innerHTML = records
+      .map((r) => {
+        const riskDelta = (
+          r.patient_wait_risk_score - r.post_wait_risk_score
+        ).toFixed(1);
+        const wingBadgeClass =
+          r.clinical_wing === "Critical Care"
+            ? "badge-crimson"
+            : r.clinical_wing === "Oncology"
+            ? "badge-purple"
+            : "badge-blue";
+
+        return `
+        <tr>
+          <td>
+            <div class="unit-code">${r.unit_id}</div>
+            <div class="unit-name">${r.unit_name}</div>
+          </td>
+          <td><span class="badge ${wingBadgeClass}">${r.clinical_wing}</span></td>
+          <td class="num-cell">${formatINR(r.current_allocation)}</td>
+          <td class="num-cell">${formatINR(r.target_benchmark)}</td>
+          <td class="num-cell">
+            <div class="progress-wrap">
+              <span class="pct-text">${formatPct(r.coverage_ratio)} → ${formatPct(r.final_coverage_ratio)}</span>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: ${Math.min(100, r.final_coverage_ratio * 100)}%;"></div>
+              </div>
+            </div>
+          </td>
+          <td class="num-cell highlight-grant">${formatINR(r.allocated_adjustment)}</td>
+          <td class="num-cell final-val">${formatINR(r.final_allocation)}</td>
+          <td class="num-cell">
+            <div class="risk-pill ${r.post_wait_risk_score >= 75 ? "risk-high" : r.post_wait_risk_score >= 55 ? "risk-mid" : "risk-low"}">
+              ${r.post_wait_risk_score.toFixed(1)} <span class="risk-delta">(-${riskDelta})</span>
+            </div>
+          </td>
+          <td class="num-cell text-muted">${formatINR(r.delay_penalty_cost)}</td>
+        </tr>
+      `;
+      })
+      .join("");
+  }
+
+  function renderChart(records) {
+    const canvas = document.getElementById("grantChart");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+    const padLeft = 90;
+    const padRight = 30;
+    const padTop = 30;
+    const padBottom = 50;
+
+    const chartW = w - padLeft - padRight;
+    const chartH = h - padTop - padBottom;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Find max value
+    const maxVal = Math.max(
+      ...records.map((r) => r.allocated_adjustment)
+    ) * 1.15;
+
+    // Grid lines
+    ctx.strokeStyle = "rgba(168, 85, 247, 0.15)";
+    ctx.lineWidth = 1;
+    const steps = 5;
+    for (let i = 0; i <= steps; i++) {
+      const y = padTop + (chartH / steps) * i;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(w - padRight, y);
+      ctx.stroke();
+
+      const val = maxVal - (maxVal / steps) * i;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.font = "10px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(
+        "₹" + (val / 1000).toFixed(0) + "k",
+        padLeft - 10,
+        y + 3
+      );
+    }
+
+    const barCount = records.length;
+    const barWidth = Math.min(42, (chartW / barCount) * 0.65);
+    const spacing = chartW / barCount;
+
+    records.forEach((r, idx) => {
+      const x = padLeft + idx * spacing + (spacing - barWidth) / 2;
+      const barH = (r.allocated_adjustment / maxVal) * chartH;
+      const y = padTop + chartH - barH;
+
+      // Bar gradient
+      const grad = ctx.createLinearGradient(0, y, 0, padTop + chartH);
+      if (r.clinical_wing === "Critical Care") {
+        grad.addColorStop(0, "#f43f5e");
+        grad.addColorStop(1, "rgba(244, 63, 94, 0.2)");
+      } else if (r.clinical_wing === "Oncology") {
+        grad.addColorStop(0, "#c084fc");
+        grad.addColorStop(1, "rgba(192, 132, 252, 0.2)");
+      } else {
+        grad.addColorStop(0, "#38bdf8");
+        grad.addColorStop(1, "rgba(56, 189, 248, 0.2)");
+      }
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, barWidth, barH, [4, 4, 0, 0]);
+      ctx.fill();
+
+      // Border glow
+      ctx.strokeStyle =
+        r.clinical_wing === "Critical Care"
+          ? "#f43f5e"
+          : r.clinical_wing === "Oncology"
+          ? "#a855f7"
+          : "#38bdf8";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Label
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(r.unit_id, x + barWidth / 2, padTop + chartH + 18);
+    });
+  }
+
+  function init() {
+    const data = window.__DELIVERABLE_DATA__;
+    if (!data || !data.summary || !data.records) {
+      console.error("Window data payload missing.");
+      return;
+    }
+    renderKPIs(data.summary);
+    renderTable(data.records);
+    renderChart(data.records);
+
+    window.addEventListener("resize", () => {
+      renderChart(data.records);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
