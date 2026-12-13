@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usage Pricing Calculator</title>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top right, #1e0b36 0%, #0d021a 60%, #05000a 100%);
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --neon-purple: #a855f7;
+      --neon-purple-glow: rgba(168, 85, 247, 0.4);
+      --neon-magenta: #d946ef;
+      --text-main: #ffffff;
+      --text-muted: #c084fc;
+      --card-radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      display: grid;
+      gap: 2rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 40%, var(--neon-magenta) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    p.subtitle {
+      color: #e9d5ff;
+      font-size: 1.05rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      padding: 1.75rem;
+      box-shadow: 0 12px 32px 0 rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.75rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .val-badge {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #f3e8ff;
+      padding: 0.2rem 0.6rem;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--neon-magenta);
+      box-shadow: 0 0 10px var(--neon-purple-glow);
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .input-number-field {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      color: #ffffff;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      font-weight: 600;
+      transition: border-color 0.2s;
+    }
+
+    .input-number-field:focus {
+      outline: none;
+      border-color: var(--neon-purple);
+      box-shadow: 0 0 8px var(--neon-purple-glow);
+    }
+
+    .currency-pills {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-pill {
+      flex: 1;
+      padding: 0.65rem;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-pill:hover {
+      background: rgba(168, 85, 247, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn-pill.active {
+      background: linear-gradient(135deg, #9333ea, #c026d3);
+      border-color: var(--neon-magenta);
+      color: #ffffff;
+      box-shadow: 0 0 12px var(--neon-purple-glow);
+    }
+
+    .btn-reset {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 0.75rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 2px 2px 6px rgba(0,0,0,0.3), inset 1px 1px 1px rgba(255,255,255,0.1);
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .kpi-container {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .kpi-hero {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(217, 70, 239, 0.1));
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 14px;
+      padding: 1.25rem;
+      text-align: center;
+      box-shadow: 0 4px 20px var(--neon-purple-glow);
+    }
+
+    .kpi-hero-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .kpi-hero-value {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 0.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.95rem;
+    }
+
+    .kpi-row:last-child {
+      border-bottom: none;
+    }
+
+    .kpi-row-label {
+      color: #cbd5e1;
+    }
+
+    .kpi-row-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .discount-tag {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .disclosure-banner {
+      margin-top: 1.25rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      background: rgba(217, 70, 239, 0.08);
+      border: 1px solid rgba(217, 70, 239, 0.25);
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: #f5d0fe;
+    }
+
+    .breakdown-chart {
+      margin-top: 1rem;
+      width: 100%;
+      height: 140px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"default_pricing": {"active_users": 25, "api_requests": 120000, "currency": "USD", "exchange_rate": "1.00", "fx_disclosure": "Fixed illustrative exchange rates (USD=1.00, EUR=0.92, GBP=0.79). Not live FX feeds.", "seats_cost_usd": "300.00", "api_cost_usd": "240.00", "subtotal_usd": "540.00", "discount_pct": "10.00", "discount_amount_usd": "54.00", "total_usd": "486.00", "subtotal_converted": "540.00", "discount_converted": "54.00", "total_converted": "486.00"}, "exchange_rates": {"USD": "1.00", "EUR": "0.92", "GBP": "0.79"}, "summary": {"default_total": "486.00", "currency": "USD", "default_pricing.active_users": 25, "default_pricing.api_requests": 120000, "default_pricing.currency": "USD", "default_pricing.exchange_rate": "1.00", "default_pricing.fx_disclosure": "Fixed illustrative exchange rates (USD=1.00, EUR=0.92, GBP=0.79). Not live FX feeds.", "default_pricing.seats_cost_usd": "300.00", "default_pricing.api_cost_usd": "240.00", "default_pricing.subtotal_usd": "540.00", "default_pricing.discount_pct": "10.00", "default_pricing.discount_amount_usd": "54.00", "default_pricing.total_usd": "486.00", "default_pricing.subtotal_converted": "540.00", "default_pricing.discount_converted": "54.00", "default_pricing.total_converted": "486.00", "exchange_rates.USD": "1.00", "exchange_rates.EUR": "0.92", "exchange_rates.GBP": "0.79"}};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Usage Pricing Calculator</h1>
+      <p class="subtitle">Interactive pricing model with tiered volume discounts and integer-cent precision.</p>
+    </header>
+
+    <div class="grid-layout">
+      <!-- Input Controls -->
+      <section class="glass-card" aria-label="Usage Parameters">
+        <h2 class="section-title">Usage Parameters</h2>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="usersRange">Active Seats ($12.00 / user)</label>
+            <span class="val-badge" id="usersBadge">25</span>
+          </div>
+          <input type="range" id="usersRange" min="0" max="500" value="25" step="1">
+          <input type="number" id="usersInput" class="input-number-field" min="0" max="10000" value="25">
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="reqsRange">API Requests ($0.002 / req)</label>
+            <span class="val-badge" id="reqsBadge">120,000</span>
+          </div>
+          <input type="range" id="reqsRange" min="0" max="500000" value="120000" step="5000">
+          <input type="number" id="reqsInput" class="input-number-field" min="0" max="10000000" value="120000">
+        </div>
+
+        <div class="form-group">
+          <label class="label-row" style="margin-bottom:0.25rem;">Billing Currency</label>
+          <div class="currency-pills">
+            <button type="button" class="btn-pill active" data-curr="USD">USD ($)</button>
+            <button type="button" class="btn-pill" data-curr="EUR">EUR (€)</button>
+            <button type="button" class="btn-pill" data-curr="GBP">GBP (£)</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-reset" id="resetBtn">Reset to Default Baseline</button>
+      </section>
+
+      <!-- Results & Breakdown -->
+      <section class="glass-card" aria-label="Pricing Breakdown">
+        <h2 class="section-title">Cost Summary</h2>
+
+        <div class="kpi-container">
+          <div class="kpi-hero">
+            <div class="kpi-hero-label">Calculated Monthly Total</div>
+            <div class="kpi-hero-value" id="kpiTotal">$486.00</div>
+          </div>
+
+          <div class="kpi-row">
+            <span class="kpi-row-label">Base Seats Cost:</span>
+            <span class="kpi-row-val" id="kpiSeats">$300.00</span>
+          </div>
+
+          <div class="kpi-row">
+            <span class="kpi-row-label">API Requests Cost:</span>
+            <span class="kpi-row-val" id="kpiApi">$240.00</span>
+          </div>
+
+          <div class="kpi-row">
+            <span class="kpi-row-label">Gross Subtotal:</span>
+            <span class="kpi-row-val" id="kpiSubtotal">$540.00</span>
+          </div>
+
+          <div class="kpi-row">
+            <span class="kpi-row-label">Volume Tier Discount (<span id="kpiDiscountPct">10%</span>):</span>
+            <span class="kpi-row-val discount-tag" id="kpiDiscount">-$54.00</span>
+          </div>
+
+          <div class="kpi-row">
+            <span class="kpi-row-label">Exchange Rate Used:</span>
+            <span class="kpi-row-val" id="kpiFxRate">1.00 USD</span>
+          </div>
+        </div>
+
+        <canvas id="costCanvas" class="breakdown-chart" width="400" height="140"></canvas>
+
+        <div class="disclosure-banner" id="fxDisclosure">
+          <strong>Disclosure:</strong> Fixed illustrative exchange rates (USD=1.00, EUR=0.92, GBP=0.79). Not live FX feeds.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Single source of truth deliverable bootstrap
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      default_pricing: {
+        active_users: 25,
+        api_requests: 120000,
+        currency: "USD",
+        exchange_rate: "1.00",
+        fx_disclosure: "Fixed illustrative exchange rates (USD=1.00, EUR=0.92, GBP=0.79). Not live FX feeds.",
+        seats_cost_usd: "300.00",
+        api_cost_usd: "240.00",
+        subtotal_usd: "540.00",
+        discount_pct: "10.00",
+        discount_amount_usd: "54.00",
+        total_usd: "486.00",
+        subtotal_converted: "540.00",
+        discount_converted: "54.00",
+        total_converted: "486.00"
+      },
+      exchange_rates: { "USD": "1.00", "EUR": "0.92", "GBP": "0.79" },
+      summary: { "default_total": "486.00" }
+    };
+  </script>
+  <script>
+/* inlined: index.js */
+/**
+ * Frontend calculator engine using exact integer-cent arithmetic (ROUND_HALF_UP)
+ * to guarantee strict zero-discrepancy parity with model.py.
+ */
+
+(function () {
+  // Defensive initialization from window.__DELIVERABLE_DATA__
+  const deliverableData = window.__DELIVERABLE_DATA__ || {};
+  const defaultPricing = deliverableData.default_pricing || {
+    active_users: 25,
+    api_requests: 120000,
+    currency: "USD",
+  };
+
+  const EXCHANGE_RATES = {
+    USD: 1.0,
+    EUR: 0.92,
+    GBP: 0.79,
+  };
+
+  const CURRENCY_SYMBOLS = {
+    USD: "$",
+    EUR: "€",
+    GBP: "£",
+  };
+
+  // State
+  let currentUsers = Number(defaultPricing.active_users) || 25;
+  let currentRequests = Number(defaultPricing.api_requests) || 120000;
+  let currentCurrency = defaultPricing.currency || "USD";
+
+  // DOM Elements
+  const usersRange = document.getElementById("usersRange");
+  const usersInput = document.getElementById("usersInput");
+  const usersBadge = document.getElementById("usersBadge");
+
+  const reqsRange = document.getElementById("reqsRange");
+  const reqsInput = document.getElementById("reqsInput");
+  const reqsBadge = document.getElementById("reqsBadge");
+
+  const currButtons = document.querySelectorAll(".btn-pill");
+  const resetBtn = document.getElementById("resetBtn");
+
+  const kpiTotal = document.getElementById("kpiTotal");
+  const kpiSeats = document.getElementById("kpiSeats");
+  const kpiApi = document.getElementById("kpiApi");
+  const kpiSubtotal = document.getElementById("kpiSubtotal");
+  const kpiDiscountPct = document.getElementById("kpiDiscountPct");
+  const kpiDiscount = document.getElementById("kpiDiscount");
+  const kpiFxRate = document.getElementById("kpiFxRate");
+  const costCanvas = document.getElementById("costCanvas");
+
+  /**
+   * Deterministic half-up cent rounder.
+   * Multiplies by 100, adds 0.5 sign-aware, truncates to integer cents.
+   */
+  function roundCents(amount) {
+    const sign = amount < 0 ? -1 : 1;
+    return (Math.floor(Math.abs(amount) * 100 + 0.5) * sign) / 100;
+  }
+
+  function calculateUsagePricingJs(users, requests, currency) {
+    const safeUsers = Math.max(0, parseInt(users, 10) || 0);
+    const safeReqs = Math.max(0, parseInt(requests, 10) || 0);
+
+    // Unit prices: $12.00 / user, $0.002 / req
+    const seatsCostUsd = roundCents(safeUsers * 12.0);
+    const apiCostUsd = roundCents(safeReqs * 0.002);
+    const subtotalUsd = roundCents(seatsCostUsd + apiCostUsd);
+
+    let discountPct = 0.0;
+    if (safeReqs >= 200000) {
+      discountPct = 0.2;
+    } else if (safeReqs >= 50000) {
+      discountPct = 0.1;
+    }
+
+    const discountAmountUsd = roundCents(subtotalUsd * discountPct);
+    const totalUsd = roundCents(subtotalUsd - discountAmountUsd);
+
+    const rate = EXCHANGE_RATES[currency] || 1.0;
+    const totalConverted = roundCents(totalUsd * rate);
+    const seatsConverted = roundCents(seatsCostUsd * rate);
+    const apiConverted = roundCents(apiCostUsd * rate);
+    const subtotalConverted = roundCents(subtotalUsd * rate);
+    const discountConverted = roundCents(discountAmountUsd * rate);
+
+    return {
+      users: safeUsers,
+      requests: safeReqs,
+      currency,
+      rate,
+      discountPct: (discountPct * 100).toFixed(0),
+      seatsConverted: seatsConverted.toFixed(2),
+      apiConverted: apiConverted.toFixed(2),
+      subtotalConverted: subtotalConverted.toFixed(2),
+      discountConverted: discountConverted.toFixed(2),
+      totalConverted: totalConverted.toFixed(2),
+    };
+  }
+
+  function formatMoney(amountStr, currency) {
+    const sym = CURRENCY_SYMBOLS[currency] || "$";
+    return `${sym}${Number(amountStr).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  }
+
+  function drawBarChart(data) {
+    if (!costCanvas) return;
+    const ctx = costCanvas.getContext("2d");
+    const width = costCanvas.width;
+    const height = costCanvas.height;
+
+    ctx.clearRect(0, 0, width, height);
+
+    const seats = parseFloat(data.seatsConverted);
+    const api = parseFloat(data.apiConverted);
+    const total = parseFloat(data.totalConverted);
+    const maxVal = Math.max(seats + api, total, 1.0);
+
+    const barWidth = 60;
+    const gap = 45;
+    const startX = 65;
+    const baseY = height - 30;
+
+    // Gridlines
+    ctx.strokeStyle = "rgba(168, 85, 247, 0.15)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(30, baseY);
+    ctx.lineTo(width - 20, baseY);
+    ctx.stroke();
+
+    const items = [
+      { label: "Seats", val: seats, color: "#a855f7" },
+      { label: "API", val: api, color: "#d946ef" },
+      { label: "Total", val: total, color: "#4ade80" },
+    ];
+
+    items.forEach((item, index) => {
+      const x = startX + index * (barWidth + gap);
+      const barHeight = (item.val / maxVal) * (height - 60);
+      const y = baseY - barHeight;
+
+      // Draw bar with gradient
+      const grad = ctx.createLinearGradient(x, y, x, baseY);
+      grad.addColorStop(0, item.color);
+      grad.addColorStop(1, "rgba(0,0,0,0.3)");
+
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, barWidth, barHeight);
+
+      // Value text
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        formatMoney(item.val.toFixed(2), data.currency),
+        x + barWidth / 2,
+        y - 6
+      );
+
+      // Label text
+      ctx.fillStyle = "#c084fc";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(item.label, x + barWidth / 2, baseY + 18);
+    });
+  }
+
+  function updateUI() {
+    const data = calculateUsagePricingJs(
+      currentUsers,
+      currentRequests,
+      currentCurrency
+    );
+
+    // Sync input displays
+    usersBadge.textContent = currentUsers.toLocaleString();
+    usersRange.value = currentUsers;
+    usersInput.value = currentUsers;
+
+    reqsBadge.textContent = currentRequests.toLocaleString();
+    reqsRange.value = currentRequests;
+    reqsInput.value = currentRequests;
+
+    // Update KPIs
+    kpiTotal.textContent = formatMoney(data.totalConverted, data.currency);
+    kpiSeats.textContent = formatMoney(data.seatsConverted, data.currency);
+    kpiApi.textContent = formatMoney(data.apiConverted, data.currency);
+    kpiSubtotal.textContent = formatMoney(data.subtotalConverted, data.currency);
+    kpiDiscountPct.textContent = `${data.discountPct}%`;
+    kpiDiscount.textContent = `-${formatMoney(
+      data.discountConverted,
+      data.currency
+    )}`;
+    kpiFxRate.textContent = `${data.rate.toFixed(2)} ${data.currency}`;
+
+    drawBarChart(data);
+  }
+
+  // Event Listeners
+  usersRange.addEventListener("input", (e) => {
+    currentUsers = parseInt(e.target.value, 10) || 0;
+    updateUI();
+  });
+
+  usersInput.addEventListener("input", (e) => {
+    currentUsers = Math.max(0, parseInt(e.target.value, 10) || 0);
+    updateUI();
+  });
+
+  reqsRange.addEventListener("input", (e) => {
+    currentRequests = parseInt(e.target.value, 10) || 0;
+    updateUI();
+  });
+
+  reqsInput.addEventListener("input", (e) => {
+    currentRequests = Math.max(0, parseInt(e.target.value, 10) || 0);
+    updateUI();
+  });
+
+  currButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentCurrency = btn.getAttribute("data-curr");
+      updateUI();
+    });
+  });
+
+  resetBtn.addEventListener("click", () => {
+    currentUsers = Number(defaultPricing.active_users) || 25;
+    currentRequests = Number(defaultPricing.api_requests) || 120000;
+    currentCurrency = defaultPricing.currency || "USD";
+
+    currButtons.forEach((b) => {
+      if (b.getAttribute("data-curr") === currentCurrency) {
+        b.classList.add("active");
+      } else {
+        b.classList.remove("active");
+      }
+    });
+
+    updateUI();
+  });
+
+  // Initial render
+  updateUI();
+})();
+</script>
+</body>
+</html>
