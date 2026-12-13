@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Retry Engine Simulation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #1e1035 0%, #0d0614 60%, #050208 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      justify-content: center;
+    }
+    .container { width: 100%; max-width: 1080px; display: flex; flex-direction: column; gap: 1.75rem; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid #a855f7;
+      color: #d946ef;
+    }
+    h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; margin-top: 0.4rem; }
+    p.subtitle { color: #a1a1aa; font-size: 0.9rem; }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .kpi-card {
+      background: rgba(124, 58, 237, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+    }
+    .kpi-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #a1a1aa; }
+    .kpi-value { font-size: 1.6rem; font-weight: 800; color: #ffffff; margin-top: 0.35rem; }
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .status-recovered { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .status-exhausted { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+
+    .control-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; align-items: end; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    label { font-size: 0.85rem; font-weight: 600; color: #d4d4d8; }
+    input {
+      background: rgba(10, 5, 20, 0.7);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus { border-color: #d946ef; box-shadow: 0 0 10px rgba(217, 70, 239, 0.3); }
+
+    .actions { display: flex; gap: 0.75rem; }
+    button {
+      flex: 1;
+      padding: 0.7rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-run {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #ffffff;
+      box-shadow: 0 4px 14px 0 rgba(124, 58, 237, 0.39);
+    }
+    .btn-run:hover { transform: translateY(-2px); box-shadow: 0 6px 20px 0 rgba(168, 85, 247, 0.5); }
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e4e4e7;
+    }
+    .btn-reset:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-2px); }
+
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .table-container { overflow-x: auto; margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a1a1aa;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    td { padding: 0.9rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.9rem; }
+    .badge-status {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-failed { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .badge-success { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+
+    canvas { width: 100%; height: 180px; margin-top: 0.5rem; border-radius: 8px; }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"engine": "KashMakr Autonomous API Retry Engine", "specification": "Deterministic Backoff & Recovery Simulation", "default_simulation": {"config": {"max_attempts": 3, "simulated_failures": 2, "delay_per_retry_sec": 0.1}, "summary": {"status": "RECOVERED", "resolved": true, "attempts_executed": 3, "delays_count": 2, "total_delay_sec": 0.2, "recovery_achieved": true}, "trace": [{"attempt": 1, "status": "FAILED", "error": "Simulated HTTP 503 Service Unavailable (Attempt 1)", "delay_incurred_sec": 0.1, "action": "Schedule Retry"}, {"attempt": 2, "status": "FAILED", "error": "Simulated HTTP 503 Service Unavailable (Attempt 2)", "delay_incurred_sec": 0.1, "action": "Schedule Retry"}, {"attempt": 3, "status": "SUCCESS", "error": null, "delay_incurred_sec": 0.0, "action": "Completed"}]}, "kpis": {"default_max_attempts": 3, "default_failures": 2, "default_delay_sec": 0.1, "attempts_executed": 3, "delays_count": 2, "total_delay_sec": 0.2, "status": "RECOVERED", "recovered": true}, "summary": {"kpis.default_max_attempts": 3, "kpis.default_failures": 2, "kpis.default_delay_sec": 0.1, "kpis.attempts_executed": 3, "kpis.delays_count": 2, "kpis.total_delay_sec": 0.2, "kpis.status": "RECOVERED", "kpis.recovered": true}};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge">Simulation Sandbox</div>
+        <h1>API Retry Engine</h1>
+        <p class="subtitle">Interactive backoff analysis & fault recovery simulation</p>
+      </div>
+      <div>
+        <span class="badge" id="sourceBadge">Source: Model Baseline</span>
+      </div>
+    </header>
+
+    <div class="glass-panel">
+      <div class="control-grid">
+        <div class="form-group">
+          <label for="inputMaxAttempts">Max Attempts</label>
+          <input type="number" id="inputMaxAttempts" min="1" max="20" step="1" value="3">
+        </div>
+        <div class="form-group">
+          <label for="inputFailures">Simulated Failures</label>
+          <input type="number" id="inputFailures" min="0" max="20" step="1" value="2">
+        </div>
+        <div class="form-group">
+          <label for="inputDelay">Delay (seconds)</label>
+          <input type="number" id="inputDelay" min="0" max="10" step="0.05" value="0.1">
+        </div>
+        <div class="actions">
+          <button class="btn-run" id="btnRun">Run</button>
+          <button class="btn-reset" id="btnReset">Reset</button>
+        </div>
+      </div>
+      <div id="errorBanner" class="error-banner" style="margin-top: 1rem;"></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Final Outcome</div>
+        <div class="kpi-value" id="kpiStatus">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Attempts Executed</div>
+        <div class="kpi-value" id="kpiAttempts">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Delays Incurred</div>
+        <div class="kpi-value" id="kpiDelays">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Total Sleep Time</div>
+        <div class="kpi-value" id="kpiTotalDelay">--</div>
+      </div>
+    </div>
+
+    <div class="glass-panel">
+      <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.75rem;">Attempt Timeline & Latency Profile</h2>
+      <canvas id="timelineCanvas" width="1000" height="200"></canvas>
+    </div>
+
+    <div class="glass-panel">
+      <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem;">Deterministic Execution Trace</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Attempt #</th>
+              <th>Status</th>
+              <th>Observed Response / Error</th>
+              <th>Sleep Before Next</th>
+              <th>Engine Decision</th>
+            </tr>
+          </thead>
+          <tbody id="traceTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Single source of truth baseline exported from model.py
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "engine": "KashMakr Autonomous API Retry Engine",
+      "specification": "Deterministic Backoff & Recovery Simulation",
+      "default_simulation": {
+        "config": { "max_attempts": 3, "simulated_failures": 2, "delay_per_retry_sec": 0.1 },
+        "summary": {
+          "status": "RECOVERED",
+          "resolved": true,
+          "attempts_executed": 3,
+          "delays_count": 2,
+          "total_delay_sec": 0.2,
+          "recovery_achieved": true
+        },
+        "trace": [
+          { "attempt": 1, "status": "FAILED", "error": "Simulated HTTP 503 Service Unavailable (Attempt 1)", "delay_incurred_sec": 0.1, "action": "Schedule Retry" },
+          { "attempt": 2, "status": "FAILED", "error": "Simulated HTTP 503 Service Unavailable (Attempt 2)", "delay_incurred_sec": 0.1, "action": "Schedule Retry" },
+          { "attempt": 3, "status": "SUCCESS", "error": null, "delay_incurred_sec": 0.0, "action": "Completed" }
+        ]
+      },
+      "kpis": {
+        "default_max_attempts": 3,
+        "default_failures": 2,
+        "default_delay_sec": 0.1,
+        "attempts_executed": 3,
+        "delays_count": 2,
+        "total_delay_sec": 0.2,
+        "status": "RECOVERED",
+        "recovered": true
+      }
+    };
+  </script>
+  <script>
+/* inlined: index.js */
+/**
+ * Interactive API Retry Engine Simulation Runner & Visualizer.
+ * Reflects model.py deterministic execution directly on DOM elements.
+ */
+
+(function () {
+  const inputMaxAttempts = document.getElementById("inputMaxAttempts");
+  const inputFailures = document.getElementById("inputFailures");
+  const inputDelay = document.getElementById("inputDelay");
+  const btnRun = document.getElementById("btnRun");
+  const btnReset = document.getElementById("btnReset");
+  const errorBanner = document.getElementById("errorBanner");
+
+  const kpiStatus = document.getElementById("kpiStatus");
+  const kpiAttempts = document.getElementById("kpiAttempts");
+  const kpiDelays = document.getElementById("kpiDelays");
+  const kpiTotalDelay = document.getElementById("kpiTotalDelay");
+  const traceTableBody = document.getElementById("traceTableBody");
+  const canvas = document.getElementById("timelineCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function simulateRetry(maxAttempts, simulatedFailures, delay) {
+    if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {
+      throw new Error("Max Attempts must be an integer >= 1");
+    }
+    if (!Number.isInteger(simulatedFailures) || simulatedFailures < 0) {
+      throw new Error("Simulated Failures must be an integer >= 0");
+    }
+    if (typeof delay !== "number" || isNaN(delay) || delay < 0) {
+      throw new Error("Delay must be a non-negative number");
+    }
+
+    const trace = [];
+    let attemptsMade = 0;
+    let delaysIncurred = 0;
+    let finalStatus = "UNKNOWN";
+    let resolved = false;
+
+    for (let i = 1; i <= maxAttempts; i++) {
+      attemptsMade++;
+      const isFailure = (i <= simulatedFailures);
+
+      if (isFailure) {
+        const willRetry = (i < maxAttempts);
+        const delayAfter = willRetry ? delay : 0.0;
+        if (willRetry) {
+          delaysIncurred++;
+        }
+        trace.push({
+          attempt: i,
+          status: "FAILED",
+          error: `Simulated HTTP 503 Service Unavailable (Attempt ${i})`,
+          delay_incurred_sec: Number(delayAfter.toFixed(4)),
+          action: willRetry ? "Schedule Retry" : "Aborted / Exhausted"
+        });
+
+        if (!willRetry) {
+          finalStatus = "EXHAUSTED";
+          resolved = false;
+          break;
+        }
+      } else {
+        trace.push({
+          attempt: i,
+          status: "SUCCESS",
+          error: null,
+          delay_incurred_sec: 0.0,
+          action: "Completed"
+        });
+        finalStatus = simulatedFailures > 0 ? "RECOVERED" : "SUCCESS_FIRST_TRY";
+        resolved = true;
+        break;
+      }
+    }
+
+    const totalDelay = Number((delaysIncurred * delay).toFixed(4));
+    return {
+      config: { max_attempts: maxAttempts, simulated_failures: simulatedFailures, delay_per_retry_sec: delay },
+      summary: {
+        status: finalStatus,
+        resolved: resolved,
+        attempts_executed: attemptsMade,
+        delays_count: delaysIncurred,
+        total_delay_sec: totalDelay,
+        recovery_achieved: (finalStatus === "RECOVERED" || finalStatus === "SUCCESS_FIRST_TRY")
+      },
+      trace: trace
+    };
+  }
+
+  function drawCanvas(trace) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const count = trace.length;
+    if (count === 0) return;
+
+    const padding = 50;
+    const availWidth = canvas.width - padding * 2;
+    const step = count > 1 ? availWidth / (count - 1) : 0;
+    const yCenter = canvas.height / 2;
+
+    // Draw baseline grid
+    ctx.strokeStyle = "rgba(168, 85, 247, 0.2)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padding, yCenter);
+    ctx.lineTo(canvas.width - padding, yCenter);
+    ctx.stroke();
+
+    trace.forEach((node, idx) => {
+      const x = count === 1 ? canvas.width / 2 : padding + idx * step;
+      const isSuccess = (node.status === "SUCCESS");
+
+      // Draw connection delay line to next if exists
+      if (idx < count - 1 && node.delay_incurred_sec > 0) {
+        const nextX = padding + (idx + 1) * step;
+        ctx.strokeStyle = "#d946ef";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, yCenter);
+        ctx.lineTo(nextX, yCenter);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#e9d5ff";
+        ctx.font = "11px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`+${node.delay_incurred_sec.toFixed(2)}s delay`, (x + nextX) / 2, yCenter - 14);
+      }
+
+      // Draw Attempt Node
+      ctx.beginPath();
+      ctx.arc(x, yCenter, 14, 0, Math.PI * 2);
+      ctx.fillStyle = isSuccess ? "#22c55e" : "#ef4444";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      // Node text
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(node.attempt.toString(), x, yCenter);
+
+      // Node label
+      ctx.fillStyle = isSuccess ? "#4ade80" : "#fca5a5";
+      ctx.font = "11px sans-serif";
+      ctx.textBaseline = "top";
+      ctx.fillText(node.status, x, yCenter + 20);
+    });
+  }
+
+  function render(simulationData) {
+    const summary = simulationData.summary;
+    const trace = simulationData.trace;
+
+    // KPI Update
+    if (summary.status === "EXHAUSTED") {
+      kpiStatus.innerHTML = `<span class="status-pill status-exhausted">EXHAUSTED</span>`;
+    } else {
+      kpiStatus.innerHTML = `<span class="status-pill status-recovered">${summary.status}</span>`;
+    }
+
+    kpiAttempts.textContent = `${summary.attempts_executed} / ${simulationData.config.max_attempts}`;
+    kpiDelays.textContent = summary.delays_count.toString();
+    kpiTotalDelay.textContent = `${summary.total_delay_sec.toFixed(3)}s`;
+
+    // Trace Table Update
+    traceTableBody.innerHTML = "";
+    trace.forEach(row => {
+      const tr = document.createElement("tr");
+      const isSuccess = row.status === "SUCCESS";
+      const statusBadge = isSuccess
+        ? `<span class="badge-status badge-success">SUCCESS</span>`
+        : `<span class="badge-status badge-failed">FAILED</span>`;
+
+      tr.innerHTML = `
+        <td style="font-weight: 700;">#${row.attempt}</td>
+        <td>${statusBadge}</td>
+        <td style="color: ${isSuccess ? '#86efac' : '#fca5a5'}; font-size: 0.85rem;">${row.error ? row.error : 'HTTP 200 OK'}</td>
+        <td style="font-family: monospace;">${row.delay_incurred_sec > 0 ? row.delay_incurred_sec.toFixed(3) + 's' : '--'}</td>
+        <td style="font-weight: 600;">${row.action}</td>
+      `;
+      traceTableBody.appendChild(tr);
+    });
+
+    drawCanvas(trace);
+  }
+
+  function runSimulation() {
+    errorBanner.style.display = "none";
+    errorBanner.textContent = "";
+
+    const maxAttempts = parseInt(inputMaxAttempts.value, 10);
+    const failures = parseInt(inputFailures.value, 10);
+    const delay = parseFloat(inputDelay.value);
+
+    try {
+      if (isNaN(maxAttempts) || isNaN(failures) || isNaN(delay)) {
+        throw new Error("All fields must be valid numeric inputs.");
+      }
+      const simResult = simulateRetry(maxAttempts, failures, delay);
+      render(simResult);
+    } catch (err) {
+      errorBanner.textContent = err.message;
+      errorBanner.style.display = "block";
+    }
+  }
+
+  function resetSimulation() {
+    const defaultData = window.__DELIVERABLE_DATA__.default_simulation;
+    inputMaxAttempts.value = defaultData.config.max_attempts;
+    inputFailures.value = defaultData.config.simulated_failures;
+    inputDelay.value = defaultData.config.delay_per_retry_sec;
+    errorBanner.style.display = "none";
+    render(defaultData);
+  }
+
+  btnRun.addEventListener("click", runSimulation);
+  btnReset.addEventListener("click", resetSimulation);
+
+  // Initial load from Single Source of Truth
+  if (window.__DELIVERABLE_DATA__ && window.__DELIVERABLE_DATA__.default_simulation) {
+    render(window.__DELIVERABLE_DATA__.default_simulation);
+  } else {
+    runSimulation();
+  }
+})();
+</script>
+</body>
+</html>
