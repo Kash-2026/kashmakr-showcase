@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Token Bucket Rate Limiter Dashboard</title>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 50% 0%, #1c0b2b 0%, #0c0214 50%, #030008 100%);
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-blur: blur(14px);
+      --neon-purple: #a855f7;
+      --neon-purple-glow: rgba(168, 85, 247, 0.35);
+      --magenta-accent: #d946ef;
+      --neon-green: #22c55e;
+      --neon-red: #ef4444;
+      --text-white: #ffffff;
+      --text-dim: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      color: var(--text-white);
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 28px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .title-group h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 40%, var(--magenta-accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: var(--neon-green);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-green);
+    }
+
+    /* Error Banner */
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      backdrop-filter: var(--glass-blur);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 18px;
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .kpi-subtext {
+      font-size: 11px;
+      color: var(--neon-purple);
+      font-weight: 600;
+    }
+
+    /* Main Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 880px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Config Form Panel */
+    .panel {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-white);
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .form-control {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--glass-border);
+      color: var(--text-white);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--neon-purple);
+      box-shadow: 0 0 10px var(--neon-purple-glow);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--neon-purple-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-white);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* Visualization & Table Panel */
+    .viewport-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .chart-container {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 18px;
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    canvas {
+      width: 100%;
+      height: 180px;
+      display: block;
+      border-radius: 8px;
+      background: #090212;
+    }
+
+    .table-container {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-dim);
+      font-weight: 700;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-white);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-ready {
+      background: rgba(34, 197, 94, 0.2);
+      color: var(--neon-green);
+    }
+
+    .status-throttled {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--neon-red);
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"kpis": {"system_status": "ONLINE", "default_capacity": 10.0, "default_refill_rate": 2.0, "total_requests": 12, "accepted_requests": 10, "rejected_requests": 2, "remaining_tokens": 0.0, "fill_percentage": 0.0}, "table_rows": [{"key": "cust_alpha", "capacity": 10.0, "refill_rate": 2.0, "cost": 1.0, "accepted": 10, "rejected": 2, "remaining_tokens": 0.0, "status": "THROTTLED"}, {"key": "cust_beta", "capacity": 20.0, "refill_rate": 5.0, "cost": 2.0, "accepted": 0, "rejected": 0, "remaining_tokens": 20.0, "status": "READY"}], "config_defaults": {"capacity": 10.0, "refill_rate": 2.0, "request_count": 12, "cost": 1.0, "key": "cust_alpha", "elapsed_seconds": 0.0}, "summary": {"kpis.system_status": "ONLINE", "kpis.default_capacity": 10.0, "kpis.default_refill_rate": 2.0, "kpis.total_requests": 12, "kpis.accepted_requests": 10, "kpis.rejected_requests": 2, "kpis.remaining_tokens": 0.0, "kpis.fill_percentage": 0.0, "table_rows_count": 2, "config_defaults.capacity": 10.0, "config_defaults.refill_rate": 2.0, "config_defaults.request_count": 12, "config_defaults.cost": 1.0, "config_defaults.key": "cust_alpha", "config_defaults.elapsed_seconds": 0.0}};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Token Bucket Rate Limiter</h1>
+        <p>Thread-safe per-key tenant rate governance with fractional continuous replenishment</p>
+      </div>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        <span id="system-status">ENGINE ONLINE</span>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner"></div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Key Capacity</div>
+        <div class="kpi-value" id="kpi-capacity">-</div>
+        <div class="kpi-subtext" id="kpi-refill-subtext">Refill Rate: - tokens/sec</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Simulated Requests</div>
+        <div class="kpi-value" id="kpi-total">-</div>
+        <div class="kpi-subtext">Burst batch test count</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Accepted / Rejected</div>
+        <div class="kpi-value" id="kpi-ratio">-</div>
+        <div class="kpi-subtext" id="kpi-ratio-subtext">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Remaining Tokens</div>
+        <div class="kpi-value" id="kpi-tokens">-</div>
+        <div class="kpi-subtext" id="kpi-fill-subtext">-</div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="panel">
+        <div class="panel-title">Bucket Configuration</div>
+
+        <div class="form-group">
+          <label for="input-key">Customer / API Key</label>
+          <input id="input-key" type="text" class="form-control" value="cust_alpha" />
+        </div>
+
+        <div class="form-group">
+          <label for="input-capacity">Capacity (Max Burst Tokens)</label>
+          <input id="input-capacity" type="number" step="0.5" class="form-control" value="10" />
+        </div>
+
+        <div class="form-group">
+          <label for="input-refill">Refill Rate (Tokens / Sec)</label>
+          <input id="input-refill" type="number" step="0.1" class="form-control" value="2" />
+        </div>
+
+        <div class="form-group">
+          <label for="input-requests">Burst Request Count</label>
+          <input id="input-requests" type="number" step="1" class="form-control" value="12" />
+        </div>
+
+        <div class="form-group">
+          <label for="input-cost">Cost per Request</label>
+          <input id="input-cost" type="number" step="0.5" class="form-control" value="1" />
+        </div>
+
+        <div class="form-group">
+          <label for="input-elapsed">Simulated Elapsed Time (Seconds)</label>
+          <input id="input-elapsed" type="number" step="0.1" class="form-control" value="0" />
+        </div>
+
+        <div class="btn-group">
+          <button id="btn-send" class="btn btn-primary">Send Requests</button>
+          <button id="btn-reset" class="btn btn-secondary">Reset</button>
+        </div>
+      </div>
+
+      <div class="viewport-panel">
+        <div class="chart-container">
+          <canvas id="rateCanvas"></canvas>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Key / Tenant</th>
+                <th>Capacity</th>
+                <th>Refill Rate</th>
+                <th>Cost</th>
+                <th>Accepted</th>
+                <th>Rejected</th>
+                <th>Remaining</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <!-- Dynamically populated from deliverable state -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Single source of truth deliverable contract data payload
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "kpis": {
+        "system_status": "ONLINE",
+        "default_capacity": 10.0,
+        "default_refill_rate": 2.0,
+        "total_requests": 12,
+        "accepted_requests": 10,
+        "rejected_requests": 2,
+        "remaining_tokens": 0.0,
+        "fill_percentage": 0.0
+      },
+      "table_rows": [
+        {
+          "key": "cust_alpha",
+          "capacity": 10.0,
+          "refill_rate": 2.0,
+          "cost": 1.0,
+          "accepted": 10,
+          "rejected": 2,
+          "remaining_tokens": 0.0,
+          "status": "THROTTLED"
+        },
+        {
+          "key": "cust_beta",
+          "capacity": 20.0,
+          "refill_rate": 5.0,
+          "cost": 2.0,
+          "accepted": 0,
+          "rejected": 0,
+          "remaining_tokens": 20.0,
+          "status": "READY"
+        }
+      ],
+      "config_defaults": {
+        "capacity": 10.0,
+        "refill_rate": 2.0,
+        "request_count": 12,
+        "cost": 1.0,
+        "key": "cust_alpha",
+        "elapsed_seconds": 0.0
+      }
+    };
+  </script>
+  <script>
+/* inlined: index.js */
+/**
+ * Interactive controller for Token Bucket Rate Limiter dashboard.
+ * Mirrors model.py token bucket continuous replenishment and per-key partition.
+ */
+
+(function () {
+  // In-memory key bucket store for interactive live session
+  const bucketStore = {};
+
+  function initFromDeliverableData() {
+    const data = window.__DELIVERABLE_DATA__ || {};
+    const rows = data.table_rows || [];
+
+    rows.forEach(function (row) {
+      bucketStore[row.key] = {
+        key: row.key,
+        capacity: row.capacity,
+        refill_rate: row.refill_rate,
+        tokens: row.remaining_tokens,
+        cost: row.cost,
+        accepted: row.accepted,
+        rejected: row.rejected,
+        last_refill: performance.now() / 1000.0,
+      };
+    });
+
+    renderKpis(data.kpis);
+    renderTable();
+    drawChart();
+  }
+
+  function renderKpis(kpis) {
+    if (!kpis) return;
+    document.getElementById("kpi-capacity").textContent = Number(kpis.default_capacity).toFixed(1);
+    document.getElementById("kpi-refill-subtext").textContent = "Refill: " + Number(kpis.default_refill_rate).toFixed(1) + " tokens/s";
+    document.getElementById("kpi-total").textContent = kpis.total_requests;
+    document.getElementById("kpi-ratio").textContent = kpis.accepted_requests + " / " + kpis.rejected_requests;
+    document.getElementById("kpi-ratio-subtext").textContent = "Pass: " + (kpis.total_requests > 0 ? Math.round((kpis.accepted_requests / kpis.total_requests) * 100) : 0) + "%";
+    document.getElementById("kpi-tokens").textContent = Number(kpis.remaining_tokens).toFixed(2);
+    document.getElementById("kpi-fill-subtext").textContent = "Bucket Level: " + Number(kpis.fill_percentage).toFixed(1) + "%";
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("table-body");
+    tbody.innerHTML = "";
+
+    Object.keys(bucketStore).forEach(function (k) {
+      const b = bucketStore[k];
+      const tr = document.createElement("tr");
+
+      const statusClass = b.rejected > 0 ? "status-throttled" : "status-ready";
+      const statusText = b.rejected > 0 ? "THROTTLED" : "READY";
+
+      tr.innerHTML =
+        "<td><strong>" + escapeHtml(b.key) + "</strong></td>" +
+        "<td>" + Number(b.capacity).toFixed(1) + "</td>" +
+        "<td>" + Number(b.refill_rate).toFixed(1) + "/s</td>" +
+        "<td>" + Number(b.cost).toFixed(1) + "</td>" +
+        "<td style='color: var(--neon-green); font-weight:700;'>" + b.accepted + "</td>" +
+        "<td style='color: var(--neon-red); font-weight:700;'>" + b.rejected + "</td>" +
+        "<td>" + Number(b.tokens).toFixed(2) + "</td>" +
+        "<td><span class='status-badge " + statusClass + "'>" + statusText + "</span></td>";
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showError(msg) {
+    const banner = document.getElementById("error-banner");
+    banner.textContent = msg;
+    banner.style.display = "block";
+  }
+
+  function hideError() {
+    const banner = document.getElementById("error-banner");
+    banner.style.display = "none";
+  }
+
+  function handleSendRequests() {
+    hideError();
+
+    const key = document.getElementById("input-key").value.trim() || "default";
+    const capacity = parseFloat(document.getElementById("input-capacity").value);
+    const refillRate = parseFloat(document.getElementById("input-refill").value);
+    const requestCount = parseInt(document.getElementById("input-requests").value, 10);
+    const cost = parseFloat(document.getElementById("input-cost").value);
+    const elapsed = parseFloat(document.getElementById("input-elapsed").value);
+
+    // Strict input validations matching model.py contracts
+    if (isNaN(capacity) || capacity <= 0) {
+      showError("Validation Error: Capacity must be strictly positive (> 0).");
+      return;
+    }
+    if (isNaN(refillRate) || refillRate < 0) {
+      showError("Validation Error: Refill rate must be non-negative (>= 0).");
+      return;
+    }
+    if (isNaN(cost) || cost <= 0) {
+      showError("Validation Error: Request cost must be strictly positive (> 0).");
+      return;
+    }
+    if (isNaN(requestCount) || requestCount < 0) {
+      showError("Validation Error: Request count must be non-negative (>= 0).");
+      return;
+    }
+    if (isNaN(elapsed) || elapsed < 0) {
+      showError("Validation Error: Simulated elapsed time must be non-negative (>= 0).");
+      return;
+    }
+
+    // Retrieve or initialize bucket state for this key
+    if (!bucketStore[key]) {
+      bucketStore[key] = {
+        key: key,
+        capacity: capacity,
+        refill_rate: refillRate,
+        tokens: capacity,
+        cost: cost,
+        accepted: 0,
+        rejected: 0,
+        last_refill: 0,
+      };
+    }
+
+    const bucket = bucketStore[key];
+    bucket.capacity = capacity;
+    bucket.refill_rate = refillRate;
+    bucket.cost = cost;
+
+    // Deterministic refill based on simulated elapsed seconds
+    if (elapsed > 0) {
+      const added = elapsed * refillRate;
+      bucket.tokens = Math.min(capacity, bucket.tokens + added);
+    }
+
+    let acceptedInBatch = 0;
+    let rejectedInBatch = 0;
+
+    for (let i = 0; i < requestCount; i++) {
+      if (bucket.tokens >= cost) {
+        bucket.tokens -= cost;
+        bucket.accepted += 1;
+        acceptedInBatch += 1;
+      } else {
+        bucket.rejected += 1;
+        rejectedInBatch += 1;
+      }
+    }
+
+    // Update KPI summary based on this run
+    const fillPct = (bucket.tokens / capacity) * 100;
+    renderKpis({
+      default_capacity: capacity,
+      default_refill_rate: refillRate,
+      total_requests: requestCount,
+      accepted_requests: acceptedInBatch,
+      rejected_requests: rejectedInBatch,
+      remaining_tokens: bucket.tokens,
+      fill_percentage: fillPct,
+    });
+
+    renderTable();
+    drawChart();
+  }
+
+  function handleReset() {
+    hideError();
+    const defaults = (window.__DELIVERABLE_DATA__ && window.__DELIVERABLE_DATA__.config_defaults) || {
+      capacity: 10,
+      refill_rate: 2,
+      request_count: 12,
+      cost: 1,
+      key: "cust_alpha",
+      elapsed_seconds: 0,
+    };
+
+    document.getElementById("input-key").value = defaults.key;
+    document.getElementById("input-capacity").value = defaults.capacity;
+    document.getElementById("input-refill").value = defaults.refill_rate;
+    document.getElementById("input-requests").value = defaults.request_count;
+    document.getElementById("input-cost").value = defaults.cost;
+    document.getElementById("input-elapsed").value = defaults.elapsed_seconds;
+
+    initFromDeliverableData();
+  }
+
+  function drawChart() {
+    const canvas = document.getElementById("rateCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    // Canvas scaling
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+
+    // Background
+    ctx.fillStyle = "#0c0214";
+    ctx.fillRect(0, 0, w, h);
+
+    // Neon grid lines
+    ctx.strokeStyle = "rgba(168, 85, 247, 0.15)";
+    ctx.lineWidth = 1;
+    for (let y = 20; y < h; y += 30) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    const keys = Object.keys(bucketStore);
+    if (keys.length === 0) return;
+
+    const barWidth = Math.min(48, (w - 80) / (keys.length * 2));
+    const startX = 40;
+
+    keys.forEach(function (k, idx) {
+      const b = bucketStore[k];
+      const maxVal = Math.max(b.capacity, b.accepted + b.rejected, 1);
+      const accH = (b.accepted / maxVal) * (h - 60);
+      const rejH = (b.rejected / maxVal) * (h - 60);
+
+      const x = startX + idx * (barWidth * 2 + 28);
+      const baseY = h - 30;
+
+      // Accepted Bar (Neon Green)
+      ctx.fillStyle = "#22c55e";
+      ctx.shadowColor = "rgba(34, 197, 94, 0.5)";
+      ctx.shadowBlur = 8;
+      ctx.fillRect(x, baseY - accH, barWidth, accH);
+
+      // Rejected Bar (Neon Red)
+      ctx.fillStyle = "#ef4444";
+      ctx.shadowColor = "rgba(239, 68, 68, 0.5)";
+      ctx.shadowBlur = 8;
+      ctx.fillRect(x + barWidth + 4, baseY - rejH, barWidth, rejH);
+
+      ctx.shadowBlur = 0;
+
+      // Key Label
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "11px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(k, x + barWidth, h - 12);
+    });
+
+    // Chart Legend
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(w - 180, 12, 10, 10);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "11px -apple-system, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Accepted", w - 164, 21);
+
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(w - 90, 12, 10, 10);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("Rejected", w - 74, 21);
+  }
+
+  window.addEventListener("DOMContentLoaded", function () {
+    initFromDeliverableData();
+    document.getElementById("btn-send").addEventListener("click", handleSendRequests);
+    document.getElementById("btn-reset").addEventListener("click", handleReset);
+    window.addEventListener("resize", drawChart);
+  });
+})();
+</script>
+</body>
+</html>
