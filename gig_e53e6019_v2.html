@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KashMakr Venture Capital Layout Engine — Interactive Frontend (v2)</title>
+<title>KashMakr Venture Capital Layout Engine — Interactive Frontend (v3)</title>
 <style>
   :root{--bg:#0b0f19;--card:#111827;--card2:#0f172a;--ink:#e5e7eb;--mut:#94a3b8;--acc:#22c55e;--acc2:#06b6d4;--warn:#f59e0b;--bad:#ef4444;--line:#1f2937}
   *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -44,14 +44,25 @@
   a{color:var(--acc2)}
   .hidden{display:none!important}
   .err{color:var(--bad);font-size:13px;margin-top:6px}
+  input,select,textarea{min-width:0}
+  .chanrow>*,.riskrow>*{min-width:0}
+  .tablewrap{overflow-x:auto}
+  .bad-input{border-color:var(--bad)!important}
+  @media(max-width:640px){
+    .chanrow{grid-template-columns:1fr 1fr}
+    .riskrow{grid-template-columns:1fr 1fr}
+    h1{font-size:24px}
+    .kpi .v{font-size:20px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <span class="badge">VENTURE CAPITAL LAYOUT ENGINE</span><span class="badge alt">INTERACTIVE FRONTEND · v2</span>
+  <span class="badge">VENTURE CAPITAL LAYOUT ENGINE</span><span class="badge alt">INTERACTIVE FRONTEND · v3</span>
   <h1>Build a venture capital layout engine — live calculator</h1>
   <p class="sub">Interactive browser frontend prepared from the certified KashMakr deliverable
-  <a href="gig_e53e6019.html"><b>gig_47ae1bca</b></a> (venture_plan_engine.py). Edit any field and every
+  <a href="gig_e53e6019.html"><b>gig_e53e6019</b></a> (venture_plan_engine.py; calculation logic originally
+  certified in gig_47ae1bca, this deployment's source is the gig linked here). Edit any field and every
   number below recalculates instantly. Allocation rounding, contribution-margin and risk-scoring logic mirror
   the certified Python engine.</p>
 
@@ -83,8 +94,8 @@
     <div id="channels" style="margin-top:12px"></div>
     <div class="rowbtns"><button type="button" id="add-channel">+ Add channel</button></div>
     <div class="err" id="channel-err"></div>
-    <table><thead><tr><th>Channel</th><th class="num">Weight (normalized)</th><th class="num">Allocation</th></tr></thead>
-    <tbody id="alloc-rows"></tbody></table>
+    <div class="tablewrap"><table><thead><tr><th>Channel</th><th class="num">Weight (normalized)</th><th class="num">Allocation</th></tr></thead>
+    <tbody id="alloc-rows"></tbody></table></div>
   </div>
 
   <div class="card">
@@ -137,8 +148,8 @@
     Residual scores appear only when you enter residual likelihood/impact.</p>
     <div id="risks"></div>
     <div class="rowbtns"><button type="button" id="add-risk">+ Add risk</button></div>
-    <table><thead><tr><th>Risk</th><th class="num">Inherent</th><th>Severity</th><th>Mitigation</th><th class="num">Residual</th><th>Residual severity</th></tr></thead>
-    <tbody id="risk-rows"></tbody></table>
+    <div class="tablewrap"><table><thead><tr><th>Risk</th><th class="num">Inherent</th><th>Severity</th><th>Mitigation</th><th class="num">Residual</th><th>Residual severity</th></tr></thead>
+    <tbody id="risk-rows"></tbody></table></div>
   </div>
 
   <p class="foot">
@@ -154,6 +165,31 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : null; };
+const rawVal = id => ($(id).value || "").trim();
+/* Mandatory-input validation (v3): blank or negative => invalid, never silently zero. */
+const _invalidIds = new Set();
+function reqNum(id, label, opts){
+  opts = opts || {};
+  const raw = rawVal(id);
+  const el = $(id);
+  if(raw === ""){ _invalidIds.add(id); el.classList.add("bad-input"); el.setAttribute("aria-invalid","true"); return null; }
+  const v = parseFloat(raw);
+  if(!Number.isFinite(v) || v < (opts.min != null ? opts.min : 0) || (opts.gt != null && !(v > opts.gt)) || (opts.max != null && v > opts.max)){
+    _invalidIds.add(id); el.classList.add("bad-input"); el.setAttribute("aria-invalid","true"); return null;
+  }
+  el.classList.remove("bad-input"); el.removeAttribute("aria-invalid"); return v;
+}
+function optNum(id, opts){
+  opts = opts || {};
+  const raw = rawVal(id);
+  const el = $(id);
+  if(raw === ""){ el.classList.remove("bad-input"); el.removeAttribute("aria-invalid"); return null; }
+  const v = parseFloat(raw);
+  if(!Number.isFinite(v) || v < (opts.min != null ? opts.min : 0) || (opts.max != null && v > opts.max)){
+    _invalidIds.add(id); el.classList.add("bad-input"); el.setAttribute("aria-invalid","true"); return null;
+  }
+  el.classList.remove("bad-input"); el.removeAttribute("aria-invalid"); return v;
+}
 const fmtUSD = v => v == null || !Number.isFinite(v) ? "—" :
   v.toLocaleString("en-US", {style:"currency", currency:"USD", maximumFractionDigits:2});
 const fmtPct = (v, d=4) => v == null || !Number.isFinite(v) ? "—" : v.toFixed(d) + "%";
@@ -194,11 +230,11 @@ const PRESETS = {
   kashmakr: {
     note: "Pitch-deck plan scenario: $500,000 seed at 40/40/20, 220 operators x $27 + 3 pods x $2,500 = $13,440 MRR, $12,000/mo fixed OpEx, 6.9176% direct delivery cost. Optional assumptions left blank — no CAC, churn, or growth is invented.",
     mode: "streams", seed: 500000,
-    channels: [["Engineering",40],["Product",40],["Operations",20]],
+    channels: [["Engineering & GPU Hosting",40],["Customer Acquisition & GTM",40],["Setup, Security & Buffer",20]],
     streams: {operators:220, opPrice:27, pods:3, podPrice:2500, directPct:6.9176},
     unit: {price:0, varCost:0, initVol:0, growth:""},
     fixed: 12000, cac: "", churn: "", arpu: "",
-    risks: [{name:"", l:3, i:3, mit:"", rl:"", ri:""}]
+    risks: [{name:"", l:"", i:"", mit:"", rl:"", ri:""}]
   }
 };
 
@@ -250,9 +286,17 @@ function syncMode(){
 }
 function recalc(){
   syncMode();
-  const seed = num("seed");
+  _invalidIds.clear();
+  const seed = reqNum("seed", "Seed capital", {min:0});
   const names = [...document.querySelectorAll(".ch-name")].map(el => el.value || "(unnamed)");
   const weights = [...document.querySelectorAll(".ch-weight")].map(el => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : 0; });
+  const _negWeight = weights.some(w => w < 0);
+  document.querySelectorAll(".ch-weight").forEach(el => {
+    const v = parseFloat(el.value);
+    const bad = Number.isFinite(v) && v < 0;
+    el.classList.toggle("bad-input", bad);
+    if(bad) _invalidIds.add("channel-weight");
+  });
   const allocs = (seed == null) ? weights.map(()=>null) : allocations(seed, weights);
   $("alloc-rows").innerHTML = names.map((n,i)=>{
     const a = allocs[i];
@@ -260,31 +304,41 @@ function recalc(){
   }).join("").replace(/<td><\/td>/g, "<td></td>");
   names.forEach((n,i)=>{ $("alloc-rows").children[i].children[0].textContent = n; });
   const wsum = weights.reduce((a,b)=>a+b,0);
-  $("channel-err").textContent = weights.length && wsum <= 0 ? "Enter at least one positive channel weight." : "";
+  $("channel-err").textContent = _negWeight ? "Channel weights cannot be negative." :
+    (weights.length && wsum <= 0 ? "Enter at least one positive channel weight." : "");
+  if(_negWeight) _invalidIds.add("channel-weight");
 
   const mode = $("mode").value;
-  const fixed = num("fixed") || 0;
+  const fixedRaw = rawVal("fixed");
+  const fixed = reqNum("fixed", "Monthly fixed operating costs", {min:0});
+  const _blankFixed = fixedRaw === "";
   let revenue = null, cmRatio = null, revNote = "", beUnits = null;
   if(mode === "streams"){
-    const ops = num("operators") || 0, opP = num("operator-price") || 0;
-    const pods = num("pods") || 0, podP = num("pod-price") || 0;
-    const directPct = num("direct-cost-pct");
+    const ops = reqNum("operators", "Operators", {min:0}), opP = reqNum("operator-price", "Operator price", {min:0});
+    const pods = reqNum("pods", "Pods", {min:0}), podP = reqNum("pod-price", "Pod price", {min:0});
+    const directPct = reqNum("direct-cost-pct", "Direct cost %", {min:0, max:100});
+    if(ops == null || opP == null || pods == null || podP == null || directPct == null){
+      revenue = null; cmRatio = null;
+    } else {
     revenue = ops*opP + pods*podP;
     revNote = fmtUSD(ops*opP) + " operators + " + fmtUSD(pods*podP) + " pods";
     if(directPct != null) cmRatio = 1 - directPct/100;
+    }
   } else {
-    const price = num("price"), varCost = num("var-cost") || 0, vol = num("init-vol") || 0;
-    if(price != null && price > 0){
+    const price = reqNum("price", "Price per unit", {min:0, gt:0});
+    const varCost = reqNum("var-cost", "Variable cost", {min:0}), vol = reqNum("init-vol", "Initial volume", {min:0});
+    if(price != null && varCost != null && vol != null){
       revenue = vol * price;
       const unitCM = price - varCost;
       cmRatio = unitCM / price;
       revNote = vol + " units x " + fmtUSD(price) + " (initial volume; growth assumption does not change month-1 MRR)";
-      beUnits = unitCM > 0 ? fixed / unitCM : null;
+      beUnits = (unitCM > 0 && fixed != null && !_invalidIds.has("fixed")) ? fixed / unitCM : null;
     }
   }
-  const contribution = (revenue != null && cmRatio != null) ? revenue * cmRatio : null;
-  const surplus = contribution != null ? contribution - fixed : null;
-  const beRevenue = (cmRatio != null && cmRatio > 0) ? fixed / cmRatio : null;
+  const _mandatoryInvalid = _invalidIds.size > 0;
+  const contribution = (revenue != null && cmRatio != null && !_mandatoryInvalid) ? revenue * cmRatio : null;
+  const surplus = (contribution != null && fixed != null) ? contribution - fixed : null;
+  const beRevenue = (cmRatio != null && cmRatio > 0 && fixed != null && !_mandatoryInvalid) ? fixed / cmRatio : null;
 
   $("out-mrr").textContent = fmtUSD(revenue);
   $("out-mrr-n").textContent = revNote;
@@ -296,16 +350,17 @@ function recalc(){
   sEl.className = "v " + (surplus == null ? "" : surplus >= 0 ? "pos" : "neg");
   $("out-breakeven").textContent = fmtUSD(beRevenue);
   $("out-breakeven-n").textContent = beUnits != null ? ("= " + beUnits.toFixed(2) + " units (unit model)") :
-    (beRevenue != null && surplus != null ? ("current MRR is " + (revenue ? (revenue/beRevenue*100).toFixed(2) : "—") + "% of break-even") : "");
+    (beRevenue === 0 ? "zero fixed costs — break-even at $0" :
+    (beRevenue != null && revenue != null ? ("current MRR is " + (revenue/beRevenue*100).toFixed(2) + "% of break-even") : ""));
   const payback = (surplus != null && surplus > 0 && seed != null) ? seed / surplus : null;
   $("out-payback").textContent = payback == null ? "—" : payback.toFixed(1) + " months";
 
   /* CAC / LTV — engine formulas, only from explicitly entered assumptions. */
-  const cac = num("cac"), churnPct = num("churn"), arpuIn = num("arpu");
+  const cac = optNum("cac", {min:0}), churnPct = optNum("churn", {min:0, max:100}), arpuIn = optNum("arpu", {min:0});
   let unitCMperSub = null;
   if(mode === "unit"){
-    const price = num("price"), varCost = num("var-cost") || 0;
-    if(price != null && price > 0){
+    const price = num("price"), varCost = num("var-cost");
+    if(price != null && price > 0 && varCost != null){
       const marginRatio = (price - varCost) / price;
       unitCMperSub = (arpuIn == null || arpuIn === price) ? (price - varCost) : arpuIn * marginRatio;
     }
@@ -329,7 +384,10 @@ function recalc(){
     }
   }
   $("out-cac").textContent = cacText; $("out-cac-n").textContent = cacNote;
-  $("calc-err").textContent = (revenue === 0 && mode === "streams") ? "Revenue is $0 — enter operator/pod counts and prices." : "";
+  $("calc-err").textContent = _blankFixed
+    ? "Monthly fixed operating costs are required — enter 0 only if they are truly zero."
+    : (_mandatoryInvalid ? "Invalid or missing mandatory inputs (highlighted) — negative counts/prices and blanks are not accepted; results are not calculated from them."
+       : ((revenue === 0 && mode === "streams") ? "Revenue is $0 — enter operator/pod counts and prices." : ""));
 
   /* Risks */
   const rows = [...document.querySelectorAll(".riskrow")].map(rowEl => {
@@ -340,7 +398,7 @@ function recalc(){
     return { name: g("rk-name"), mit: g("rk-mit"),
       inherent: (Number.isFinite(L) && Number.isFinite(I)) ? L*I : null,
       residual: hasResid ? RL*RI : null };
-  }).filter(r => r.name.trim() !== "" || r.mit.trim() !== "" || r.inherent != null);
+  }).filter(r => r.name.trim() !== "");
   $("risk-rows").innerHTML = rows.map(r => {
     const sev = r.inherent == null ? ["—",""] : severity(r.inherent);
     const rsev = r.residual == null ? ["—",""] : severity(r.residual);
@@ -355,7 +413,7 @@ $("mode").addEventListener("change", recalc);
 ["seed","operators","operator-price","pods","pod-price","direct-cost-pct","price","var-cost","init-vol","growth","fixed","cac","churn","arpu"]
   .forEach(id => $(id).addEventListener("input", recalc));
 $("add-channel").addEventListener("click", ()=>{ $("channels").appendChild(channelRow("", 0)); recalc(); });
-$("add-risk").addEventListener("click", ()=>{ $("risks").appendChild(riskRow({name:"",l:3,i:3,mit:"",rl:"",ri:""})); recalc(); });
+$("add-risk").addEventListener("click", ()=>{ $("risks").appendChild(riskRow({name:"",l:"",i:"",mit:"",rl:"",ri:""})); recalc(); });
 loadPreset("kashmakr");
 </script>
 </body>
