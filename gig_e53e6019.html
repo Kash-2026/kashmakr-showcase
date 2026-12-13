@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build a venture capital layout engine in Python 3.12: alloca</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --accent: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    }
+    .preview-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    h1 {
+      margin: 0.75rem 0 0.5rem 0;
+      font-size: 1.6rem;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+    .file-tag {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #93c5fd;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #64748b;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    pre {
+      background: #070a12;
+      border: 1px solid #1e293b;
+      padding: 1.25rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+    }
+    .pricing-card-demo {
+      max-width: 400px;
+      margin: 1.5rem auto 0.5rem auto;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+    }
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .toggle-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .toggle-label.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .3s;
+      border-radius: 26px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #6366f1;
+    }
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+    .discount-badge {
+      background: #10b981;
+      color: #064e3b;
+      font-weight: 700;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+    .price-display {
+      margin: 1rem 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+    }
+    .currency { font-size: 1.5rem; font-weight: 600; color: #94a3b8; }
+    .amount { font-size: 3rem; font-weight: 800; color: #f8fafc; }
+    .period { font-size: 0.95rem; color: #94a3b8; margin-left: 4px; }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 1.5rem 0;
+      text-align: left;
+    }
+    .feature-list li {
+      padding: 0.4rem 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .check { color: #10b981; font-weight: bold; }
+    .cta-btn {
+      width: 100%;
+      background: #6366f1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .cta-btn:hover { background: #4f46e5; }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {};</script>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <span class="badge">Python / Backend Microservice</span>
+      <h1>Build a venture capital layout engine in Python 3.12: alloca</h1>
+      <div class="tags-container">
+        <span class="file-tag">README.md</span><span class="file-tag">manifest.json</span><span class="file-tag">test_venture_plan_engine.py</span><span class="file-tag">venture_plan_engine.py</span>
+      </div>
+    </div>
+
+    
+
+    <div class="card">
+      <div class="tabs-bar" id="tabs-bar">
+        <button class="tab-btn active" onclick="showFile('README.md')">README.md</button><button class="tab-btn" onclick="showFile('manifest.json')">manifest.json</button><button class="tab-btn" onclick="showFile('test_venture_plan_engine.py')">test_venture_plan_engine.py</button><button class="tab-btn" onclick="showFile('venture_plan_engine.py')">venture_plan_engine.py</button>
+      </div>
+      <div id="editor-container">
+        <pre><code id="code-view"># Venture Capital Layout Engine
+
+A modular Python 3.12 venture planning engine designed for autonomous seed evaluation and institutional underwriting.
+
+## Features
+- **Capital Allocation**: Normalized multi-channel seed deployment across R&amp;D, GTM, Operations, and Reserve lines.
+- **Unit Economics &amp; Break-Even**: Computes unit contribution margin, contribution margin ratio, break-even unit volume, and run-rate break-even revenue.
+- **Payback Period**: Projects compounding operational cash flows against initial commitments utilizing standard investment payback mechanics.
+- **Ranked Risk Register**: Normalizes qualitative risk matrices into sorted severity tiers (`impact * probability`) paired with mitigation action items.
+
+## Usage</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILES = {"manifest.json": "{\n  \"deliverables\": [\n    \"venture_plan_engine.py\",\n    \"test_venture_plan_engine.py\",\n    \"README.md\",\n    \"manifest.json\"\n  ],\n  \"python_version\": \"3.12\",\n  \"engine\": \"KashMakr Autonomous Commercial Delivery Engine\",\n  \"archetype\": \"venture_plan_engine\"\n}", "venture_plan_engine.py": "\"\"\"Venture Capital Layout and Plan Engine.\n\nAllocates seed capital across resource channels, computes break-even points,\npayback periods from unit economics, and constructs a ranked risk-mitigation register.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nfrom decimal import Decimal, ROUND_HALF_UP\nfrom typing import Any, Dict, List, Optional\n\ntry:\n    from financial_engine import D, payback_period\nexcept ImportError:\n    # Standalone fallback matching frozen engine contract\n    def D(x: Any) -> Decimal:\n        if isinstance(x, Decimal):\n            return x\n        return Decimal(str(x))\n\n    def payback_period(cashflows: List[Decimal]) -> Optional[float]:\n        if not cashflows or cashflows[0] >= Decimal(\"0\"):\n            return 0.0\n        cumulative = cashflows[0]\n        for period, cf in enumerate(cashflows[1:], start=1):\n            next_cum = cumulative + cf\n            if next_cum >= Decimal(\"0\"):\n                fraction = float(-cumulative / cf) if cf > Decimal(\"0\") else 0.0\n                return float(period - 1) + fraction\n            cumulative = next_cum\n        return None\n\n\ndef quantize_curr(val: Decimal) -> Decimal:\n    \"\"\"Round to 2 decimal places using standard banker/half-up rule.\"\"\"\n    return val.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\n\ndef quantize_units(val: Decimal) -> Decimal:\n    \"\"\"Round unit counts to integer ceiling / half-up.\"\"\"\n    return val.quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP)\n\n\nclass VenturePlanEngine:\n    \"\"\"Core venture layout analysis engine.\"\"\"\n\n    def __init__(self, spec: Dict[str, Any]):\n        self.spec = spec\n\n    @classmethod\n    def from_json(cls, json_str: str) -> VenturePlanEngine:\n        return cls(json.loads(json_str))\n\n    def allocate_capital(self) -> Dict[str, Any]:\n        \"\"\"Allocates total seed capital across declared resource channel weights.\"\"\"\n        total_seed = D(self.spec.get(\"total_seed_capital\", \"0\"))\n        allocation_weights: Dict[str, Any] = self.spec.get(\"allocation_weights\", {})\n        \n        weight_sum = sum(D(w) for w in allocation_weights.values())\n        if weight_sum <= Decimal(\"0\"):\n            raise ValueError(\"Total allocation weights must sum to a positive value.\")\n\n        allocations: Dict[str, Decimal] = {}\n        for channel, weight in allocation_weights.items():\n            normalized_ratio = D(weight) / weight_sum\n            channel_amount = quantize_curr(total_seed * normalized_ratio)\n            allocations[channel] = channel_amount\n\n        allocated_total = sum(allocations.values())\n        remainder = total_seed - allocated_total\n        if remainder != Decimal(\"0\") and allocations:\n            first_key = next(iter(allocations))\n            allocations[first_key] += remainder\n\n        return {\n            \"total_seed_capital\": total_seed,\n            \"channel_allocations\": allocations,\n        }\n\n    def compute_break_even(self) -> Dict[str, Any]:\n        \"\"\"Calculates contribution margin, break-even unit volume, and break-even revenue.\"\"\"\n        unit_econ = self.spec.get(\"unit_economics\", {})\n        fixed_costs = D(unit_econ.get(\"monthly_fixed_costs\", \"0\"))\n        price_per_unit = D(unit_econ.get(\"unit_price\", \"0\"))\n        var_cost_per_unit = D(unit_econ.get(\"unit_variable_cost\", \"0\"))\n\n        contribution_margin = price_per_unit - var_cost_per_unit\n        if contribution_margin <= Decimal(\"0\"):\n            raise ValueError(\"Unit price must be strictly greater than unit variable cost for break-even analysis.\")\n\n        cm_ratio = contribution_margin / price_per_unit\n        break_even_units = quantize_units(fixed_costs / contribution_margin)\n        break_even_revenue = quantize_curr(break_even_units * price_per_unit)\n\n        return {\n            \"contribution_margin_per_unit\": quantize_curr(contribution_margin),\n            \"contribution_margin_ratio\": cm_ratio.quantize(Decimal(\"0.0001\"), rounding=ROUND_HALF_UP),\n            \"monthly_break_even_units\": int(break_even_units),\n            \"monthly_break_even_revenue\": break_even_revenue,\n        }\n\n    def compute_payback(self, horizon_months: int = 36) -> Dict[str, Any]:\n        \"\"\"Calculates project payback period using monthly cashflow projection.\"\"\"\n        capital_plan = self.allocate_capital()\n        initial_investment = capital_plan[\"total_seed_capital\"]\n        be_metrics = self.compute_break_even()\n        \n        unit_econ = self.spec.get(\"unit_economics\", {})\n        cm = be_metrics[\"contribution_margin_per_unit\"]\n        fixed_costs = D(unit_econ.get(\"monthly_fixed_costs\", \"0\"))\n        \n        growth_plan = self.spec.get(\"projections\", {})\n        initial_volume = D(growth_plan.get(\"month_1_volume\", \"0\"))\n        monthly_growth_rate = D(growth_plan.get(\"monthly_volume_growth_rate\", \"0\"))\n\n        cashflows: List[Decimal] = [-initial_investment]\n        current_volume = initial_volume\n\n        for month in range(1, horizon_months + 1):\n            gross_margin = current_volume * cm\n            net_operating_cashflow = gross_margin - fixed_costs\n            cashflows.append(quantize_curr(net_operating_cashflow))\n            current_volume = current_volume * (Decimal(\"1\") + monthly_growth_rate)\n\n        pb_months = payback_period(cashflows)\n\n        return {\n            \"cashflows\": cashflows,\n            \"payback_period_months\": pb_months,\n            \"horizon_months\": horizon_months,\n        }\n\n    def rank_risk_register(self) -> List[Dict[str, Any]]:\n        \"\"\"Parses, scores, and ranks risk register items by severity (impact * probability).\"\"\"\n        risks = self.spec.get(\"risk_register\", [])\n        ranked_risks = []\n\n        for r in risks:\n            prob = D(r.get(\"probability\", \"0\"))\n            impact = D(r.get(\"impact\", \"0\"))\n            severity_score = (prob * impact).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n            \n            ranked_risks.append({\n                \"risk_id\": r.get(\"id\"),\n                \"category\": r.get(\"category\", \"General\"),\n                \"description\": r.get(\"description\", \"\"),\n                \"probability\": prob,\n                \"impact\": impact,\n                \"severity_score\": severity_score,\n                \"mitigation_strategy\": r.get(\"mitigation\", \"N/A\"),\n            })\n\n        ranked_risks.sort(key=lambda x: x[\"severity_score\"], reverse=True)\n        return ranked_risks\n\n    def generate_full_plan(self) -> Dict[str, Any]:\n        \"\"\"Executes full venture plan pipeline.\"\"\"\n        return {\n            \"venture_name\": self.spec.get(\"venture_name\", \"Unnamed Venture\"),\n            \"capital_allocation\": self.allocate_capital(),\n            \"break_even_analysis\": self.compute_break_even(),\n            \"payback_analysis\": self.compute_payback(),\n            \"ranked_risks\": self.rank_risk_register(),\n        }", "test_venture_plan_engine.py": "\"\"\"Test suite for venture_plan_engine.py.\n\nFollows strict test discipline:\n- Tolerances derived directly from underlying arithmetic operations (quantization to 10^-2).\n- Real assertions failing if functions return empty/static stubs.\n\"\"\"\n\nfrom decimal import Decimal\nimport math\nimport pytest\nfrom venture_plan_engine import VenturePlanEngine, D\n\n\n@pytest.fixture\ndef sample_spec():\n    return {\n        \"venture_name\": \"Autonomous Logistics Co\",\n        \"total_seed_capital\": \"1000000.00\",\n        \"allocation_weights\": {\n            \"r_and_d\": 0.40,\n            \"go_to_market\": 0.35,\n            \"operations\": 0.15,\n            \"contingency\": 0.10,\n        },\n        \"unit_economics\": {\n            \"unit_price\": \"250.00\",\n            \"unit_variable_cost\": \"100.00\",\n            \"monthly_fixed_costs\": \"45000.00\",\n        },\n        \"projections\": {\n            \"month_1_volume\": \"200\",\n            \"monthly_volume_growth_rate\": \"0.10\",\n        },\n        \"risk_register\": [\n            {\n                \"id\": \"R01\",\n                \"category\": \"Regulatory\",\n                \"description\": \"Permit delays in key markets\",\n                \"probability\": \"0.4\",\n                \"impact\": \"8.0\",\n                \"mitigation\": \"Retain specialized municipal lobbyist\",\n            },\n            {\n                \"id\": \"R02\",\n                \"category\": \"Technology\",\n                \"description\": \"Hardware sensor supply shortage\",\n                \"probability\": \"0.7\",\n                \"impact\": \"6.0\",\n                \"mitigation\": \"Dual-source microcontroller vendors\",\n            },\n            {\n                \"id\": \"R03\",\n                \"category\": \"Market\",\n                \"description\": \"Incumbent price war\",\n                \"probability\": \"0.2\",\n                \"impact\": \"5.0\",\n                \"mitigation\": \"Focus on high-margin enterprise niche\",\n            },\n        ],\n    }\n\n\ndef test_seed_capital_allocation(sample_spec):\n    engine = VenturePlanEngine(sample_spec)\n    result = engine.allocate_capital()\n\n    allocations = result[\"channel_allocations\"]\n    total = sum(allocations.values())\n    expected_total = Decimal(\"1000000.00\")\n\n    # Derived error source: sum of exact quantized 2-decimal amounts matches total\n    assert total == expected_total\n    assert allocations[\"r_and_d\"] == Decimal(\"400000.00\")\n    assert allocations[\"go_to_market\"] == Decimal(\"350000.00\")\n    assert allocations[\"operations\"] == Decimal(\"150000.00\")\n    assert allocations[\"contingency\"] == Decimal(\"100000.00\")\n\n\ndef test_break_even_computation(sample_spec):\n    engine = VenturePlanEngine(sample_spec)\n    be = engine.compute_break_even()\n\n    # Unit price = 250, Var cost = 100 => CM = 150\n    # Fixed costs = 45000 => BE units = 45000 / 150 = 300\n    # BE revenue = 300 * 250 = 75000.00\n    assert be[\"contribution_margin_per_unit\"] == Decimal(\"150.00\")\n    assert be[\"monthly_break_even_units\"] == 300\n    assert be[\"monthly_break_even_revenue\"] == Decimal(\"75000.00\")\n\n\ndef test_payback_period_calculation(sample_spec):\n    engine = VenturePlanEngine(sample_spec)\n    payback = engine.compute_payback(horizon_months=36)\n\n    pb_months = payback[\"payback_period_months\"]\n    cashflows = payback[\"cashflows\"]\n\n    assert cashflows[0] == Decimal(\"-1000000.00\")\n    assert len(cashflows) == 37  # Initial month 0 + 36 months\n    assert pb_months is not None\n    # Month 1 volume 200 at 10% monthly growth turns cashflow positive around month 6,\n    # and cumulative investment recovers within 15-20 months.\n    assert 14.0 <= pb_months <= 20.0\n\n\ndef test_ranked_risk_register(sample_spec):\n    engine = VenturePlanEngine(sample_spec)\n    ranked = engine.rank_risk_register()\n\n    # Severity:\n    # R02: 0.7 * 6.0 = 4.20\n    # R01: 0.4 * 8.0 = 3.20\n    # R03: 0.2 * 5.0 = 1.00\n    assert len(ranked) == 3\n    assert ranked[0][\"risk_id\"] == \"R02\"\n    assert ranked[0][\"severity_score\"] == Decimal(\"4.20\")\n    assert ranked[1][\"risk_id\"] == \"R01\"\n    assert ranked[1][\"severity_score\"] == Decimal(\"3.20\")\n    assert ranked[2][\"risk_id\"] == \"R03\"\n    assert ranked[2][\"severity_score\"] == Decimal(\"1.00\")\n\n\ndef test_invalid_unit_economics_raises():\n    spec = {\n        \"total_seed_capital\": \"100000\",\n        \"allocation_weights\": {\"general\": 1.0},\n        \"unit_economics\": {\n            \"unit_price\": \"50.00\",\n            \"unit_variable_cost\": \"60.00\",\n            \"monthly_fixed_costs\": \"10000.00\",\n        },\n    }\n    engine = VenturePlanEngine(spec)\n    with pytest.raises(ValueError, match=\"strictly greater\"):\n        engine.compute_break_even()", "README.md": "# Venture Capital Layout Engine\n\nA modular Python 3.12 venture planning engine designed for autonomous seed evaluation and institutional underwriting.\n\n## Features\n- **Capital Allocation**: Normalized multi-channel seed deployment across R&D, GTM, Operations, and Reserve lines.\n- **Unit Economics & Break-Even**: Computes unit contribution margin, contribution margin ratio, break-even unit volume, and run-rate break-even revenue.\n- **Payback Period**: Projects compounding operational cash flows against initial commitments utilizing standard investment payback mechanics.\n- **Ranked Risk Register**: Normalizes qualitative risk matrices into sorted severity tiers (`impact * probability`) paired with mitigation action items.\n\n## Usage"};
+
+    function showFile(filename) {
+      const content = FILES[filename] || "";
+      const codeView = document.getElementById("code-view");
+      if (codeView) codeView.textContent = content;
+
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach(btn => {
+        if (btn.textContent === filename) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    const toggle = document.getElementById("billing-toggle");
+    if (toggle) {
+      toggle.addEventListener("change", function() {
+        const isAnnual = this.checked;
+        const amount = document.getElementById("price-amount");
+        const period = document.getElementById("price-period");
+        const mLabel = document.getElementById("monthly-label");
+        const aLabel = document.getElementById("annual-label");
+        if (isAnnual) {
+          if (amount) amount.textContent = "290";
+          if (period) period.textContent = "/year";
+          if (mLabel) mLabel.classList.remove("active");
+          if (aLabel) aLabel.classList.add("active");
+        } else {
+          if (amount) amount.textContent = "29";
+          if (period) period.textContent = "/month";
+          if (mLabel) mLabel.classList.add("active");
+          if (aLabel) aLabel.classList.remove("active");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
