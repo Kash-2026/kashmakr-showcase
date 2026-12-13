@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Automatic API Retry Engine | Resilience Monitor</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #090314 0%, #15082a 50%, #030007 100%);
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-border: rgba(216, 180, 254, 0.22);
+      --accent-purple: #a855f7;
+      --accent-magenta: #d946ef;
+      --accent-glow: rgba(168, 85, 247, 0.45);
+      --text-main: #ffffff;
+      --text-muted: #cbd5e1;
+      --success: #10b981;
+      --failure: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 20px;
+    }
+    .container { width: 100%; max-width: 1100px; display: flex; flex-direction: column; gap: 24px; }
+    header { text-align: left; margin-bottom: 8px; }
+    h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; background: linear-gradient(90deg, #ffffff, #e9d5ff, #d946ef); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    p.subtitle { color: var(--text-muted); font-size: 0.95rem; margin-top: 4px; }
+    
+    .glass-panel {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    .kpi-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    .kpi-value { font-size: 1.8rem; font-weight: 700; margin-top: 6px; color: #fff; }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 9999px; font-size: 0.85rem; font-weight: 700; }
+    .status-badge.recovered { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+    .status-badge.permanent { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid #f43f5e; }
+
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: flex-end; }
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.85rem; font-weight: 600; color: #e2e8f0; }
+    input[type="number"] {
+      background: rgba(10, 5, 20, 0.7);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+    input[type="number"]:focus { border-color: var(--accent-magenta); box-shadow: 0 0 10px var(--accent-glow); }
+
+    .btn-group { display: flex; gap: 12px; }
+    .btn {
+      flex: 1;
+      padding: 11px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #9333ea, #c026d3);
+      color: #fff;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.4), inset 1px 1px 1px rgba(255,255,255,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 16px var(--accent-glow); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .error-banner {
+      display: none;
+      padding: 12px 16px;
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid #f43f5e;
+      border-radius: 8px;
+      color: #fecdd3;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th { text-align: left; padding: 12px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    td { padding: 14px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.92rem; }
+    tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .tag-fail { color: var(--failure); font-weight: 700; }
+    .tag-success { color: var(--success); font-weight: 700; }
+
+    canvas {
+      width: 100%;
+      height: 220px;
+      background: rgba(10, 4, 20, 0.6);
+      border-radius: 12px;
+      border: 1px solid rgba(168, 85, 247, 0.2);
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"kpis": {"max_attempts": 3, "simulated_failures": 2, "total_attempts": 3, "final_status": "RECOVERED", "total_delay_seconds": 0.2, "success_rate_pct": 100.0}, "trace": [{"attempt_index": 1, "status": "FAILED", "delay_applied": 0.1, "error_message": "HTTP 503: Service Unavailable (simulated failure #1)"}, {"attempt_index": 2, "status": "FAILED", "delay_applied": 0.1, "error_message": "HTTP 503: Service Unavailable (simulated failure #2)"}, {"attempt_index": 3, "status": "SUCCESS", "delay_applied": 0.0, "error_message": null}], "simulation_config": {"max_attempts": 3, "simulated_failures": 2, "delay": 0.1}, "summary": {"kpis.max_attempts": 3, "kpis.simulated_failures": 2, "kpis.total_attempts": 3, "kpis.final_status": "RECOVERED", "kpis.total_delay_seconds": 0.2, "kpis.success_rate_pct": 100.0, "trace_count": 3, "simulation_config.max_attempts": 3, "simulation_config.simulated_failures": 2, "simulation_config.delay": 0.1}};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Automatic API Retry Engine</h1>
+      <p class="subtitle">Fault-tolerant request supervisor & circuit backoff telemetry</p>
+    </header>
+
+    <div class="glass-panel">
+      <div class="controls-grid">
+        <div class="input-group">
+          <label for="maxAttempts">Max Attempts (>= 1)</label>
+          <input type="number" id="maxAttempts" min="1" step="1" value="3">
+        </div>
+        <div class="input-group">
+          <label for="simFailures">Simulated Failures (>= 0)</label>
+          <input type="number" id="simFailures" min="0" step="1" value="2">
+        </div>
+        <div class="input-group">
+          <label for="retryDelay">Delay Seconds (>= 0)</label>
+          <input type="number" id="retryDelay" min="0" step="0.05" value="0.10">
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="runBtn">Simulate</button>
+          <button class="btn btn-secondary" id="resetBtn">Reset</button>
+        </div>
+      </div>
+      <div id="errorBanner" class="error-banner" style="margin-top: 16px;"></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Final Outcome</div>
+        <div class="kpi-value" id="kpiOutcome">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Attempts Made</div>
+        <div class="kpi-value" id="kpiAttempts">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cumulative Sleep Delay</div>
+        <div class="kpi-value" id="kpiDelay">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Recovery Rate</div>
+        <div class="kpi-value" id="kpiRate">-</div>
+      </div>
+    </div>
+
+    <div class="glass-panel">
+      <h2 style="font-size: 1.1rem; margin-bottom: 12px; color: #f3e8ff;">Latency & Backoff Profile</h2>
+      <canvas id="retryChart" width="1040" height="220"></canvas>
+    </div>
+
+    <div class="glass-panel">
+      <h2 style="font-size: 1.1rem; margin-bottom: 12px; color: #f3e8ff;">Execution Log & Step Trace</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Attempt</th>
+            <th>Status</th>
+            <th>Sleep Incurred</th>
+            <th>Diagnostics / Error Payload</th>
+          </tr>
+        </thead>
+        <tbody id="traceTableBody">
+          <!-- Dynamically populated -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Injected by single-source-of-truth export_json()
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "kpis": {
+        "max_attempts": 3,
+        "simulated_failures": 2,
+        "total_attempts": 3,
+        "final_status": "RECOVERED",
+        "total_delay_seconds": 0.2,
+        "success_rate_pct": 100.0
+      },
+      "trace": [
+        { "attempt_index": 1, "status": "FAILED", "delay_applied": 0.1, "error_message": "HTTP 503: Service Unavailable (simulated failure #1)" },
+        { "attempt_index": 2, "status": "FAILED", "delay_applied": 0.1, "error_message": "HTTP 503: Service Unavailable (simulated failure #2)" },
+        { "attempt_index": 3, "status": "SUCCESS", "delay_applied": 0.0, "error_message": null }
+      ],
+      "simulation_config": { "max_attempts": 3, "simulated_failures": 2, "delay": 0.1 }
+    };
+  </script>
+  <script>
+/* inlined: index.js */
+/**
+ * Frontend execution logic for Automatic API Retry Engine.
+ */
+
+function simulateRetry(maxAttempts, simulatedFailures, delay) {
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {
+    throw new Error("Max Attempts must be an integer >= 1.");
+  }
+  if (!Number.isInteger(simulatedFailures) || simulatedFailures < 0) {
+    throw new Error("Simulated Failures must be an integer >= 0.");
+  }
+  if (isNaN(delay) || delay < 0) {
+    throw new Error("Delay must be a positive number >= 0.0.");
+  }
+
+  const trace = [];
+  let failuresRemaining = simulatedFailures;
+  let finalStatus = "PERMANENT_FAILURE";
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const isFailure = failuresRemaining > 0;
+    const status = isFailure ? "FAILED" : "SUCCESS";
+    const delayApplied = (isFailure && attempt < maxAttempts) ? delay : 0.0;
+
+    trace.push({
+      attempt_index: attempt,
+      status: status,
+      delay_applied: parseFloat(delayApplied.toFixed(4)),
+      error_message: isFailure ? `HTTP 503: Service Unavailable (simulated failure #${simulatedFailures - failuresRemaining + 1})` : null
+    });
+
+    if (isFailure) {
+      failuresRemaining--;
+    } else {
+      finalStatus = "RECOVERED";
+      break;
+    }
+  }
+
+  const totalAttempts = trace.length;
+  const totalDelay = trace.reduce((acc, row) => acc + row.delay_applied, 0);
+
+  return {
+    kpis: {
+      max_attempts: maxAttempts,
+      simulated_failures: simulatedFailures,
+      total_attempts: totalAttempts,
+      final_status: finalStatus,
+      total_delay_seconds: parseFloat(totalDelay.toFixed(4)),
+      success_rate_pct: finalStatus === "RECOVERED" ? 100.0 : 0.0
+    },
+    trace: trace
+  };
+}
+
+function renderUI(state) {
+  const kpis = state.kpis;
+  const trace = state.trace;
+
+  // Render KPIs
+  const outcomeEl = document.getElementById("kpiOutcome");
+  if (kpis.final_status === "RECOVERED") {
+    outcomeEl.innerHTML = `<span class="status-badge recovered">RECOVERED</span>`;
+  } else {
+    outcomeEl.innerHTML = `<span class="status-badge permanent">EXHAUSTED</span>`;
+  }
+
+  document.getElementById("kpiAttempts").textContent = `${kpis.total_attempts} / ${kpis.max_attempts}`;
+  document.getElementById("kpiDelay").textContent = `${kpis.total_delay_seconds.toFixed(2)}s`;
+  document.getElementById("kpiRate").textContent = `${kpis.success_rate_pct.toFixed(0)}%`;
+
+  // Render Trace Table
+  const tbody = document.getElementById("traceTableBody");
+  tbody.innerHTML = "";
+  trace.forEach((row) => {
+    const tr = document.createElement("tr");
+    const isSuccess = row.status === "SUCCESS";
+    tr.innerHTML = `
+      <td style="font-weight: 700; color: #e9d5ff;">#${row.attempt_index}</td>
+      <td><span class="${isSuccess ? "tag-success" : "tag-fail"}">${row.status}</span></td>
+      <td>${row.delay_applied > 0 ? row.delay_applied.toFixed(2) + "s sleep" : "0.00s"}</td>
+      <td style="color: ${isSuccess ? "#34d399" : "#fda4af"};">${row.error_message ? row.error_message : "Payload delivered successfully (200 OK)"}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Render Canvas Chart
+  renderChart(trace);
+}
+
+function renderChart(trace) {
+  const canvas = document.getElementById("retryChart");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const width = canvas.width;
+  const height = canvas.height;
+
+  ctx.clearRect(0, 0, width, height);
+
+  // Background Grid Lines
+  ctx.strokeStyle = "rgba(168, 85, 247, 0.15)";
+  ctx.lineWidth = 1;
+  for (let y = 30; y < height; y += 35) {
+    ctx.beginPath();
+    ctx.moveTo(40, y);
+    ctx.lineTo(width - 20, y);
+    ctx.stroke();
+  }
+
+  const count = trace.length;
+  const slotWidth = (width - 80) / Math.max(count, 1);
+
+  trace.forEach((pt, idx) => {
+    const x = 50 + idx * slotWidth + slotWidth * 0.2;
+    const barW = Math.min(slotWidth * 0.6, 60);
+    const isSuccess = pt.status === "SUCCESS";
+
+    // Chart bar height proportional to delay or nominal unit
+    const h = isSuccess ? 120 : Math.max(50, (pt.delay_applied + 0.1) * 200);
+    const y = height - 40 - Math.min(h, 140);
+
+    // Glow and Fill
+    ctx.fillStyle = isSuccess ? "#10b981" : "#d946ef";
+    ctx.shadowColor = isSuccess ? "rgba(16, 185, 129, 0.6)" : "rgba(217, 70, 239, 0.6)";
+    ctx.shadowBlur = 10;
+    ctx.fillRect(x, y, barW, height - 40 - y);
+    ctx.shadowBlur = 0;
+
+    // Bar Labels
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`Try #${pt.attempt_index}`, x + barW / 2, height - 20);
+    ctx.fillText(pt.status, x + barW / 2, y - 8);
+  });
+}
+
+function executeSimulationHandler() {
+  const errorBanner = document.getElementById("errorBanner");
+  errorBanner.style.display = "none";
+  errorBanner.textContent = "";
+
+  const maxAttempts = parseInt(document.getElementById("maxAttempts").value, 10);
+  const simFailures = parseInt(document.getElementById("simFailures").value, 10);
+  const retryDelay = parseFloat(document.getElementById("retryDelay").value);
+
+  try {
+    const result = simulateRetry(maxAttempts, simFailures, retryDelay);
+    renderUI(result);
+  } catch (err) {
+    errorBanner.textContent = err.message;
+    errorBanner.style.display = "block";
+  }
+}
+
+function resetSimulationHandler() {
+  document.getElementById("maxAttempts").value = 3;
+  document.getElementById("simFailures").value = 2;
+  document.getElementById("retryDelay").value = "0.10";
+  document.getElementById("errorBanner").style.display = "none";
+  if (window.__DELIVERABLE_DATA__) {
+    renderUI(window.__DELIVERABLE_DATA__);
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("runBtn").addEventListener("click", executeSimulationHandler);
+  document.getElementById("resetBtn").addEventListener("click", resetSimulationHandler);
+
+  // Initialize with Single-Source-Of-Truth deliverable data
+  if (window.__DELIVERABLE_DATA__) {
+    renderUI(window.__DELIVERABLE_DATA__);
+  } else {
+    executeSimulationHandler();
+  }
+});
+</script>
+</body>
+</html>
