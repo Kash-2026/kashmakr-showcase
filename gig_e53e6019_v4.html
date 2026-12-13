@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KashMakr Venture Capital Layout Engine — Interactive Frontend (v4)</title>
+<style>
+  :root{--bg:#0b0f19;--card:#111827;--card2:#0f172a;--ink:#e5e7eb;--mut:#94a3b8;--acc:#22c55e;--acc2:#06b6d4;--warn:#f59e0b;--bad:#ef4444;--line:#1f2937}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+  .badge{display:inline-block;background:var(--acc);color:#052e12;font-weight:700;font-size:12px;letter-spacing:.04em;padding:5px 12px;border-radius:999px}
+  .badge.alt{background:var(--acc2);color:#04202b;margin-left:8px}
+  h1{font-size:30px;line-height:1.2;margin:14px 0 8px}
+  .sub{color:var(--mut);max-width:900px;line-height:1.5}
+  .disclosure{background:#1c1917;border:1px solid #78350f;border-left:4px solid var(--warn);border-radius:10px;padding:12px 16px;margin:18px 0;line-height:1.55;font-size:14px}
+  .disclosure b{color:#fbbf24}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+  .card h2{margin:0 0 6px;font-size:19px} .card .hint{color:var(--mut);font-size:13px;margin:0 0 14px;line-height:1.5}
+  .presetbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+  button{background:#1f2937;color:var(--ink);border:1px solid #374151;border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:600}
+  button:hover{border-color:#4b5563} button.primary{background:var(--acc);color:#052e12;border-color:var(--acc)}
+  button.active{background:var(--acc2);color:#04202b;border-color:var(--acc2)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  label{display:block;font-size:13px;color:var(--mut);margin-bottom:5px}
+  input,select,textarea{width:100%;background:var(--card2);border:1px solid #334155;color:var(--ink);border-radius:8px;padding:9px 10px;font-size:15px}
+  input:focus,textarea:focus{outline:2px solid var(--acc2);outline-offset:0}
+  .opttag{color:var(--warn);font-weight:700;font-size:11px;letter-spacing:.03em}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+  th{color:var(--mut);font-weight:600} td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+  .kpi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .kpi .k{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+  .kpi .v{font-size:23px;font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums}
+  .kpi .n{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.45}
+  .neg{color:var(--bad)} .pos{color:#4ade80}
+  .sev-critical{color:#f87171;font-weight:800}.sev-high{color:#fb923c;font-weight:700}.sev-medium{color:#facc15;font-weight:700}.sev-low{color:#4ade80;font-weight:700}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chanrow,.riskrow{display:grid;gap:8px;margin-bottom:8px}
+  .chanrow{grid-template-columns:2fr 1fr auto;align-items:end}
+  .riskrow{grid-template-columns:2fr .7fr .7fr 2fr .7fr .7fr auto;align-items:end}
+  @media(max-width:900px){.riskrow{grid-template-columns:1fr 1fr 1fr}}
+  .foot{color:var(--mut);font-size:13px;line-height:1.6;margin-top:22px}
+  a{color:var(--acc2)}
+  .hidden{display:none!important}
+  .err{color:var(--bad);font-size:13px;margin-top:6px}
+  input,select,textarea{min-width:0}
+  .chanrow>*,.riskrow>*{min-width:0}
+  .tablewrap{overflow-x:auto}
+  .bad-input{border-color:var(--bad)!important}
+  @media(max-width:640px){
+    .chanrow{grid-template-columns:1fr 1fr}
+    .riskrow{grid-template-columns:1fr 1fr}
+    h1{font-size:24px}
+    .kpi .v{font-size:20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">VENTURE CAPITAL LAYOUT ENGINE</span><span class="badge alt">INTERACTIVE FRONTEND · v4</span>
+  <h1>Build a venture capital layout engine — live calculator</h1>
+  <p class="sub">Interactive browser frontend prepared from the certified KashMakr deliverable
+  <a href="gig_e53e6019.html"><b>gig_e53e6019</b></a> (venture_plan_engine.py; calculation logic originally
+  certified in gig_47ae1bca, this deployment's source is the gig linked here). Edit any field and every
+  number below recalculates instantly. Allocation rounding, contribution-margin and risk-scoring logic mirror
+  the certified Python engine.</p>
+
+  <div class="disclosure">
+    <b>Disclosure:</b> This page runs <b>browser-side JavaScript on GitHub Pages — it is not a live Python backend</b>
+    and makes no server calls. It is a subsequently prepared interactive frontend over the original certified
+    generation (see <a href="gig_e53e6019.html">gig_e53e6019.html</a>, unchanged). The Kashmakr scenario uses the
+    <b>pitch-deck plan numbers</b> (220 operators + 3 enterprise pods = $13,440 MRR against $12,000/month operating
+    expenses) — a plan scenario, not audited actuals. Fields marked <span class="opttag">OPTIONAL ASSUMPTION</span>
+    are blank by default: nothing is calculated from invented CAC, churn, or growth values unless you enter them.
+    Payback shown is <b>steady-state at the current monthly surplus</b>, not payback from today's pre-revenue position.
+  </div>
+
+  <div class="card">
+    <h2>1 · Choose a scenario</h2>
+    <p class="hint">Loading a scenario fills every field — then keep editing. Nothing is submitted anywhere.</p>
+    <div class="presetbar">
+      <button type="button" id="preset-aether" class="active">Original sample — AetherMesh</button>
+      <button type="button" id="preset-kashmakr">Kashmakr pitch-deck scenario</button>
+    </div>
+    <p class="hint" id="preset-note"></p>
+  </div>
+
+  <div class="card">
+    <h2>2 · Capital &amp; allocation</h2>
+    <div class="grid">
+      <div><label for="seed">Seed capital ($)</label><input id="seed" type="number" min="0" step="any"></div>
+    </div>
+    <div id="channels" style="margin-top:12px"></div>
+    <div class="rowbtns"><button type="button" id="add-channel">+ Add channel</button></div>
+    <div class="err" id="channel-err"></div>
+    <div class="tablewrap"><table><thead><tr><th>Channel</th><th class="num">Weight (normalized)</th><th class="num">Allocation</th></tr></thead>
+    <tbody id="alloc-rows"></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>3 · Revenue model</h2>
+    <div class="grid">
+      <div><label for="mode">Model</label>
+        <select id="mode">
+          <option value="streams">Aggregate streams (e.g. operators + pods)</option>
+          <option value="unit">Single unit — engine verbatim (price / variable cost)</option>
+        </select></div>
+    </div>
+    <div id="streams-fields" class="grid" style="margin-top:12px">
+      <div><label for="operators">Operators (count)</label><input id="operators" type="number" min="0" step="any"></div>
+      <div><label for="operator-price">Realized revenue / operator / month ($)</label><input id="operator-price" type="number" min="0" step="any"></div>
+      <div><label for="pods">Enterprise pods (count)</label><input id="pods" type="number" min="0" step="any"></div>
+      <div><label for="pod-price">Monthly price / pod ($)</label><input id="pod-price" type="number" min="0" step="any"></div>
+      <div><label for="direct-cost-pct">Direct delivery cost (% of revenue)</label><input id="direct-cost-pct" type="number" min="0" max="100" step="any"></div>
+    </div>
+    <div id="unit-fields" class="grid hidden" style="margin-top:12px">
+      <div><label for="price">Price per unit ($)</label><input id="price" type="number" min="0" step="any"></div>
+      <div><label for="var-cost">Variable cost per unit ($)</label><input id="var-cost" type="number" min="0" step="any"></div>
+      <div><label for="init-vol">Initial monthly volume (units)</label><input id="init-vol" type="number" min="0" step="any"></div>
+      <div><label for="growth"><span class="opttag">OPTIONAL ASSUMPTION</span> Monthly volume growth (%)</label><input id="growth" type="number" step="any" placeholder="blank = not applied"></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><label for="fixed">Monthly fixed operating costs ($)</label><input id="fixed" type="number" min="0" step="any"></div>
+      <div><label for="cac"><span class="opttag">OPTIONAL ASSUMPTION</span> CAC per customer ($)</label><input id="cac" type="number" min="0" step="any" placeholder="blank = not calculated"></div>
+      <div><label for="churn"><span class="opttag">OPTIONAL ASSUMPTION</span> Monthly churn (%)</label><input id="churn" type="number" min="0" max="100" step="any" placeholder="blank = not calculated"></div>
+      <div><label for="arpu"><span class="opttag">OPTIONAL ASSUMPTION</span> ARPU / month ($, unit model)</label><input id="arpu" type="number" min="0" step="any" placeholder="blank = unit price"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4 · Live results</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Monthly recurring revenue</div><div class="v" id="out-mrr">—</div><div class="n" id="out-mrr-n"></div></div>
+      <div class="kpi"><div class="k">Gross contribution margin</div><div class="v" id="out-cm">—</div><div class="n" id="out-cm-n"></div></div>
+      <div class="kpi"><div class="k">Monthly operating surplus</div><div class="v" id="out-surplus">—</div><div class="n">after fixed operating costs</div></div>
+      <div class="kpi"><div class="k">Break-even revenue / month</div><div class="v" id="out-breakeven">—</div><div class="n" id="out-breakeven-n"></div></div>
+      <div class="kpi"><div class="k">Steady-state payback</div><div class="v" id="out-payback">—</div><div class="n">seed ÷ current monthly surplus. NOT payback from pre-revenue.</div></div>
+      <div class="kpi"><div class="k">CAC payback · LTV/CAC</div><div class="v" id="out-cac">—</div><div class="n" id="out-cac-n">only when CAC assumption entered</div></div>
+    </div>
+    <div class="err" id="calc-err"></div>
+  </div>
+
+  <div class="card">
+    <h2>5 · Risk register</h2>
+    <p class="hint">Likelihood and impact are scored 1–5, exactly as in the certified engine
+    (inherent = likelihood × impact; ≥16 CRITICAL, ≥10 HIGH, ≥5 MEDIUM, otherwise LOW).
+    Residual scores appear only when you enter residual likelihood/impact.</p>
+    <div id="risks"></div>
+    <div class="rowbtns"><button type="button" id="add-risk">+ Add risk</button>
+    <button type="button" id="load-illustrative">Load illustrative Kashmakr risks</button></div>
+    <p class="hint" id="illustrative-note">The three Kashmakr risks above are <b>illustrative founder assumptions</b> —
+    not measured risks or predicted investment outcomes. Edit any likelihood, impact, residual or mitigation text and
+    scores/ranking recalculate immediately. Likelihood/impact must be whole numbers from 1 to 5.</p>
+    <div class="err" id="risk-err"></div>
+    <div class="tablewrap"><table><thead><tr><th>Risk</th><th class="num">Inherent</th><th>Severity</th><th>Mitigation</th><th class="num">Residual</th><th>Residual severity</th></tr></thead>
+    <tbody id="risk-rows"></tbody></table></div>
+  </div>
+
+  <p class="foot">
+    Parity: AetherMesh preset reproduces the certified engine's `export_json()` sample exactly (allocations
+    $900K/$500K/$300K/$200K/$100K on $2M seed; break-even 40 units / $100,000 revenue; CAC payback 2.0 months;
+    LTV/CAC 25.0). Kashmakr preset reproduces the pitch-deck arithmetic ($200K/$200K/$100K on $500K;
+    $13,440 MRR; 93.0824% gross margin; $510.27 monthly surplus). Original certified bundle:
+    <a href="gig_e53e6019.html">gig_e53e6019.html</a> (source viewer — unchanged). ZIP hashes verified against the certified archive.
+  </p>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : null; };
+const rawVal = id => ($(id).value || "").trim();
+/* Mandatory-input validation (v3): blank or negative => invalid, never silently zero. */
+const _invalidIds = new Set();
+function reqNum(id, label, opts){
+  opts = opts || {};
+  const raw = rawVal(id);
+  const el = $(id);
+  if(raw === ""){ _invalidIds.add(id); el.classList.add("bad-input"); el.setAttribute("aria-invalid","true"); return null; }
+  const v = parseFloat(raw);
+  if(!Number.isFinite(v) || v < (opts.min != null ? opts.min : 0) || (opts.gt != null && !(v > opts.gt)) || (opts.max != null && v > opts.max)){
+    _invalidIds.add(id); el.classList.add("bad-input"); el.setAttribute("aria-invalid","true"); return null;
+  }
+  el.classList.remove("bad-input"); el.removeAttribute("aria-invalid"); return v;
+}
+function optNum(id, opts){
+  opts = opts || {};
+  const raw = rawVal(id);
+  const el = $(id);
+  if(raw === ""){ el.classList.remove("bad-input"); el.removeAttribute("aria-invalid"); return null; }
+  const v = parseFloat(raw);
+  if(!Number.isFinite(v) || v < (opts.min != null ? opts.min : 0) || (opts.max != null && v > opts.max)){
+    _invalidIds.add(id); el.classList.add("bad-input"); el.setAttribute("aria-invalid","true"); return null;
+  }
+  el.classList.remove("bad-input"); el.removeAttribute("aria-invalid"); return v;
+}
+const fmtUSD = v => v == null || !Number.isFinite(v) ? "—" :
+  v.toLocaleString("en-US", {style:"currency", currency:"USD", maximumFractionDigits:2});
+const fmtPct = (v, d=4) => v == null || !Number.isFinite(v) ? "—" : v.toFixed(d) + "%";
+/* Engine-identical rounding: ROUND_HALF_UP to cents, last allocation takes the remainder. */
+function roundHalfUp2(x){ return Math.round((x + Number.EPSILON) * 100) / 100; }
+function allocations(seed, weights){
+  const totalW = weights.reduce((a,b)=>a+b,0);
+  if(!(totalW > 0) || !(seed >= 0)) return weights.map(()=>null);
+  const norm = weights.map(w => w/totalW);
+  const out = []; let running = 0;
+  norm.forEach((w,i)=>{
+    if(i === norm.length-1){ out.push(roundHalfUp2(seed - running)); }
+    else { const amt = roundHalfUp2(seed * w); running += amt; out.push(amt); }
+  });
+  return out.map((amt,i)=>({pct: norm[i]*100, amount: amt}));
+}
+function severity(score){
+  if(score >= 16) return ["CRITICAL","sev-critical"];
+  if(score >= 10) return ["HIGH","sev-high"];
+  if(score >= 5) return ["MEDIUM","sev-medium"];
+  return ["LOW","sev-low"];
+}
+
+const PRESETS = {
+  aether: {
+    note: "Certified engine sample spec (venture_plan_engine.export_json): $2,000,000 seed, single-unit model at $2,500 price / $500 variable cost, 15 units/month initial volume, $80,000 fixed costs. CAC/churn/growth below are part of that sample spec.",
+    mode: "unit", seed: 2000000,
+    channels: [["engineering",45],["sales_marketing",25],["product_design",15],["operations_legal",10],["reserve",5]],
+    streams: {operators:0, opPrice:0, pods:0, podPrice:0, directPct:20},
+    unit: {price:2500, varCost:500, initVol:15, growth:12},
+    fixed: 80000, cac: 4000, churn: 2, arpu: "",
+    risks: [
+      {name:"Enterprise Sales Cycle Friction", l:4, i:4, mit:"Product-led growth sandbox self-serve onboarding tier", rl:2, ri:3},
+      {name:"Core AI Talent Attrition", l:3, i:4, mit:"Accelerated vesting milestones and retention bonuses", rl:2, ri:2},
+      {name:"Critical Cloud Provider Outage", l:4, i:5, mit:"Multi-cloud Kubernetes cluster failover", rl:1, ri:3}
+    ]
+  },
+  kashmakr: {
+    note: "Pitch-deck plan scenario: $500,000 seed at 40/40/20, 220 operators x $27 + 3 pods x $2,500 = $13,440 MRR, $12,000/mo fixed OpEx, 6.9176% direct delivery cost. Optional assumptions left blank — no CAC, churn, or growth is invented.",
+    mode: "streams", seed: 500000,
+    channels: [["Engineering & GPU Hosting",40],["Customer Acquisition & GTM",40],["Setup, Security & Buffer",20]],
+    streams: {operators:220, opPrice:27, pods:3, podPrice:2500, directPct:6.9176},
+    unit: {price:0, varCost:0, initVol:0, growth:""},
+    fixed: 12000, cac: "", churn: "", arpu: "",
+    risks: [{name:"", l:"", i:"", mit:"", rl:"", ri:""}]
+  }
+};
+
+function channelRow(name, weight){
+  const d = document.createElement("div"); d.className = "chanrow";
+  d.innerHTML = '<div><label>Channel name</label><input class="ch-name" type="text"></div>'
+    + '<div><label>Weight (%)</label><input class="ch-weight" type="number" min="0" step="any"></div>'
+    + '<div><button type="button" class="ch-del">Remove</button></div>';
+  d.querySelector(".ch-name").value = name == null ? "" : name;
+  d.querySelector(".ch-weight").value = weight == null ? "" : weight;
+  d.querySelector(".ch-del").addEventListener("click", ()=>{ d.remove(); recalc(); });
+  d.querySelectorAll("input").forEach(el => el.addEventListener("input", recalc));
+  return d;
+}
+const ILLUSTRATIVE_RISKS = [
+  {name:"Customer acquisition", l:4, i:5, mit:"Paid enterprise pilots", rl:2, ri:3},
+  {name:"Verification latency", l:3, i:4, mit:"Optimize redundant verification", rl:2, ri:3},
+  {name:"Model provider dependency", l:2, i:4, mit:"Multi-provider failover", rl:1, ri:3}
+];
+function riskRow(r){
+  const d = document.createElement("div"); d.className = "riskrow";
+  const f = (cls,label,val,type) => '<div><label>'+label+'</label><input class="'+cls+'" type="'+type+'" value="'+(val==null?"":String(val).replace(/"/g,"&quot;"))+'" step="any"></div>';
+  d.innerHTML = f("rk-name","Risk name",r.name,"text") + f("rk-l","Likelihood 1-5",r.l,"text")
+    + f("rk-i","Impact 1-5",r.i,"text") + f("rk-mit","Mitigation",r.mit,"text")
+    + f("rk-rl","Residual L (opt.)",r.rl,"text") + f("rk-ri","Residual I (opt.)",r.ri,"text")
+    + '<div><button type="button" class="rk-del">Remove</button></div>';
+  ["rk-l","rk-i","rk-rl","rk-ri"].forEach(cls => { const el = d.querySelector("."+cls); el.setAttribute("min","1"); el.setAttribute("max","5"); el.setAttribute("step","1"); el.setAttribute("inputmode","numeric"); });
+  d.querySelector(".rk-del").addEventListener("click", ()=>{ d.remove(); recalc(); });
+  d.querySelectorAll("input").forEach(el => el.addEventListener("input", recalc));
+  return d;
+}
+function loadPreset(key){
+  const p = PRESETS[key];
+  document.querySelectorAll(".preset-switch").forEach(()=>{});
+  $("preset-aether").classList.toggle("active", key === "aether");
+  $("preset-kashmakr").classList.toggle("active", key === "kashmakr");
+  $("preset-note").textContent = p.note;
+  $("seed").value = p.seed; $("mode").value = p.mode;
+  $("operators").value = p.streams.operators; $("operator-price").value = p.streams.opPrice;
+  $("pods").value = p.streams.pods; $("pod-price").value = p.streams.podPrice;
+  $("direct-cost-pct").value = p.streams.directPct;
+  $("price").value = p.unit.price; $("var-cost").value = p.unit.varCost;
+  $("init-vol").value = p.unit.initVol; $("growth").value = p.unit.growth;
+  $("fixed").value = p.fixed; $("cac").value = p.cac; $("churn").value = p.churn; $("arpu").value = p.arpu;
+  const ch = $("channels"); ch.innerHTML = "";
+  p.channels.forEach(c => ch.appendChild(channelRow(c[0], c[1])));
+  const rk = $("risks"); rk.innerHTML = "";
+  p.risks.forEach(r => rk.appendChild(riskRow(r)));
+  syncMode(); recalc();
+}
+function syncMode(){
+  const streams = $("mode").value !== "unit";
+  $("streams-fields").classList.toggle("hidden", !streams);
+  $("unit-fields").classList.toggle("hidden", streams);
+}
+function recalc(){
+  syncMode();
+  _invalidIds.clear();
+  const seed = reqNum("seed", "Seed capital", {min:0});
+  const names = [...document.querySelectorAll(".ch-name")].map(el => el.value || "(unnamed)");
+  const weights = [...document.querySelectorAll(".ch-weight")].map(el => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : 0; });
+  const _negWeight = weights.some(w => w < 0);
+  document.querySelectorAll(".ch-weight").forEach(el => {
+    const v = parseFloat(el.value);
+    const bad = Number.isFinite(v) && v < 0;
+    el.classList.toggle("bad-input", bad);
+    if(bad) _invalidIds.add("channel-weight");
+  });
+  const allocs = (seed == null) ? weights.map(()=>null) : allocations(seed, weights);
+  $("alloc-rows").innerHTML = names.map((n,i)=>{
+    const a = allocs[i];
+    return "<tr><td></td><td class='num'>"+(a ? a.pct.toFixed(2)+"%" : "—")+"</td><td class='num'>"+(a ? fmtUSD(a.amount) : "—")+"</td></tr>";
+  }).join("").replace(/<td><\/td>/g, "<td></td>");
+  names.forEach((n,i)=>{ $("alloc-rows").children[i].children[0].textContent = n; });
+  const wsum = weights.reduce((a,b)=>a+b,0);
+  $("channel-err").textContent = _negWeight ? "Channel weights cannot be negative." :
+    (weights.length && wsum <= 0 ? "Enter at least one positive channel weight." : "");
+  if(_negWeight) _invalidIds.add("channel-weight");
+
+  const mode = $("mode").value;
+  const fixedRaw = rawVal("fixed");
+  const fixed = reqNum("fixed", "Monthly fixed operating costs", {min:0});
+  const _blankFixed = fixedRaw === "";
+  let revenue = null, cmRatio = null, revNote = "", beUnits = null;
+  if(mode === "streams"){
+    const ops = reqNum("operators", "Operators", {min:0}), opP = reqNum("operator-price", "Operator price", {min:0});
+    const pods = reqNum("pods", "Pods", {min:0}), podP = reqNum("pod-price", "Pod price", {min:0});
+    const directPct = reqNum("direct-cost-pct", "Direct cost %", {min:0, max:100});
+    if(ops == null || opP == null || pods == null || podP == null || directPct == null){
+      revenue = null; cmRatio = null;
+    } else {
+    revenue = ops*opP + pods*podP;
+    revNote = fmtUSD(ops*opP) + " operators + " + fmtUSD(pods*podP) + " pods";
+    if(directPct != null) cmRatio = 1 - directPct/100;
+    }
+  } else {
+    const price = reqNum("price", "Price per unit", {min:0, gt:0});
+    const varCost = reqNum("var-cost", "Variable cost", {min:0}), vol = reqNum("init-vol", "Initial volume", {min:0});
+    if(price != null && varCost != null && vol != null){
+      revenue = vol * price;
+      const unitCM = price - varCost;
+      cmRatio = unitCM / price;
+      revNote = vol + " units x " + fmtUSD(price) + " (initial volume; growth assumption does not change month-1 MRR)";
+      beUnits = (unitCM > 0 && fixed != null && !_invalidIds.has("fixed")) ? fixed / unitCM : null;
+    }
+  }
+  const _mandatoryInvalid = _invalidIds.size > 0;
+  const contribution = (revenue != null && cmRatio != null && !_mandatoryInvalid) ? revenue * cmRatio : null;
+  const surplus = (contribution != null && fixed != null) ? contribution - fixed : null;
+  const beRevenue = (cmRatio != null && cmRatio > 0 && fixed != null && !_mandatoryInvalid) ? fixed / cmRatio : null;
+
+  $("out-mrr").textContent = fmtUSD(revenue);
+  $("out-mrr-n").textContent = revNote;
+  $("out-cm").textContent = cmRatio == null ? "—" : fmtPct(cmRatio*100, 4);
+  $("out-cm-n").textContent = cmRatio == null ? "enter revenue inputs" :
+    (mode === "streams" ? "after direct delivery costs" : "unit contribution / price (engine formula)");
+  const sEl = $("out-surplus");
+  sEl.textContent = fmtUSD(surplus);
+  sEl.className = "v " + (surplus == null ? "" : surplus >= 0 ? "pos" : "neg");
+  $("out-breakeven").textContent = fmtUSD(beRevenue);
+  $("out-breakeven-n").textContent = beUnits != null ? ("= " + beUnits.toFixed(2) + " units (unit model)") :
+    (beRevenue === 0 ? "zero fixed costs — break-even at $0" :
+    (beRevenue != null && revenue != null ? ("current MRR is " + (revenue/beRevenue*100).toFixed(2) + "% of break-even") : ""));
+  const payback = (surplus != null && surplus > 0 && seed != null) ? seed / surplus : null;
+  $("out-payback").textContent = payback == null ? "—" : payback.toFixed(1) + " months";
+
+  /* CAC / LTV — engine formulas, only from explicitly entered assumptions. */
+  const cac = optNum("cac", {min:0}), churnPct = optNum("churn", {min:0, max:100}), arpuIn = optNum("arpu", {min:0});
+  let unitCMperSub = null;
+  if(mode === "unit"){
+    const price = num("price"), varCost = num("var-cost");
+    if(price != null && price > 0 && varCost != null){
+      const marginRatio = (price - varCost) / price;
+      unitCMperSub = (arpuIn == null || arpuIn === price) ? (price - varCost) : arpuIn * marginRatio;
+    }
+  } else if(cmRatio != null && revenue != null){
+    unitCMperSub = cmRatio; /* aggregate mode: contribution per $1 revenue; CAC payback needs a per-customer basis — not invented */
+  }
+  let cacText = "—", cacNote = "only when CAC assumption entered";
+  if(cac != null && cac > 0 && unitCMperSub != null && unitCMperSub > 0){
+    if(mode === "unit"){
+      const pb = roundHalfUp2(cac / unitCMperSub);
+      cacText = pb.toFixed(2) + " mo";
+      cacNote = "engine formula: CAC / monthly contribution per subscriber";
+      if(churnPct != null && churnPct > 0){
+        const ltv = roundHalfUp2(unitCMperSub / (churnPct/100));
+        cacText += " · LTV/CAC " + (ltv/cac).toFixed(2);
+        cacNote += "; LTV = monthly CM / churn (assumptions entered)";
+      }
+    } else {
+      cacText = "—";
+      cacNote = "CAC payback needs a per-customer contribution basis; in aggregate-stream mode enter the single-unit model or treat CAC qualitatively";
+    }
+  }
+  $("out-cac").textContent = cacText; $("out-cac-n").textContent = cacNote;
+  $("calc-err").textContent = _blankFixed
+    ? "Monthly fixed operating costs are required — enter 0 only if they are truly zero."
+    : (_mandatoryInvalid ? "Invalid or missing mandatory inputs (highlighted) — negative counts/prices and blanks are not accepted; results are not calculated from them."
+       : ((revenue === 0 && mode === "streams") ? "Revenue is $0 — enter operator/pod counts and prices." : ""));
+
+  /* Risks — strict whole-number 1..5 validation (v4); scores capped at 25 by construction. */
+  function score15(raw){
+    const t = (raw == null ? "" : String(raw)).trim();
+    if(t === "") return null;
+    if(!/^[0-9]+$/.test(t)) return NaN;
+    const v = parseInt(t, 10);
+    return (v >= 1 && v <= 5) ? v : NaN;
+  }
+  let _riskInvalid = false;
+  const rows = [...document.querySelectorAll(".riskrow")].map(rowEl => {
+    const g = cls => rowEl.querySelector("."+cls).value;
+    const L = score15(g("rk-l")), I = score15(g("rk-i"));
+    const RL = score15(g("rk-rl")), RI = score15(g("rk-ri"));
+    const pairValid = v => v === null || !Number.isNaN(v);
+    [["rk-l",L],["rk-i",I],["rk-rl",RL],["rk-ri",RI]].forEach(([cls,v]) => {
+      const bad = Number.isNaN(v);
+      rowEl.querySelector("."+cls).classList.toggle("bad-input", bad);
+      if(bad) _riskInvalid = true;
+    });
+    const inherent = (L != null && I != null && !Number.isNaN(L) && !Number.isNaN(I)) ? Math.min(L*I, 25) : null;
+    const residual = (RL != null && RI != null && !Number.isNaN(RL) && !Number.isNaN(RI)) ? Math.min(RL*RI, 25) : null;
+    return { name: g("rk-name"), mit: g("rk-mit"), inherent, residual };
+  }).filter(r => r.name.trim() !== "");
+  /* Dynamic ranking — engine order: inherent desc, then residual desc (unscored residual sinks). */
+  rows.sort((a,b) => {
+    const ai = a.inherent == null ? -1 : a.inherent, bi = b.inherent == null ? -1 : b.inherent;
+    if(bi !== ai) return bi - ai;
+    const ar = a.residual == null ? -1 : a.residual, br = b.residual == null ? -1 : b.residual;
+    return br - ar;
+  });
+  $("risk-err").textContent = _riskInvalid ? "Likelihood/impact must be whole numbers from 1 to 5 — invalid entries are flagged red and not scored." : "";
+  $("risk-rows").innerHTML = rows.map(r => {
+    const sev = r.inherent == null ? ["—",""] : severity(r.inherent);
+    const rsev = r.residual == null ? ["—",""] : severity(r.residual);
+    return "<tr><td></td><td class='num'>"+(r.inherent==null?"—":r.inherent)+"</td><td class='"+sev[1]+"'>"+sev[0]+"</td><td></td><td class='num'>"+(r.residual==null?"—":r.residual)+"</td><td class='"+rsev[1]+"'>"+rsev[0]+"</td></tr>";
+  }).join("");
+  rows.forEach((r,i)=>{ const tr = $("risk-rows").children[i]; tr.children[0].textContent = r.name || "(unnamed risk)"; tr.children[3].textContent = r.mit || "—"; });
+}
+
+$("preset-aether").addEventListener("click", ()=>loadPreset("aether"));
+$("preset-kashmakr").addEventListener("click", ()=>loadPreset("kashmakr"));
+$("mode").addEventListener("change", recalc);
+["seed","operators","operator-price","pods","pod-price","direct-cost-pct","price","var-cost","init-vol","growth","fixed","cac","churn","arpu"]
+  .forEach(id => $(id).addEventListener("input", recalc));
+$("add-channel").addEventListener("click", ()=>{ $("channels").appendChild(channelRow("", 0)); recalc(); });
+$("add-risk").addEventListener("click", ()=>{ $("risks").appendChild(riskRow({name:"",l:"",i:"",mit:"",rl:"",ri:""})); recalc(); });
+$("load-illustrative").addEventListener("click", ()=>{
+  const rk = $("risks"); rk.innerHTML = "";
+  ILLUSTRATIVE_RISKS.forEach(r => rk.appendChild(riskRow(r)));
+  recalc();
+});
+loadPreset("kashmakr");
+</script>
+</body>
+</html>
