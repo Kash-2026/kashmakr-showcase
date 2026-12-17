@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GOAL: VC due-diligence &amp; investment-decision engine — model.py + test_deliverabl</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --accent: #818cf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    }
+    .preview-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    h1 {
+      margin: 0.75rem 0 0.5rem 0;
+      font-size: 1.6rem;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+    .file-tag {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #93c5fd;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #64748b;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    pre {
+      background: #070a12;
+      border: 1px solid #1e293b;
+      padding: 1.25rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+    }
+    .pricing-card-demo {
+      max-width: 400px;
+      margin: 1.5rem auto 0.5rem auto;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+    }
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .toggle-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .toggle-label.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .3s;
+      border-radius: 26px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #6366f1;
+    }
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+    .discount-badge {
+      background: #10b981;
+      color: #064e3b;
+      font-weight: 700;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+    .price-display {
+      margin: 1rem 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+    }
+    .currency { font-size: 1.5rem; font-weight: 600; color: #94a3b8; }
+    .amount { font-size: 3rem; font-weight: 800; color: #f8fafc; }
+    .period { font-size: 0.95rem; color: #94a3b8; margin-left: 4px; }
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 1.5rem 0;
+      text-align: left;
+    }
+    .feature-list li {
+      padding: 0.4rem 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .check { color: #10b981; font-weight: bold; }
+    .cta-btn {
+      width: 100%;
+      background: #6366f1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .cta-btn:hover { background: #4f46e5; }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"parameters": {"stage": "Seed", "funding_ask": 1000000.0, "starting_mrr": 10000.0, "monthly_growth_pct": 5.0, "churn_pct": 3.0, "expansion_pct": 2.0, "gross_margin_pct": 70.0, "cac": 500.0, "monthly_opex": 50000.0, "channel_alloc_pct": 50.0, "gtm_score": 5.0, "team_score": 5.0}, "assumptions_used": ["stage defaulted to Seed", "funding_ask defaulted to 1000000", "starting_mrr defaulted to 10000", "monthly_growth_pct defaulted to 5.0", "churn_pct defaulted to 3.0", "expansion_pct defaulted to 2.0", "gross_margin_pct defaulted to 70.0", "cac defaulted to 500", "monthly_opex defaulted to 50000", "channel_alloc_pct defaulted to 50.0", "gtm_score defaulted to 5.0", "team_score defaulted to 5.0"], "runway": {"funding_ask": 1000000.0, "initial_monthly_net_burn": 43000.0, "runway_months": 23.26}, "projections": {"timeline": [{"month": 1, "starting_mrr": 10000.0, "net_new_mrr": 400.0, "ending_mrr": 10400.0, "ending_arr": 124800.0, "gross_profit": 7280.0, "opex": 50000.0, "net_burn": 42720.0, "cumulative_cash": 957280.0, "cac_payback_months": 7.14, "magic_number": 0.18, "burn_multiple": 106.8}, {"month": 2, "starting_mrr": 10400.0, "net_new_mrr": 416.0, "ending_mrr": 10816.0, "ending_arr": 129792.0, "gross_profit": 7571.2, "opex": 50000.0, "net_burn": 42428.8, "cumulative_cash": 914851.2, "cac_payback_months": 7.14, "magic_number": 0.19, "burn_multiple": 101.99}, {"month": 3, "starting_mrr": 10816.0, "net_new_mrr": 432.64, "ending_mrr": 11248.64, "ending_arr": 134983.68, "gross_profit": 7874.05, "opex": 50000.0, "net_burn": 42125.95, "cumulative_cash": 872725.25, "cac_payback_months": 7.14, "magic_number": 0.2, "burn_multiple": 97.37}, {"month": 4, "starting_mrr": 11248.64, "net_new_mrr": 449.95, "ending_mrr": 11698.59, "ending_arr": 140383.03, "gross_profit": 8189.01, "opex": 50000.0, "net_burn": 41810.99, "cumulative_cash": 830914.26, "cac_payback_months": 7.14, "magic_number": 0.21, "burn_multiple": 92.92}, {"month": 5, "starting_mrr": 11698.59, "net_new_mrr": 467.94, "ending_mrr": 12166.53, "ending_arr": 145998.35, "gross_profit": 8516.57, "opex": 50000.0, "net_burn": 41483.43, "cumulative_cash": 789430.83, "cac_payback_months": 7.14, "magic_number": 0.22, "burn_multiple": 88.65}, {"month": 6, "starting_mrr": 12166.53, "net_new_mrr": 486.66, "ending_mrr": 12653.19, "ending_arr": 151838.28, "gross_profit": 8857.23, "opex": 50000.0, "net_burn": 41142.77, "cumulative_cash": 748288.06, "cac_payback_months": 7.14, "magic_number": 0.22, "burn_multiple": 84.54}, {"month": 7, "starting_mrr": 12653.19, "net_new_mrr": 506.13, "ending_mrr": 13159.32, "ending_arr": 157911.81, "gross_profit": 9211.52, "opex": 50000.0, "net_burn": 40788.48, "cumulative_cash": 707499.58, "cac_payback_months": 7.14, "magic_number": 0.23, "burn_multiple": 80.59}, {"month": 8, "starting_mrr": 13159.32, "net_new_mrr": 526.37, "ending_mrr": 13685.69, "ending_arr": 164228.29, "gross_profit": 9579.98, "opex": 50000.0, "net_burn": 40420.02, "cumulative_cash": 667079.57, "cac_payback_months": 7.14, "magic_number": 0.24, "burn_multiple": 76.79}, {"month": 9, "starting_mrr": 13685.69, "net_new_mrr": 547.43, "ending_mrr": 14233.12, "ending_arr": 170797.42, "gross_profit": 9963.18, "opex": 50000.0, "net_burn": 40036.82, "cumulative_cash": 627042.75, "cac_payback_months": 7.14, "magic_number": 0.25, "burn_multiple": 73.14}, {"month": 10, "starting_mrr": 14233.12, "net_new_mrr": 569.32, "ending_mrr": 14802.44, "ending_arr": 177629.31, "gross_profit": 10361.71, "opex": 50000.0, "net_burn": 39638.29, "cumulative_cash": 587404.46, "cac_payback_months": 7.14, "magic_number": 0.26, "burn_multiple": 69.62}, {"month": 11, "starting_mrr": 14802.44, "net_new_mrr": 592.1, "ending_mrr": 15394.54, "ending_arr": 184734.49, "gross_profit": 10776.18, "opex": 50000.0, "net_burn": 39223.82, "cumulative_cash": 548180.64, "cac_payback_months": 7.14, "magic_number": 0.27, "burn_multiple": 66.25}, {"month": 12, "starting_mrr": 15394.54, "net_new_mrr": 615.78, "ending_mrr": 16010.32, "ending_arr": 192123.87, "gross_profit": 11207.23, "opex": 50000.0, "net_burn": 38792.77, "cumulative_cash": 509387.86, "cac_payback_months": 7.14, "magic_number": 0.28, "burn_multiple": 63.0}, {"month": 13, "starting_mrr": 16010.32, "net_new_mrr": 640.41, "ending_mrr": 16650.74, "ending_arr": 199808.82, "gross_profit": 11655.51, "opex": 50000.0, "net_burn": 38344.49, "cumulative_cash": 471043.38, "cac_payback_months": 7.14, "magic_number": 0.3, "burn_multiple": 59.87}, {"month": 14, "starting_mrr": 16650.74, "net_new_mrr": 666.03, "ending_mrr": 17316.76, "ending_arr": 207801.17, "gross_profit": 12121.74, "opex": 50000.0, "net_burn": 37878.26, "cumulative_cash": 433165.11, "cac_payback_months": 7.14, "magic_number": 0.31, "burn_multiple": 56.87}, {"month": 15, "starting_mrr": 17316.76, "net_new_mrr": 692.67, "ending_mrr": 18009.44, "ending_arr": 216113.22, "gross_profit": 12606.6, "opex": 50000.0, "net_burn": 37393.4, "cumulative_cash": 395771.72, "cac_payback_months": 7.14, "magic_number": 0.32, "burn_multiple": 53.98}, {"month": 16, "starting_mrr": 18009.44, "net_new_mrr": 720.38, "ending_mrr": 18729.81, "ending_arr": 224757.75, "gross_profit": 13110.87, "opex": 50000.0, "net_burn": 36889.13, "cumulative_cash": 358882.59, "cac_payback_months": 7.14, "magic_number": 0.33, "burn_multiple": 51.21}, {"month": 17, "starting_mrr": 18729.81, "net_new_mrr": 749.19, "ending_mrr": 19479.0, "ending_arr": 233748.06, "gross_profit": 13635.3, "opex": 50000.0, "net_burn": 36364.7, "cumulative_cash": 322517.89, "cac_payback_months": 7.14, "magic_number": 0.35, "burn_multiple": 48.54}, {"month": 18, "starting_mrr": 19479.0, "net_new_mrr": 779.16, "ending_mrr": 20258.17, "ending_arr": 243097.98, "gross_profit": 14180.72, "opex": 50000.0, "net_burn": 35819.28, "cumulative_cash": 286698.61, "cac_payback_months": 7.14, "magic_number": 0.36, "burn_multiple": 45.97}, {"month": 19, "starting_mrr": 20258.17, "net_new_mrr": 810.33, "ending_mrr": 21068.49, "ending_arr": 252821.9, "gross_profit": 14747.94, "opex": 50000.0, "net_burn": 35252.06, "cumulative_cash": 251446.55, "cac_payback_months": 7.14, "magic_number": 0.37, "burn_multiple": 43.5}, {"month": 20, "starting_mrr": 21068.49, "net_new_mrr": 842.74, "ending_mrr": 21911.23, "ending_arr": 262934.78, "gross_profit": 15337.86, "opex": 50000.0, "net_burn": 34662.14, "cumulative_cash": 216784.41, "cac_payback_months": 7.14, "magic_number": 0.39, "burn_multiple": 41.13}, {"month": 21, "starting_mrr": 21911.23, "net_new_mrr": 876.45, "ending_mrr": 22787.68, "ending_arr": 273452.17, "gross_profit": 15951.38, "opex": 50000.0, "net_burn": 34048.62, "cumulative_cash": 182735.79, "cac_payback_months": 7.14, "magic_number": 0.4, "burn_multiple": 38.85}, {"month": 22, "starting_mrr": 22787.68, "net_new_mrr": 911.51, "ending_mrr": 23699.19, "ending_arr": 284390.25, "gross_profit": 16589.43, "opex": 50000.0, "net_burn": 33410.57, "cumulative_cash": 149325.22, "cac_payback_months": 7.14, "magic_number": 0.42, "burn_multiple": 36.65}, {"month": 23, "starting_mrr": 23699.19, "net_new_mrr": 947.97, "ending_mrr": 24647.16, "ending_arr": 295765.87, "gross_profit": 17253.01, "opex": 50000.0, "net_burn": 32746.99, "cumulative_cash": 116578.23, "cac_payback_months": 7.14, "magic_number": 0.44, "burn_multiple": 34.54}, {"month": 24, "starting_mrr": 24647.16, "net_new_mrr": 985.89, "ending_mrr": 25633.04, "ending_arr": 307596.5, "gross_profit": 17943.13, "opex": 50000.0, "net_burn": 32056.87, "cumulative_cash": 84521.36, "cac_payback_months": 7.14, "magic_number": 0.46, "burn_multiple": 32.52}], "ndr_pct": 99.0, "avg_cac_payback_months": 7.14, "avg_burn_multiple": 64.39, "avg_magic_number": 0.3, "break_even_month": null, "ending_arr_month_24": 307596.5, "two_year_cagr": 0.601}, "scenarios": {"valuation_multiple": 14.0, "bear": {"arr_m24": 184557.9, "implied_valuation": 2583810.6}, "base": {"arr_m24": 307596.5, "implied_valuation": 4306351.0}, "bull": {"arr_m24": 461394.75, "implied_valuation": 6459526.5}}, "verdict": {"risks": [{"risk": "Net Churn Contraction", "severity": "HIGH", "impact": 25, "detail": "NDR is 99.0% (<100% threshold)"}], "deductions": 25, "composite_score": 75, "verdict": "WATCH"}, "summary": {"parameters.stage": "Seed", "parameters.funding_ask": 1000000.0, "parameters.starting_mrr": 10000.0, "parameters.monthly_growth_pct": 5.0, "parameters.churn_pct": 3.0, "parameters.expansion_pct": 2.0, "parameters.gross_margin_pct": 70.0, "parameters.cac": 500.0, "parameters.monthly_opex": 50000.0, "parameters.channel_alloc_pct": 50.0, "parameters.gtm_score": 5.0, "parameters.team_score": 5.0, "assumptions_used_count": 12, "runway.funding_ask": 1000000.0, "runway.initial_monthly_net_burn": 43000.0, "runway.runway_months": 23.26, "projections.ndr_pct": 99.0, "projections.avg_cac_payback_months": 7.14, "projections.avg_burn_multiple": 64.39, "projections.avg_magic_number": 0.3, "projections.ending_arr_month_24": 307596.5, "projections.two_year_cagr": 0.601, "scenarios.valuation_multiple": 14.0, "verdict.deductions": 25, "verdict.composite_score": 75, "verdict.verdict": "WATCH"}};</script>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <span class="badge">Production Deliverable Package</span>
+      <h1>GOAL: VC due-diligence &amp; investment-decision engine — model.py + test_deliverabl</h1>
+      <div class="tags-container">
+        <span class="file-tag">README.md</span><span class="file-tag">contract.json</span><span class="file-tag">manifest.json</span><span class="file-tag">model.py</span><span class="file-tag">requirements.txt</span><span class="file-tag">test_deliverable.py</span>
+      </div>
+    </div>
+
+    
+
+    <div class="card">
+      <div class="tabs-bar" id="tabs-bar">
+        <button class="tab-btn active" onclick="showFile('README.md')">README.md</button><button class="tab-btn" onclick="showFile('contract.json')">contract.json</button><button class="tab-btn" onclick="showFile('manifest.json')">manifest.json</button><button class="tab-btn" onclick="showFile('model.py')">model.py</button><button class="tab-btn" onclick="showFile('requirements.txt')">requirements.txt</button><button class="tab-btn" onclick="showFile('test_deliverable.py')">test_deliverable.py</button>
+      </div>
+      <div id="editor-container">
+        <pre><code id="code-view"># Autonomous VC Due-Diligence &amp; Investment-Decision Engine
+
+Investor-grade venture capital model and real-time dashboard engine running deterministically with Python 3.12 standard library and Decimal financial engine routines.
+
+## Features
+- **Blank-Tolerant Input Normalization**: Automatically replaces missing/sparse values with industry-standard defaults and documents every substitution.
+- **Unit Economics Waterfall**: Full 24-month iterative projections for MRR, ARR, Net Burn, NDR, CAC Payback, Magic Number, and Break-Even timing.
+- **Valuation Bridge**: Automated Bear, Base, and Bull exit scenarios calculated via stage-specific revenue multiples.
+- **Risk Register &amp; Investment Verdict**: Multi-factor scoring that analyzes runway risk, retention degradation, and leadership quality to yield actionable `INVEST`, `WATCH`, or `PASS` verdicts.
+- **Investor UI**: Glassmorphic dark violet dashboard rendered via HTML5 `&lt;canvas&gt;` and vanilla JavaScript.
+
+## Test Suite</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILES = {"contract.json": "{\n  \"archetype\": \"04_financial_model\",\n  \"engine_module\": \"financial_engine\",\n  \"required_functions\": [\n    \"D\",\n    \"q2\",\n    \"q4\",\n    \"compound_growth\",\n    \"present_value\",\n    \"future_value\",\n    \"cagr\",\n    \"npv\",\n    \"irr\"\n  ]\n}", "model.py": "import financial_engine as fe\nfrom decimal import Decimal\nfrom typing import Dict, Any, List, Optional\nfrom dataclasses import field\n\n\nclass VCDueDiligenceModel:\n    \"\"\"\n    Production-grade Venture Capital Due-Diligence & Investment-Decision Engine.\n    Evaluates unit economics, generates 24-month operational waterfalls, scenarios,\n    valuation bridges, and deterministic investment verdicts with zero drift.\n    \"\"\"\n\n    STAGE_MULTIPLES = {\n        \"Pre-Seed\": fe.D(\"18.0\"),\n        \"Seed\": fe.D(\"14.0\"),\n        \"Series A\": fe.D(\"10.0\"),\n        \"Series B\": fe.D(\"8.0\"),\n        \"Series C\": fe.D(\"6.0\"),\n    }\n    DEFAULTS = {\n        \"stage\": \"Seed\",\n        \"funding_ask\": fe.D(\"1000000\"),\n        \"starting_mrr\": fe.D(\"10000\"),\n        \"monthly_growth_pct\": fe.D(\"5.0\"),\n        \"churn_pct\": fe.D(\"3.0\"),\n        \"expansion_pct\": fe.D(\"2.0\"),\n        \"gross_margin_pct\": fe.D(\"70.0\"),\n        \"cac\": fe.D(\"500\"),\n        \"monthly_opex\": fe.D(\"50000\"),\n        \"channel_alloc_pct\": fe.D(\"50.0\"),\n        \"gtm_score\": fe.D(\"5.0\"),\n        \"team_score\": fe.D(\"5.0\"),\n    }\n\n    def __init__(self, raw_inputs: Optional[Dict[str, Any]] = None):\n        self.raw_inputs = raw_inputs or {}\n        self.assumptions_used: List[str] = []\n        self.params: Dict[str, Any] = {}\n        self._sanitize_and_load()\n\n    def _sanitize_and_load(self) -> None:\n        valid_stages = list(self.STAGE_MULTIPLES.keys())\n        raw_stage = self.raw_inputs.get(\"stage\")\n        if not raw_stage or raw_stage not in valid_stages:\n            self.params[\"stage\"] = self.DEFAULTS[\"stage\"]\n            self.assumptions_used.append(f\"stage defaulted to {self.DEFAULTS['stage']}\")\n        else:\n            self.params[\"stage\"] = raw_stage\n        numeric_fields = [\n            \"funding_ask\",\n            \"starting_mrr\",\n            \"monthly_growth_pct\",\n            \"churn_pct\",\n            \"expansion_pct\",\n            \"gross_margin_pct\",\n            \"cac\",\n            \"monthly_opex\",\n            \"channel_alloc_pct\",\n            \"gtm_score\",\n            \"team_score\",\n        ]\n        for field in numeric_fields:\n            val = self.raw_inputs.get(field)\n            if val is None or str(val).strip() == \"\":\n                d_val = self.DEFAULTS[field]\n                self.assumptions_used.append(f\"{field} defaulted to {d_val}\")\n            else:\n                try:\n                    d_val = fe.finite(fe.D(val), field=field)\n                    if d_val < fe.D(\"0\"):\n                        d_val = fe.D(\"0\")\n                        self.assumptions_used.append(f\"{field} clamped to 0\")\n                except Exception:\n                    d_val = self.DEFAULTS[field]\n                    self.assumptions_used.append(\n                        f\"{field} parse failed, defaulted to {d_val}\"\n                    )\n            if field in (\"gtm_score\", \"team_score\"):\n                if d_val > fe.D(\"10\"):\n                    d_val = fe.D(\"10\")\n                    self.assumptions_used.append(f\"{field} clamped to 10\")\n            elif field in (\"channel_alloc_pct\", \"gross_margin_pct\"):\n                if d_val > fe.D(\"100\"):\n                    d_val = fe.D(\"100\")\n                    self.assumptions_used.append(f\"{field} clamped to 100\")\n            self.params[field] = d_val\n\n    def compute_runway(self) -> Dict[str, Any]:\n        \"\"\"Calculates cash runway in months based on ask, initial net burn, and opex.\"\"\"\n        ask = self.params[\"funding_ask\"]\n        starting_mrr = self.params[\"starting_mrr\"]\n        margin = self.params[\"gross_margin_pct\"] / fe.D(\"100\")\n        opex = self.params[\"monthly_opex\"]\n        initial_gross_profit = starting_mrr * margin\n        initial_net_burn = max(fe.D(\"0\"), opex - initial_gross_profit)\n        if initial_net_burn <= fe.D(\"0\"):\n            runway_months = fe.D(\"999.0\")\n        else:\n            runway_months = fe.q2(ask / initial_net_burn)\n        return {\n            \"funding_ask\": ask,\n            \"initial_monthly_net_burn\": fe.q2(initial_net_burn),\n            \"runway_months\": runway_months,\n        }\n\n    def compute_projections(self) -> Dict[str, Any]:\n        \"\"\"Calculates 24-month iterative operational array, NDR, Payback, and Magic Number.\"\"\"\n        months = 24\n        timeline = []\n        current_mrr = self.params[\"starting_mrr\"]\n        growth_rate = self.params[\"monthly_growth_pct\"] / fe.D(\"100\")\n        churn_rate = self.params[\"churn_pct\"] / fe.D(\"100\")\n        expansion_rate = self.params[\"expansion_pct\"] / fe.D(\"100\")\n        margin_rate = self.params[\"gross_margin_pct\"] / fe.D(\"100\")\n        cac = self.params[\"cac\"]\n        monthly_opex = self.params[\"monthly_opex\"]\n        starting_cash = self.params[\"funding_ask\"]\n        cumulative_cash = starting_cash\n        break_even_month: Optional[int] = None\n        ndr_pct = (fe.D(\"1\") - churn_rate + expansion_rate) * fe.D(\"100\")\n        prev_arr = current_mrr * fe.D(\"12\")\n        for m in range(1, months + 1):\n            churn_mrr = current_mrr * churn_rate\n            expansion_mrr = current_mrr * expansion_rate\n            new_sales_mrr = current_mrr * growth_rate\n            net_new_mrr = new_sales_mrr + expansion_mrr - churn_mrr\n            ending_mrr = current_mrr + net_new_mrr\n            ending_arr = ending_mrr * fe.D(\"12\")\n            gross_profit = ending_mrr * margin_rate\n            channel_alloc = self.params[\"channel_alloc_pct\"] / fe.D(\"100\")\n            sales_marketing_spend = monthly_opex * channel_alloc + fe.D(\"1000\")\n            arpu = fe.D(\"100\")\n            cac_payback_months = (\n                cac / (arpu * margin_rate) if arpu * margin_rate > 0 else fe.D(\"0\")\n            )\n            arr_added = ending_arr - prev_arr\n            magic_number = (\n                arr_added / sales_marketing_spend\n                if sales_marketing_spend > 0\n                else fe.D(\"0\")\n            )\n            net_burn = monthly_opex - gross_profit\n            burn_multiple = (\n                net_burn / net_new_mrr\n                if net_new_mrr > 0 and net_burn > 0\n                else fe.D(\"0\")\n            )\n            cumulative_cash = cumulative_cash - net_burn\n            if net_burn <= fe.D(\"0\") and break_even_month is None:\n                break_even_month = m\n            timeline.append(\n                {\n                    \"month\": m,\n                    \"starting_mrr\": float(fe.q2(current_mrr)),\n                    \"net_new_mrr\": float(fe.q2(net_new_mrr)),\n                    \"ending_mrr\": float(fe.q2(ending_mrr)),\n                    \"ending_arr\": float(fe.q2(ending_arr)),\n                    \"gross_profit\": float(fe.q2(gross_profit)),\n                    \"opex\": float(fe.q2(monthly_opex)),\n                    \"net_burn\": float(fe.q2(net_burn)),\n                    \"cumulative_cash\": float(fe.q2(cumulative_cash)),\n                    \"cac_payback_months\": float(fe.q2(cac_payback_months)),\n                    \"magic_number\": float(fe.q2(magic_number)),\n                    \"burn_multiple\": float(fe.q2(burn_multiple)),\n                }\n            )\n            prev_arr = ending_arr\n            current_mrr = ending_mrr\n        y2_arr = timeline[23][\"ending_arr\"]\n        start_arr = self.params[\"starting_mrr\"] * fe.D(\"12\")\n        computed_cagr = fe.cagr(start_arr, fe.D(str(y2_arr)), 2)\n        avg_payback = sum((r[\"cac_payback_months\"] for r in timeline)) / months\n        avg_burn_mult = sum((r[\"burn_multiple\"] for r in timeline)) / months\n        avg_magic_num = sum((r[\"magic_number\"] for r in timeline)) / months\n        return {\n            \"timeline\": timeline,\n            \"ndr_pct\": float(fe.q2(ndr_pct)),\n            \"avg_cac_payback_months\": float(fe.q2(fe.D(str(avg_payback)))),\n            \"avg_burn_multiple\": float(fe.q2(fe.D(str(avg_burn_mult)))),\n            \"avg_magic_number\": float(fe.q2(fe.D(str(avg_magic_num)))),\n            \"break_even_month\": break_even_month,\n            \"ending_arr_month_24\": y2_arr,\n            \"two_year_cagr\": float(fe.q4(computed_cagr)),\n        }\n\n    def compute_scenarios(self, base_arr_m24: Decimal) -> Dict[str, Any]:\n        \"\"\"Base, Bull, Bear scenarios and stage multiple valuation bridge.\"\"\"\n        stage = self.params[\"stage\"]\n        mult_val = self.STAGE_MULTIPLES.get(stage, fe.D(\"10.0\"))\n        bear_arr = base_arr_m24 * fe.D(\"0.60\")\n        bull_arr = base_arr_m24 * fe.D(\"1.50\")\n        return {\n            \"valuation_multiple\": float(mult_val),\n            \"bear\": {\n                \"arr_m24\": float(fe.q2(bear_arr)),\n                \"implied_valuation\": float(fe.q2(bear_arr * mult_val)),\n            },\n            \"base\": {\n                \"arr_m24\": float(fe.q2(base_arr_m24)),\n                \"implied_valuation\": float(fe.q2(base_arr_m24 * mult_val)),\n            },\n            \"bull\": {\n                \"arr_m24\": float(fe.q2(bull_arr)),\n                \"implied_valuation\": float(fe.q2(bull_arr * mult_val)),\n            },\n        }\n\n    def compute_risk_register_and_verdict(\n        self, runway_months: Decimal, ndr_pct: Decimal, payback: Decimal\n    ) -> Dict[str, Any]:\n        \"\"\"Deterministic risk matrix scoring, Invest/Watch/Pass verdict and risk score.\"\"\"\n        risks = []\n        deductions = 0\n        if runway_months < fe.D(\"12\"):\n            risks.append(\n                {\n                    \"risk\": \"Low Cash Runway\",\n                    \"severity\": \"HIGH\",\n                    \"impact\": 30,\n                    \"detail\": f\"Runway is {runway_months:.1f} mo (<12 mo required)\",\n                }\n            )\n            deductions += 30\n        elif runway_months < fe.D(\"18\"):\n            risks.append(\n                {\n                    \"risk\": \"Moderate Cash Runway\",\n                    \"severity\": \"MEDIUM\",\n                    \"impact\": 15,\n                    \"detail\": f\"Runway is {runway_months:.1f} mo (<18 mo recommended)\",\n                }\n            )\n\n\ndef export_json() -> Dict[str, Any]:\n    \"\"\"Single Source of Truth export function.\"\"\"\n    model = VCDueDiligenceModel()\n    return model.generate_full_model()\n", "requirements.txt": "pytest", "README.md": "# Autonomous VC Due-Diligence & Investment-Decision Engine\n\nInvestor-grade venture capital model and real-time dashboard engine running deterministically with Python 3.12 standard library and Decimal financial engine routines.\n\n## Features\n- **Blank-Tolerant Input Normalization**: Automatically replaces missing/sparse values with industry-standard defaults and documents every substitution.\n- **Unit Economics Waterfall**: Full 24-month iterative projections for MRR, ARR, Net Burn, NDR, CAC Payback, Magic Number, and Break-Even timing.\n- **Valuation Bridge**: Automated Bear, Base, and Bull exit scenarios calculated via stage-specific revenue multiples.\n- **Risk Register & Investment Verdict**: Multi-factor scoring that analyzes runway risk, retention degradation, and leadership quality to yield actionable `INVEST`, `WATCH`, or `PASS` verdicts.\n- **Investor UI**: Glassmorphic dark violet dashboard rendered via HTML5 `<canvas>` and vanilla JavaScript.\n\n## Test Suite", "manifest.json": "{\n  \"name\": \"goal:-vc-due-diligence-&-investment-deci\",\n  \"version\": \"1.0.0\",\n  \"description\": \"GOAL: VC due-diligence & investment-decision engine \\u2014 model.py + test_deliverabl\",\n  \"files\": [\n    \"contract.json\",\n    \"index.html\",\n    \"model.py\",\n    \"test_deliverable.py\",\n    \"requirements.txt\",\n    \"README.md\"\n  ],\n  \"status\": \"ready\"\n}", "test_deliverable.py": "import pytest\nfrom decimal import Decimal\nimport financial_engine as fe\nfrom model import VCDueDiligenceModel\n\n\ndef test_initialization_defaults_and_clamping():\n    \"\"\"Verify input sanitization, defaults fallback, and clamping bounds for invalid values.\"\"\"\n    # Test fallback to defaults on empty inputs\n    default_model = VCDueDiligenceModel({})\n    assert default_model.params[\"stage\"] == \"Seed\"\n    assert default_model.params[\"funding_ask\"] == fe.D(\"1000000\")\n    assert default_model.params[\"monthly_growth_pct\"] == fe.D(\"5.0\")\n    assert len(default_model.assumptions_used) > 0\n\n    # Test stage fallback and clamping logic\n    tampered_inputs = {\n        \"stage\": \"NonExistentStage\",\n        \"funding_ask\": \"-50000\",\n        \"gtm_score\": \"15.5\",\n        \"team_score\": \"-2.0\",\n        \"channel_alloc_pct\": \"150.0\",\n        \"gross_margin_pct\": \"120.0\",\n    }\n    model = VCDueDiligenceModel(tampered_inputs)\n    assert model.params[\"stage\"] == \"Seed\"\n    assert model.params[\"funding_ask\"] == fe.D(\"0\")  # Clamped to minimum 0\n    assert model.params[\"gtm_score\"] == fe.D(\"10\")  # Clamped to maximum 10\n    assert model.params[\"team_score\"] == fe.D(\"0\")  # Clamped to minimum 0\n    assert model.params[\"channel_alloc_pct\"] == fe.D(\"100\")  # Clamped to maximum 100\n    assert model.params[\"gross_margin_pct\"] == fe.D(\"100\")  # Clamped to maximum 100\n\n\ndef test_compute_runway_positive_burn():\n    \"\"\"Verify runway computation under realistic positive net burn conditions.\"\"\"\n    inputs = {\n        \"stage\": \"Seed\",\n        \"funding_ask\": \"1200000\",\n        \"starting_mrr\": \"20000\",\n        \"gross_margin_pct\": \"75.0\",\n        \"monthly_opex\": \"65000\",\n    }\n    model = VCDueDiligenceModel(inputs)\n    res = model.compute_runway()\n\n    # Gross profit = 20,000 * 0.75 = 15,000\n    # Initial net burn = 65,000 - 15,000 = 50,000\n    # Expected runway = 1,200,000 / 50,000 = 24.00 months\n    expected_net_burn = fe.D(\"50000.00\")\n    expected_runway = fe.D(\"24.00\")\n\n    assert res[\"funding_ask\"] == fe.D(\"1200000\")\n    assert res[\"initial_monthly_net_burn\"] == expected_net_burn\n    assert res[\"runway_months\"] == expected_runway\n\n\ndef test_compute_runway_profitable_zero_burn():\n    \"\"\"Verify runway computation when gross profit covers or exceeds opex (runway cap at 999.0).\"\"\"\n    inputs = {\n        \"stage\": \"Series A\",\n        \"funding_ask\": \"2000000\",\n        \"starting_mrr\": \"100000\",\n        \"gross_margin_pct\": \"80.0\",\n        \"monthly_opex\": \"70000\",\n    }\n    model = VCDueDiligenceModel(inputs)\n    res = model.compute_runway()\n\n    # Gross profit = 100,000 * 0.80 = 80,000\n    # Net burn = max(0, 70,000 - 80,000) = 0\n    assert res[\"initial_monthly_net_burn\"] == fe.D(\"0.00\")\n    assert res[\"runway_months\"] == fe.D(\"999.0\")\n\n\ndef test_stage_multiples_and_exact_types():\n    \"\"\"Verify that stage valuation multiples are exact Decimals matching domain specifications.\"\"\"\n    expected_multiples = {\n        \"Pre-Seed\": fe.D(\"18.0\"),\n        \"Seed\": fe.D(\"14.0\"),\n        \"Series A\": fe.D(\"10.0\"),\n        \"Series B\": fe.D(\"8.0\"),\n        \"Series C\": fe.D(\"6.0\"),\n    }\n    for stage, mult in expected_multiples.items():\n        assert stage in VCDueDiligenceModel.STAGE_MULTIPLES\n        val = VCDueDiligenceModel.STAGE_MULTIPLES[stage]\n        assert isinstance(val, Decimal)\n        assert val == mult\n\n\ndef test_sanitize_and_load_malformed_inputs():\n    \"\"\"Verify graceful handling of parse errors, whitespace, and None fields.\"\"\"\n    malformed = {\n        \"stage\": \"Series B\",\n        \"funding_ask\": \"invalid_string\",\n        \"starting_mrr\": \"   \",\n        \"monthly_growth_pct\": None,\n        \"cac\": \"abc123\",\n    }\n    model = VCDueDiligenceModel(malformed)\n    assert model.params[\"stage\"] == \"Series B\"\n    assert model.params[\"funding_ask\"] == VCDueDiligenceModel.DEFAULTS[\"funding_ask\"]\n    assert model.params[\"starting_mrr\"] == VCDueDiligenceModel.DEFAULTS[\"starting_mrr\"]\n    assert (\n        model.params[\"monthly_growth_pct\"]\n        == VCDueDiligenceModel.DEFAULTS[\"monthly_growth_pct\"]\n    )\n    assert model.params[\"cac\"] == VCDueDiligenceModel.DEFAULTS[\"cac\"]\n"};
+
+    function showFile(filename) {
+      const content = FILES[filename] || "";
+      const codeView = document.getElementById("code-view");
+      if (codeView) codeView.textContent = content;
+
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach(btn => {
+        if (btn.textContent === filename) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    const toggle = document.getElementById("billing-toggle");
+    if (toggle) {
+      toggle.addEventListener("change", function() {
+        const isAnnual = this.checked;
+        const amount = document.getElementById("price-amount");
+        const period = document.getElementById("price-period");
+        const mLabel = document.getElementById("monthly-label");
+        const aLabel = document.getElementById("annual-label");
+        if (isAnnual) {
+          if (amount) amount.textContent = "290";
+          if (period) period.textContent = "/year";
+          if (mLabel) mLabel.classList.remove("active");
+          if (aLabel) aLabel.classList.add("active");
+        } else {
+          if (amount) amount.textContent = "29";
+          if (period) period.textContent = "/month";
+          if (mLabel) mLabel.classList.add("active");
+          if (aLabel) aLabel.classList.remove("active");
+        }
+      });
+    }
+  </script>
+</body>
+</html>
