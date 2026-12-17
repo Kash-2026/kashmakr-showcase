@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Venture Capital Investment Engine & Due Diligence Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1e112a, #0c0514 60%, #05010a);
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+    }
+    .header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff, #d946ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .grid-container {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #a855f7;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 8px;
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: #d946ef;
+      box-shadow: 0 0 10px rgba(217, 70, 239, 0.4);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 6px;
+      color: #ffffff;
+    }
+    .verdict-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+    .verdict-INVEST { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .verdict-WATCH { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid #eab308; }
+    .verdict-PASS { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: right;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    th {
+      color: #a855f7;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    .table-wrapper {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    canvas {
+      width: 100%;
+      height: 220px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.3);
+    }
+    .risk-item {
+      padding: 10px 12px;
+      border-left: 3px solid #a855f7;
+      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 8px;
+      border-radius: 4px;
+    }
+    .risk-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .risk-desc { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+    .risk-mitigation { font-size: 11px; color: #4ade80; margin-top: 4px; font-weight: 600; }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"summary": {"stage": "Seed", "runway_months": 23.26, "channel_dollars": 500000.0, "ending_arr_month_24": 307596.5, "break_even_month": null, "month24_cash": 84521.36, "composite_score": 30.0, "verdict": "PASS", "parameters.stage": "Seed", "parameters.funding_ask": 1000000.0, "parameters.starting_mrr": 10000.0, "parameters.monthly_growth_pct": 5.0, "parameters.churn_pct": 3.0, "parameters.expansion_pct": 2.0, "parameters.gross_margin_pct": 70.0, "parameters.cac": 500.0, "parameters.monthly_opex": 50000.0, "parameters.channel_alloc_pct": 50.0, "parameters.gtm_score": 5.0, "parameters.team_score": 5.0, "assumptions_used_count": 13, "runway.funding_ask": 1000000.0, "runway.initial_monthly_net_burn": 43000.0, "runway.runway_months": 23.26, "runway.channel_dollars": 500000.0, "projections.ndr_pct": 99.0, "projections.avg_burn_multiple": 5.37, "projections.avg_magic_number": 0.31, "projections.ending_arr_month_24": 307596.5, "projections.two_year_cagr_pct": 60.1, "scenarios.stage": "Seed", "scenarios.valuation_multiple": 14.0, "risk_register_count": 2, "verdict.risk_deductions": 45.0, "verdict.qualitative_readiness_score": 25.0, "verdict.composite_score": 30.0, "verdict.verdict": "PASS"}, "parameters": {"stage": "Seed", "funding_ask": 1000000.0, "starting_mrr": 10000.0, "monthly_growth_pct": 5.0, "churn_pct": 3.0, "expansion_pct": 2.0, "gross_margin_pct": 70.0, "cac": 500.0, "monthly_opex": 50000.0, "channel_alloc_pct": 50.0, "gtm_score": 5.0, "team_score": 5.0, "arpu": null}, "assumptions_used": ["stage defaulted to Seed", "funding_ask defaulted to 1000000", "starting_mrr defaulted to 10000", "monthly_growth_pct defaulted to 5.0", "churn_pct defaulted to 3.0", "expansion_pct defaulted to 2.0", "gross_margin_pct defaulted to 70.0", "cac defaulted to 500", "monthly_opex defaulted to 50000", "channel_alloc_pct defaulted to 50.0", "gtm_score defaulted to 5.0", "team_score defaulted to 5.0", "arpu absent; CAC payback computed as null (N/A)"], "runway": {"funding_ask": 1000000.0, "initial_monthly_net_burn": 43000.0, "runway_months": 23.26, "channel_dollars": 500000.0}, "projections": {"timeline": [{"month": 1, "starting_mrr": 10000.0, "net_new_mrr": 400.0, "ending_mrr": 10400.0, "ending_arr": 124800.0, "gross_profit": 7280.0, "opex": 50000.0, "net_burn": 42720.0, "cumulative_cash": 957280.0, "burn_multiple": 8.9, "magic_number": 0.19, "cac_payback_months": null}, {"month": 2, "starting_mrr": 10400.0, "net_new_mrr": 416.0, "ending_mrr": 10816.0, "ending_arr": 129792.0, "gross_profit": 7571.2, "opex": 50000.0, "net_burn": 42428.8, "cumulative_cash": 914851.2, "burn_multiple": 8.5, "magic_number": 0.2, "cac_payback_months": null}, {"month": 3, "starting_mrr": 10816.0, "net_new_mrr": 432.64, "ending_mrr": 11248.64, "ending_arr": 134983.68, "gross_profit": 7874.05, "opex": 50000.0, "net_burn": 42125.95, "cumulative_cash": 872725.25, "burn_multiple": 8.11, "magic_number": 0.21, "cac_payback_months": null}, {"month": 4, "starting_mrr": 11248.64, "net_new_mrr": 449.95, "ending_mrr": 11698.59, "ending_arr": 140383.03, "gross_profit": 8189.01, "opex": 50000.0, "net_burn": 41810.99, "cumulative_cash": 830914.26, "burn_multiple": 7.74, "magic_number": 0.22, "cac_payback_months": null}, {"month": 5, "starting_mrr": 11698.59, "net_new_mrr": 467.94, "ending_mrr": 12166.53, "ending_arr": 145998.35, "gross_profit": 8516.57, "opex": 50000.0, "net_burn": 41483.43, "cumulative_cash": 789430.83, "burn_multiple": 7.39, "magic_number": 0.22, "cac_payback_months": null}, {"month": 6, "starting_mrr": 12166.53, "net_new_mrr": 486.66, "ending_mrr": 12653.19, "ending_arr": 151838.28, "gross_profit": 8857.23, "opex": 50000.0, "net_burn": 41142.77, "cumulative_cash": 748288.06, "burn_multiple": 7.05, "magic_number": 0.23, "cac_payback_months": null}, {"month": 7, "starting_mrr": 12653.19, "net_new_mrr": 506.13, "ending_mrr": 13159.32, "ending_arr": 157911.81, "gross_profit": 9211.52, "opex": 50000.0, "net_burn": 40788.48, "cumulative_cash": 707499.58, "burn_multiple": 6.72, "magic_number": 0.24, "cac_payback_months": null}, {"month": 8, "starting_mrr": 13159.32, "net_new_mrr": 526.37, "ending_mrr": 13685.69, "ending_arr": 164228.29, "gross_profit": 9579.98, "opex": 50000.0, "net_burn": 40420.02, "cumulative_cash": 667079.57, "burn_multiple": 6.4, "magic_number": 0.25, "cac_payback_months": null}, {"month": 9, "starting_mrr": 13685.69, "net_new_mrr": 547.43, "ending_mrr": 14233.12, "ending_arr": 170797.42, "gross_profit": 9963.18, "opex": 50000.0, "net_burn": 40036.82, "cumulative_cash": 627042.75, "burn_multiple": 6.09, "magic_number": 0.26, "cac_payback_months": null}, {"month": 10, "starting_mrr": 14233.12, "net_new_mrr": 569.32, "ending_mrr": 14802.44, "ending_arr": 177629.31, "gross_profit": 10361.71, "opex": 50000.0, "net_burn": 39638.29, "cumulative_cash": 587404.46, "burn_multiple": 5.8, "magic_number": 0.27, "cac_payback_months": null}, {"month": 11, "starting_mrr": 14802.44, "net_new_mrr": 592.1, "ending_mrr": 15394.54, "ending_arr": 184734.49, "gross_profit": 10776.18, "opex": 50000.0, "net_burn": 39223.82, "cumulative_cash": 548180.64, "burn_multiple": 5.52, "magic_number": 0.28, "cac_payback_months": null}, {"month": 12, "starting_mrr": 15394.54, "net_new_mrr": 615.78, "ending_mrr": 16010.32, "ending_arr": 192123.87, "gross_profit": 11207.23, "opex": 50000.0, "net_burn": 38792.77, "cumulative_cash": 509387.86, "burn_multiple": 5.25, "magic_number": 0.3, "cac_payback_months": null}, {"month": 13, "starting_mrr": 16010.32, "net_new_mrr": 640.41, "ending_mrr": 16650.74, "ending_arr": 199808.82, "gross_profit": 11655.51, "opex": 50000.0, "net_burn": 38344.49, "cumulative_cash": 471043.38, "burn_multiple": 4.99, "magic_number": 0.31, "cac_payback_months": null}, {"month": 14, "starting_mrr": 16650.74, "net_new_mrr": 666.03, "ending_mrr": 17316.76, "ending_arr": 207801.17, "gross_profit": 12121.74, "opex": 50000.0, "net_burn": 37878.26, "cumulative_cash": 433165.11, "burn_multiple": 4.74, "magic_number": 0.32, "cac_payback_months": null}, {"month": 15, "starting_mrr": 17316.76, "net_new_mrr": 692.67, "ending_mrr": 18009.44, "ending_arr": 216113.22, "gross_profit": 12606.6, "opex": 50000.0, "net_burn": 37393.4, "cumulative_cash": 395771.72, "burn_multiple": 4.5, "magic_number": 0.33, "cac_payback_months": null}, {"month": 16, "starting_mrr": 18009.44, "net_new_mrr": 720.38, "ending_mrr": 18729.81, "ending_arr": 224757.75, "gross_profit": 13110.87, "opex": 50000.0, "net_burn": 36889.13, "cumulative_cash": 358882.59, "burn_multiple": 4.27, "magic_number": 0.35, "cac_payback_months": null}, {"month": 17, "starting_mrr": 18729.81, "net_new_mrr": 749.19, "ending_mrr": 19479.0, "ending_arr": 233748.06, "gross_profit": 13635.3, "opex": 50000.0, "net_burn": 36364.7, "cumulative_cash": 322517.89, "burn_multiple": 4.04, "magic_number": 0.36, "cac_payback_months": null}, {"month": 18, "starting_mrr": 19479.0, "net_new_mrr": 779.16, "ending_mrr": 20258.17, "ending_arr": 243097.98, "gross_profit": 14180.72, "opex": 50000.0, "net_burn": 35819.28, "cumulative_cash": 286698.61, "burn_multiple": 3.83, "magic_number": 0.37, "cac_payback_months": null}, {"month": 19, "starting_mrr": 20258.17, "net_new_mrr": 810.33, "ending_mrr": 21068.49, "ending_arr": 252821.9, "gross_profit": 14747.94, "opex": 50000.0, "net_burn": 35252.06, "cumulative_cash": 251446.55, "burn_multiple": 3.63, "magic_number": 0.39, "cac_payback_months": null}, {"month": 20, "starting_mrr": 21068.49, "net_new_mrr": 842.74, "ending_mrr": 21911.23, "ending_arr": 262934.78, "gross_profit": 15337.86, "opex": 50000.0, "net_burn": 34662.14, "cumulative_cash": 216784.41, "burn_multiple": 3.43, "magic_number": 0.4, "cac_payback_months": null}, {"month": 21, "starting_mrr": 21911.23, "net_new_mrr": 876.45, "ending_mrr": 22787.68, "ending_arr": 273452.17, "gross_profit": 15951.38, "opex": 50000.0, "net_burn": 34048.62, "cumulative_cash": 182735.79, "burn_multiple": 3.24, "magic_number": 0.42, "cac_payback_months": null}, {"month": 22, "starting_mrr": 22787.68, "net_new_mrr": 911.51, "ending_mrr": 23699.19, "ending_arr": 284390.25, "gross_profit": 16589.43, "opex": 50000.0, "net_burn": 33410.57, "cumulative_cash": 149325.22, "burn_multiple": 3.05, "magic_number": 0.44, "cac_payback_months": null}, {"month": 23, "starting_mrr": 23699.19, "net_new_mrr": 947.97, "ending_mrr": 24647.16, "ending_arr": 295765.87, "gross_profit": 17253.01, "opex": 50000.0, "net_burn": 32746.99, "cumulative_cash": 116578.23, "burn_multiple": 2.88, "magic_number": 0.46, "cac_payback_months": null}, {"month": 24, "starting_mrr": 24647.16, "net_new_mrr": 985.89, "ending_mrr": 25633.04, "ending_arr": 307596.5, "gross_profit": 17943.13, "opex": 50000.0, "net_burn": 32056.87, "cumulative_cash": 84521.36, "burn_multiple": 2.71, "magic_number": 0.47, "cac_payback_months": null}], "ndr_pct": 99.0, "cac_payback_months": null, "avg_burn_multiple": 5.37, "avg_magic_number": 0.31, "break_even_month": null, "ending_arr_month_24": 307596.5, "two_year_cagr_pct": 60.1}, "scenarios": {"stage": "Seed", "valuation_multiple": 14.0, "bear": {"arr_m24": 184557.9, "implied_valuation": 2583810.6}, "base": {"arr_m24": 307596.5, "implied_valuation": 4306351.0}, "bull": {"arr_m24": 461394.75, "implied_valuation": 6459526.5}}, "risk_register": [{"category": "Retention", "severity": "HIGH", "impact_points": 25, "description": "Net churn contraction: NDR is 99.0% (<100% threshold).", "mitigation": "Institute dedicated Customer Success account mapping and fix onboarding leakage."}, {"category": "Capital Efficiency", "severity": "HIGH", "impact_points": 20, "description": "High Burn Multiple of 8.90x (>3.0x indicates hyper-burn).", "mitigation": "Rationalize customer acquisition channels to prioritize high-LTV cohorts."}], "verdict": {"risks": [{"category": "Retention", "severity": "HIGH", "impact_points": 25, "description": "Net churn contraction: NDR is 99.0% (<100% threshold).", "mitigation": "Institute dedicated Customer Success account mapping and fix onboarding leakage."}, {"category": "Capital Efficiency", "severity": "HIGH", "impact_points": 20, "description": "High Burn Multiple of 8.90x (>3.0x indicates hyper-burn).", "mitigation": "Rationalize customer acquisition channels to prioritize high-LTV cohorts."}], "risk_deductions": 45.0, "qualitative_readiness_score": 25.0, "composite_score": 30.0, "verdict": "PASS"}};</script>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>VC Due-Diligence & Investment-Decision Engine</h1>
+      <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">Dynamic Single-Source-of-Truth Financial Evaluator</p>
+    </div>
+    <div id="verdictBadge" class="verdict-badge verdict-INVEST">INVEST</div>
+  </div>
+
+  <div class="grid-container">
+    <!-- Controls Sidebar -->
+    <div>
+      <div class="card">
+        <div class="card-title">Deal Parameters</div>
+        <div class="form-group">
+          <label>Stage</label>
+          <select id="stage" onchange="recalculate()">
+            <option value="Pre-Seed">Pre-Seed (18.0x)</option>
+            <option value="Seed" selected>Seed (14.0x)</option>
+            <option value="Series A">Series A (10.0x)</option>
+            <option value="Series B">Series B (8.0x)</option>
+            <option value="Series C">Series C (6.0x)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Funding Ask ($)</label>
+          <input type="number" id="funding_ask" value="1200000" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>Starting MRR ($)</label>
+          <input type="number" id="starting_mrr" value="20000" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>Monthly Growth (%)</label>
+          <input type="number" id="monthly_growth_pct" value="10" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>Monthly Churn (%)</label>
+          <input type="number" id="churn_pct" value="2" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>Monthly Expansion (%)</label>
+          <input type="number" id="expansion_pct" value="1" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>Gross Margin (%)</label>
+          <input type="number" id="gross_margin_pct" value="75" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>CAC ($)</label>
+          <input type="number" id="cac" value="600" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>ARPU ($ - Optional)</label>
+          <input type="number" id="arpu" placeholder="N/A" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>Monthly OpEx ($)</label>
+          <input type="number" id="monthly_opex" value="65000" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>Channel Alloc (%)</label>
+          <input type="number" id="channel_alloc_pct" value="40" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>GTM Score (1-10)</label>
+          <input type="number" id="gtm_score" value="8" min="1" max="10" oninput="recalculate()">
+        </div>
+        <div class="form-group">
+          <label>Team Score (1-10)</label>
+          <input type="number" id="team_score" value="9" min="1" max="10" oninput="recalculate()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Analytics Content -->
+    <div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Runway</div>
+          <div class="kpi-value" id="kpiRunway">-- mo</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Month 24 ARR</div>
+          <div class="kpi-value" id="kpiArr">$--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Break-Even Month</div>
+          <div class="kpi-value" id="kpiBreakEven">Month --</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Month 24 Cash</div>
+          <div class="kpi-value" id="kpiCash">$--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Composite Score</div>
+          <div class="kpi-value" id="kpiScore">--/100</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">24-Month Projections: ARR & Cash Reserves</div>
+        <div class="kpi-card"><div class="kpi-label">CAC Payback</div><div class="kpi-value" id="kpiCacPayback">-</div></div>
+<div class="kpi-card"><div class="kpi-label">Channel Capital Allocation</div><div class="kpi-value" id="kpiChannel">-</div></div>
+<canvas id="chartCanvas"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Valuation Bridge (Month 24)</div>
+        <div id="valuationBridge" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; text-align: center;">
+          <div class="kpi-card">
+            <div class="kpi-label">Bear (0.6x)</div>
+            <div class="kpi-value" id="bridgeBear" style="font-size: 16px;">$--</div>
+          </div>
+          <div class="kpi-card" style="border-color: #a855f7;">
+            <div class="kpi-label">Base Case</div>
+            <div class="kpi-value" id="bridgeBase" style="font-size: 16px; color: #d946ef;">$--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Bull (1.5x)</div>
+            <div class="kpi-value" id="bridgeBull" style="font-size: 16px;">$--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ranked Risk Register & Mitigations</div>
+        <div id="riskContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Monthly Waterfall Schedule</div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Mo</th>
+                <th>Starting MRR</th>
+                <th>Ending ARR</th>
+                <th>Net Burn</th>
+                <th>Cash Reserve</th>
+                <th>Burn Mult</th>
+                <th>Magic No</th>
+              </tr>
+            </thead>
+            <tbody id="timelineBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STAGE_MULTIPLES = {
+      "Pre-Seed": 18.0,
+      "Seed": 14.0,
+      "Series A": 10.0,
+      "Series B": 8.0,
+      "Series C": 6.0
+    };
+
+    function numVal(id, def) {
+      const el = document.getElementById(id);
+      const val = el ? el.value : "";
+      if (val === "" || val === null || val === undefined) return def;
+      const n = Number(val);
+      return Number.isNaN(n) ? def : n;
+    }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    function recalculate() {
+      const stage = document.getElementById('stage').value;
+      // Zero-safe parsing: blank -> disclosed default; explicit 0 stays 0.
+      const ask = Math.max(0, numVal('funding_ask', 1000000));
+      const mrr = Math.max(0, numVal('starting_mrr', 10000));
+      const growth = Math.max(0, numVal('monthly_growth_pct', 5.0));
+      const churn = clamp(numVal('churn_pct', 3.0), 0, 100);
+      const expansion = clamp(numVal('expansion_pct', 2.0), 0, 100);
+      const margin = clamp(numVal('gross_margin_pct', 70.0), 0, 100) / 100;
+      const cac = Math.max(0, numVal('cac', 500));
+      const arpuEl = document.getElementById('arpu');
+      const arpuRaw = arpuEl ? arpuEl.value : "";
+      const arpu = (arpuRaw === "" || arpuRaw === null) ? null : Math.max(0, Number(arpuRaw));
+      const opex = Math.max(0, numVal('monthly_opex', 50000));
+      const channelPct = clamp(numVal('channel_alloc_pct', 50.0), 0, 100) / 100;
+      const gtm = clamp(numVal('gtm_score', 5), 1, 10);
+      const team = clamp(numVal('team_score', 5), 1, 10);
+
+      const netGrowth = (growth - churn + expansion) / 100;
+      const initialGrossProfit = mrr * margin;
+      const initialNetBurn = opex - initialGrossProfit;
+      const runway = initialNetBurn <= 0 ? 999.0 : ask / initialNetBurn;
+      const channelDollars = ask * channelPct;
+      const cacPayback = (arpu !== null && arpu * margin > 0) ? cac / (arpu * margin) : null;
+
+      let currentMrr = mrr;
+      let cumulativeCash = ask;
+      let breakEvenMonth = null;
+      const timeline = [];
+
+      for (let m = 1; m <= 24; m++) {
+        const startMrrMonth = currentMrr;
+        let endingMrr = startMrrMonth * (1 + netGrowth);
+        if (endingMrr < 0) endingMrr = 0;
+        const netNewMrr = endingMrr - startMrrMonth;
+        const netNewArr = netNewMrr * 12;
+        const endingArr = endingMrr * 12;
+        const grossProfit = endingMrr * margin;
+        const netBurn = opex - grossProfit;
+
+        let burnMult = null;
+        if (netNewArr > 0 && netBurn > 0) burnMult = netBurn / netNewArr;
+        else if (netBurn <= 0) burnMult = 0.0;
+
+        const smSpend = opex * channelPct;
+        const magicNum = smSpend > 0 ? netNewArr / smSpend : null;
+
+        cumulativeCash -= netBurn;
+        if (netBurn <= 0 && breakEvenMonth === null) breakEvenMonth = m;
+
+        timeline.push({
+          month: m,
+          startMrr: startMrrMonth,
+          endingMrr: endingMrr,
+          endingArr: endingArr,
+          netBurn: netBurn,
+          cash: cumulativeCash,
+          burnMult: burnMult,
+          magicNum: magicNum
+        });
+
+        currentMrr = endingMrr;
+      }
+
+      const m24Arr = timeline[23].endingArr;
+      const m24Cash = timeline[23].cash;
+
+      // Risks & Verdict — exact mirror of model.py penalty branches.
+      const ndr = 100 - churn + expansion;
+      const m1Burn = timeline[0].burnMult;
+      let riskPenalty = 0;
+      const risks = [];
+
+      if (runway < 12) {
+        risks.push({ title: "Runway Critical (<12 mo)", desc: `Runway is ${runway.toFixed(1)} months.`, mit: "Immediately cut non-essential OpEx by 30% and raise bridge convertible note." });
+        riskPenalty += 30;
+      } else if (runway < 18) {
+        risks.push({ title: "Runway Moderate (<18 mo)", desc: `Runway is ${runway.toFixed(1)} months.`, mit: "Target faster enterprise upfront annual collections to conserve working capital." });
+        riskPenalty += 15;
+      }
+
+      if (ndr < 100) {
+        risks.push({ title: "Net Churn Contraction", desc: `NDR is ${ndr.toFixed(1)}% (<100%).`, mit: "Institute dedicated Customer Success account mapping and fix onboarding leakage." });
+        riskPenalty += 25;
+      } else if (ndr < 110) {
+        risks.push({ title: "Sub-Optimal Expansion", desc: `NDR is ${ndr.toFixed(1)}% (<110%).`, mit: "Introduce tiered packaging and usage-based add-ons for expansion velocity." });
+        riskPenalty += 10;
+      }
+
+      if (m1Burn !== null && m1Burn > 3.0) {
+        risks.push({ title: "Excessive Burn Multiple", desc: `Burn multiple is ${m1Burn.toFixed(2)}x (>3.0x).`, mit: "Rationalize customer acquisition channels to prioritize high-LTV cohorts." });
+        riskPenalty += 20;
+      } else if (m1Burn !== null && m1Burn > 1.8) {
+        risks.push({ title: "Elevated Burn Multiple", desc: `Burn multiple is ${m1Burn.toFixed(2)}x (>1.8x).`, mit: "Tune marketing payback and demand generation efficiency." });
+        riskPenalty += 10;
+      }
+
+      if (cacPayback !== null && cacPayback > 18) {
+        risks.push({ title: "Extended CAC Payback", desc: `CAC payback is ${cacPayback.toFixed(1)} months (>18 months).`, mit: "Shift from paid acquisition to product-led growth (PLG) and partner referrals." });
+        riskPenalty += 15;
+      }
+
+      const preRevenue = (mrr === 0 && m24Arr === 0);
+      if (preRevenue) {
+        risks.push({ title: "Pre-Revenue", desc: "Pre-revenue: starting MRR and projected ARR are both zero; unit-economics denominators have no defined value.", mit: "Route to a Pre-Revenue Milestone / Readiness Assessment; do not claim proven capital efficiency." });
+        riskPenalty += 10;
+      }
+
+      const qualBonus = (gtm * 2.5) + (team * 2.5);
+      let score = clamp(50 - riskPenalty + qualBonus, 0, 100);
+
+      let verdict = "PASS";
+      if (preRevenue) { score = Math.min(score, 40); verdict = "PRE-REVENUE"; }
+      else if (score >= 75) verdict = "INVEST";
+      else if (score >= 55) verdict = "WATCH";
+
+      // Render KPIs
+      document.getElementById('kpiRunway').innerText = runway >= 999 ? 'Profitable' : `${runway.toFixed(1)} mo`;
+      document.getElementById('kpiArr').innerText = `$${m24Arr.toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+      document.getElementById('kpiBreakEven').innerText = breakEvenMonth ? `Month ${breakEvenMonth}` : 'N/A';
+      document.getElementById('kpiCash').innerText = `$${m24Cash.toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+      document.getElementById('kpiScore').innerText = `${score.toFixed(1)}/100`;
+      const pbEl = document.getElementById('kpiCacPayback');
+      if (pbEl) pbEl.innerText = cacPayback === null ? 'N/A (ARPU/margin required)' : `${cacPayback.toFixed(1)} mo`;
+      const chEl = document.getElementById('kpiChannel');
+      if (chEl) chEl.innerText = `$${channelDollars.toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+
+      const badge = document.getElementById('verdictBadge');
+      badge.className = `verdict-badge verdict-${verdict}`;
+      badge.innerText = verdict;
+
+      // Render Valuation Bridge
+      const mult = STAGE_MULTIPLES[stage] || 10.0;
+      document.getElementById('bridgeBear').innerText = `$${(m24Arr * 0.6 * mult).toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+      document.getElementById('bridgeBase').innerText = `$${(m24Arr * mult).toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+      document.getElementById('bridgeBull').innerText = `$${(m24Arr * 1.5 * mult).toLocaleString('en-US', {maximumFractionDigits: 0})}`;
+
+      // Render Risks
+      const riskContainer = document.getElementById('riskContainer');
+      riskContainer.innerHTML = risks.length === 0 ? '<div style="font-size:12px;color:#4ade80;">No critical risks detected. Strong capital efficiency.</div>' : '';
+      risks.forEach(r => {
+        const item = document.createElement('div');
+        item.className = 'risk-item';
+        item.innerHTML = `
+          <div class="risk-header"><span>${r.title}</span></div>
+          <div class="risk-desc">${r.desc}</div>
+          <div class="risk-mitigation">Mitigation: ${r.mit}</div>
+        `;
+        riskContainer.appendChild(item);
+      });
+
+      // Render Table
+      const tbody = document.getElementById('timelineBody');
+      tbody.innerHTML = '';
+      timeline.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${row.month}</td>
+          <td>$${row.startMrr.toLocaleString('en-US', {maximumFractionDigits: 0})}</td>
+          <td>$${row.endingArr.toLocaleString('en-US', {maximumFractionDigits: 0})}</td>
+          <td>$${row.netBurn.toLocaleString('en-US', {maximumFractionDigits: 0})}</td>
+          <td>$${row.cash.toLocaleString('en-US', {maximumFractionDigits: 0})}</td>
+          <td>${row.burnMult !== null ? row.burnMult.toFixed(2) : '-'}</td>
+          <td>${row.magicNum !== null ? row.magicNum.toFixed(2) : '-'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      drawChart(timeline);
+    }
+
+function drawChart(timeline) {
+      const canvas = document.getElementById('chartCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.offsetWidth;
+      const h = canvas.height = canvas.offsetHeight;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+      ctx.lineWidth = 1;
+      for (let y = 30; y < h; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const maxArr = Math.max(...timeline.map(t => t.endingArr), 100000);
+
+      // Draw ARR line (Neon Purple)
+      ctx.strokeStyle = '#d946ef';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      timeline.forEach((t, i) => {
+        const x = (i / 23) * (w - 40) + 20;
+        const y = h - 20 - (t.endingArr / maxArr) * (h - 40);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    document.querySelectorAll('input, select').forEach(el => { el.addEventListener('input', recalculate); el.addEventListener('change', recalculate); });
+    window.onload = recalculate;
+    window.onresize = recalculate;
+  </script>
+</body>
+</html>
