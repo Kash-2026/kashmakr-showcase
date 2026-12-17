@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Indian GST ITC Reconciliation Cockpit</title>
+<style>body{font-family:system-ui;background:#0f172a;color:#e2e8f0;margin:16px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #334155;padding:4px 8px;font-size:12px;text-align:right}td:first-child,th:first-child{text-align:left}.kpi{display:inline-block;background:#1e293b;border-radius:8px;padding:10px 14px;margin:4px}.warn{background:#7c2d12;color:#fed7aa;padding:2px 8px;border-radius:4px}input,select,textarea{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:4px}*{box-sizing:border-box}html,body{max-width:100vw;overflow-x:hidden}textarea{max-width:100%}input,select{max-width:100%}.table-wrap{overflow-x:auto;max-width:100vw}label{display:inline-block;margin:2px 4px}@media (max-width:600px){body{margin:8px}.kpi{display:block;margin:4px 0}}</style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"summary": {"gstin": "29AABCK1234F1Z5", "gross_eligible_itc": 159300.0, "cgst": 46800.0, "sgst": 46800.0, "igst": 65700.0, "blocked_credit_excluded": 90000.0, "table4_4a5_gross_eligible_itc": 159300.0, "table4_4b1_permanent_reversal_sec17_5": 90000.0, "rule37_reversal_4b2": 24750.0, "interest_50_1": 632.46, "net_available_itc_4c": 134550.0, "reclaimed_itc_4d1": 0.0, "rule37_reversal_4b": 24750.0, "net_eligible_itc": 134550.0, "cash_payable": 632.46, "counts": {"Exact Match": 8, "Rounding Match": 2, "Tax Mismatch": 2, "Missing in GSTR-2B": 2, "Blocked Credit (Sec 17(5))": 1}, "records_count": 15, "table4.gstin": "29AABCK1234F1Z5", "table4.gross_eligible_itc": 159300.0, "table4.cgst": 46800.0, "table4.sgst": 46800.0, "table4.igst": 65700.0, "table4.blocked_credit_excluded": 90000.0, "table4.table4_4a5_gross_eligible_itc": 159300.0, "table4.table4_4b1_permanent_reversal_sec17_5": 90000.0, "table4.rule37_reversal_4b2": 24750.0, "table4.interest_50_1": 632.46, "table4.net_available_itc_4c": 134550.0, "table4.reclaimed_itc_4d1": 0.0, "table4.rule37_reversal_4b": 24750.0, "table4.net_eligible_itc": 134550.0, "table4.cash_payable": 632.46}, "records": [{"invoice_no": "INV-001", "vendor_name": "Peenya Auto Components", "vendor_gstin": "29AAKCP4821R1Z6", "fy": "2026-27", "direction": "intra", "invoice_value": 118000.0, "tax_pr": 18000.0, "tax_2b": 18000.0, "tax_diff": 0.0, "cgst": 9000.0, "sgst": 9000.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Exact Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 18000.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-002", "vendor_name": "Mumbai Polymers Pvt", "vendor_gstin": "27AAKCM1190P1Z3", "fy": "2026-27", "direction": "inter", "invoice_value": 59000.0, "tax_pr": 9000.0, "tax_2b": 9000.0, "tax_diff": 0.0, "cgst": 0.0, "sgst": 0.0, "igst": 9000.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Exact Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 9000.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-003", "vendor_name": "Whitefield Electronics", "vendor_gstin": "29AAECW7732K1Z9", "fy": "2026-27", "direction": "intra", "invoice_value": 236000.0, "tax_pr": 36000.0, "tax_2b": 36000.0, "tax_diff": 0.0, "cgst": 18000.0, "sgst": 18000.0, "igst": 0.0, "unpaid_days": 240, "unpaid_pct": 0.5, "category": "Exact Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 36000.0, "rule37_reversal": 18000.0, "interest_50_1": 532.6}, {"invoice_no": "INV-004", "vendor_name": "Hubli Steel Traders", "vendor_gstin": "29AAJCH9018M1Z2", "fy": "2026-27", "direction": "intra", "invoice_value": 88500.0, "tax_pr": 13500.0, "tax_2b": 13500.0, "tax_diff": 0.0, "cgst": 6750.0, "sgst": 6750.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Exact Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 13500.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-005", "vendor_name": "Chennai Cables Ltd", "vendor_gstin": "33AAECC2204F1Z7", "fy": "2026-27", "direction": "inter", "invoice_value": 147500.0, "tax_pr": 22500.0, "tax_2b": 22500.0, "tax_diff": 0.0, "cgst": 0.0, "sgst": 0.0, "igst": 22500.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Exact Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 22500.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-006", "vendor_name": "Mysuru Packaging Co", "vendor_gstin": "29AAKCM5561T1Z4", "fy": "2026-27", "direction": "intra", "invoice_value": 35400.0, "tax_pr": 5400.0, "tax_2b": 5400.0, "tax_diff": 0.0, "cgst": 2700.0, "sgst": 2700.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Exact Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 5400.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-007", "vendor_name": "Pune Hydraulics Pvt", "vendor_gstin": "27AAHCP8810D1Z5", "fy": "2026-27", "direction": "inter", "invoice_value": 177000.0, "tax_pr": 27000.0, "tax_2b": 27000.0, "tax_diff": 0.0, "cgst": 0.0, "sgst": 0.0, "igst": 27000.0, "unpaid_days": 210, "unpaid_pct": 0.25, "category": "Exact Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 27000.0, "rule37_reversal": 6750.0, "interest_50_1": 99.86}, {"invoice_no": "INV-008", "vendor_name": "Bellary Minerals", "vendor_gstin": "29AABCB3345N1Z8", "fy": "2026-27", "direction": "intra", "invoice_value": 70800.0, "tax_pr": 10800.0, "tax_2b": 10800.0, "tax_diff": 0.0, "cgst": 5400.0, "sgst": 5400.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Exact Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 10800.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-009", "vendor_name": "Coimbatore Textiles", "vendor_gstin": "33AAACT9902R1Z1", "fy": "2026-27", "direction": "inter", "invoice_value": 47200.0, "tax_pr": 7200.0, "tax_2b": 7205.0, "tax_diff": 5.0, "cgst": 0.0, "sgst": 0.0, "igst": 7200.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Rounding Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 7200.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-010", "vendor_name": "Tumakuru Agro Supplies", "vendor_gstin": "29AAKCT6617E1Z6", "fy": "2026-27", "direction": "intra", "invoice_value": 64900.0, "tax_pr": 9900.0, "tax_2b": 9910.0, "tax_diff": 10.0, "cgst": 4950.0, "sgst": 4950.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Rounding Match", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Accept", "blocked_17_5": false, "eligible_itc": 9900.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-011", "vendor_name": "Jaipur Handicrafts Export", "vendor_gstin": "08AAICJ4429K1Z3", "fy": "2026-27", "direction": "inter", "invoice_value": 82600.0, "tax_pr": 12600.0, "tax_2b": 12850.0, "tax_diff": 250.0, "cgst": 0.0, "sgst": 0.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Tax Mismatch", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Reject", "blocked_17_5": false, "eligible_itc": 0.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-012", "vendor_name": "Kochi Marine Foods", "vendor_gstin": "32AAKCK1188P1Z9", "fy": "2026-27", "direction": "inter", "invoice_value": 118000.0, "tax_pr": 18000.0, "tax_2b": 19000.0, "tax_diff": 1000.0, "cgst": 0.0, "sgst": 0.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Tax Mismatch", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Reject", "blocked_17_5": false, "eligible_itc": 0.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-013", "vendor_name": "Salem Steel ReRollers", "vendor_gstin": "33AAICS7274M1Z5", "fy": "2026-27", "direction": "intra", "invoice_value": 53100.0, "tax_pr": 8100.0, "tax_2b": null, "tax_diff": null, "cgst": 0.0, "sgst": 0.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Missing in GSTR-2B", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Keep Pending", "blocked_17_5": false, "eligible_itc": 0.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-014", "vendor_name": "Surat Diamond Tools", "vendor_gstin": "24AAECS3056T1Z8", "fy": "2026-27", "direction": "inter", "invoice_value": 94400.0, "tax_pr": 14400.0, "tax_2b": null, "tax_diff": null, "cgst": 0.0, "sgst": 0.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Missing in GSTR-2B", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Keep Pending", "blocked_17_5": false, "eligible_itc": 0.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}, {"invoice_no": "INV-015", "vendor_name": "FleetLease Motors", "vendor_gstin": "29AAECF8890R1Z2", "fy": "2026-27", "direction": "intra", "invoice_value": 590000.0, "tax_pr": 90000.0, "tax_2b": 90000.0, "tax_diff": 0.0, "cgst": 0.0, "sgst": 0.0, "igst": 0.0, "unpaid_days": 30, "unpaid_pct": 0.0, "category": "Blocked Credit (Sec 17(5))", "duplicate_key": false, "invalid_numeric": false, "ims_action": "Reject", "blocked_17_5": true, "eligible_itc": 0.0, "rule37_reversal": 0.0, "interest_50_1": 0.0}], "table4": {"gstin": "29AABCK1234F1Z5", "gross_eligible_itc": 159300.0, "cgst": 46800.0, "sgst": 46800.0, "igst": 65700.0, "blocked_credit_excluded": 90000.0, "table4_4a5_gross_eligible_itc": 159300.0, "table4_4b1_permanent_reversal_sec17_5": 90000.0, "rule37_reversal_4b2": 24750.0, "interest_50_1": 632.46, "net_available_itc_4c": 134550.0, "reclaimed_itc_4d1": 0.0, "rule37_reversal_4b": 24750.0, "net_eligible_itc": 134550.0, "cash_payable": 632.46, "counts": {"Exact Match": 8, "Rounding Match": 2, "Tax Mismatch": 2, "Missing in GSTR-2B": 2, "Blocked Credit (Sec 17(5))": 1}}, "statutory_note": "Table 4(B)(1) = permanent reversals incl. Sec 17(5) blocked credit (excluded from the 4(A)(5) eligible pool here; where gross pool includes ineligible ITC, 4C = 4A - 4B1 - 4B2). Table 4(B)(2) = temporary Rule 37 reversals. Table 4(C) = Net Available ITC. Table 4(D)(1) = reclaimed ITC previously reversed. Rule 37(3) interest read with Sec 50(1) (delayed payment beyond 180 days) and Sec 50(3) r/w Rule 88B (wrongly availed and utilised ITC only). Illustrative Statutory Simulation - Subject to CA / GSTR-9C Filing Verification."};</script>
+</head><body>
+<h2>Indian GST ITC Reconciliation Cockpit</h2>
+<div id="kpis"></div>
+<label>Tax Mismatch Tolerance (₹) <input id="tol" type="number" value="10" step="1"></label>
+<label>Rule 37 Day Threshold <input id="days" type="number" value="180" step="1"></label>
+<span id="warn180" class="warn" style="display:none">Simulation Mode: non-statutory 180-day override</span>
+<label>ITC Utilization % <input id="utilPct" type="number" value="100" step="1" min="0" max="100"></label>
+<label>Interest Rate % p.a. <input id="ratePct" type="number" value="18" step="0.1"></label>
+<label>IMS Action / Status Filter <select id="imsFilter"><option value="">All</option><option>Accept</option><option>Reject</option><option>Keep Pending</option></select></label>
+<label>Invoice / GSTIN Search <input id="search" type="text" placeholder="INV-001 or GSTIN"></label>
+<div>
+<label>Purchase Register CSV (paste)<br><textarea id="prCsv" rows="4" cols="90" placeholder="invoice_no,vendor_gstin,vendor_name,invoice_value,tax_amount,direction,blocked_17_5,unpaid_days,unpaid_pct,fy"></textarea></label><br>
+<label>GSTR-2B CSV (paste)<br><textarea id="g2bCsv" rows="4" cols="90" placeholder="invoice_no,vendor_gstin,tax_amount,fy"></textarea></label><br>
+<button id="loadCsv" type="button">Load CSV &amp; Recalculate</button>
+</div>
+<div id="summaryLine"></div>
+<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Supplier GSTIN</th><th>Tax PR</th><th>Tax 2B</th><th>Category</th><th>IMS</th><th>Eligible ITC (min-cap)</th><th>Rule 37 Reversal 4(B)(2)</th><th>Interest 50(3)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Statutory mapping (CBIC Circular 170/02/2022-GST): Gross Eligible ITC → Table 4(A)(5); permanent Sec 17(5) reversals → Table 4(B)(1) (memo here: already excluded from the eligible pool); temporary Rule 37 reversals → Table 4(B)(2); Net Available ITC → Table 4(C); Table 4(D)(1) strictly for reclaimed ITC previously reversed. Interest is an Illustrative Statutory Simulation — Subject to CA / GSTR-9C Filing Verification, computed only on utilised wrongly-availed ITC (Rule 37(3) read with Sec 50(1), and Sec 50(3) r/w Rule 88B).</p>
+<script>
+const SAMPLE = [{"invoice_no": "INV-001", "vendor_name": "Peenya Auto Components", "vendor_gstin": "29AAKCP4821R1Z6", "fy": "2026-27", "direction": "intra", "invoice_value": 118000.0, "tax_pr": 18000.0, "tax_2b": 18000.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-002", "vendor_name": "Mumbai Polymers Pvt", "vendor_gstin": "27AAKCM1190P1Z3", "fy": "2026-27", "direction": "inter", "invoice_value": 59000.0, "tax_pr": 9000.0, "tax_2b": 9000.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-003", "vendor_name": "Whitefield Electronics", "vendor_gstin": "29AAECW7732K1Z9", "fy": "2026-27", "direction": "intra", "invoice_value": 236000.0, "tax_pr": 36000.0, "tax_2b": 36000.0, "blocked_17_5": false, "unpaid_days": 240, "unpaid_pct": 0.5}, {"invoice_no": "INV-004", "vendor_name": "Hubli Steel Traders", "vendor_gstin": "29AAJCH9018M1Z2", "fy": "2026-27", "direction": "intra", "invoice_value": 88500.0, "tax_pr": 13500.0, "tax_2b": 13500.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-005", "vendor_name": "Chennai Cables Ltd", "vendor_gstin": "33AAECC2204F1Z7", "fy": "2026-27", "direction": "inter", "invoice_value": 147500.0, "tax_pr": 22500.0, "tax_2b": 22500.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-006", "vendor_name": "Mysuru Packaging Co", "vendor_gstin": "29AAKCM5561T1Z4", "fy": "2026-27", "direction": "intra", "invoice_value": 35400.0, "tax_pr": 5400.0, "tax_2b": 5400.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-007", "vendor_name": "Pune Hydraulics Pvt", "vendor_gstin": "27AAHCP8810D1Z5", "fy": "2026-27", "direction": "inter", "invoice_value": 177000.0, "tax_pr": 27000.0, "tax_2b": 27000.0, "blocked_17_5": false, "unpaid_days": 210, "unpaid_pct": 0.25}, {"invoice_no": "INV-008", "vendor_name": "Bellary Minerals", "vendor_gstin": "29AABCB3345N1Z8", "fy": "2026-27", "direction": "intra", "invoice_value": 70800.0, "tax_pr": 10800.0, "tax_2b": 10800.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-009", "vendor_name": "Coimbatore Textiles", "vendor_gstin": "33AAACT9902R1Z1", "fy": "2026-27", "direction": "inter", "invoice_value": 47200.0, "tax_pr": 7200.0, "tax_2b": 7205.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-010", "vendor_name": "Tumakuru Agro Supplies", "vendor_gstin": "29AAKCT6617E1Z6", "fy": "2026-27", "direction": "intra", "invoice_value": 64900.0, "tax_pr": 9900.0, "tax_2b": 9910.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-011", "vendor_name": "Jaipur Handicrafts Export", "vendor_gstin": "08AAICJ4429K1Z3", "fy": "2026-27", "direction": "inter", "invoice_value": 82600.0, "tax_pr": 12600.0, "tax_2b": 12850.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-012", "vendor_name": "Kochi Marine Foods", "vendor_gstin": "32AAKCK1188P1Z9", "fy": "2026-27", "direction": "inter", "invoice_value": 118000.0, "tax_pr": 18000.0, "tax_2b": 19000.0, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-013", "vendor_name": "Salem Steel ReRollers", "vendor_gstin": "33AAICS7274M1Z5", "fy": "2026-27", "direction": "intra", "invoice_value": 53100.0, "tax_pr": 8100.0, "tax_2b": null, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-014", "vendor_name": "Surat Diamond Tools", "vendor_gstin": "24AAECS3056T1Z8", "fy": "2026-27", "direction": "inter", "invoice_value": 94400.0, "tax_pr": 14400.0, "tax_2b": null, "blocked_17_5": false, "unpaid_days": 30, "unpaid_pct": 0.0}, {"invoice_no": "INV-015", "vendor_name": "FleetLease Motors", "vendor_gstin": "29AAECF8890R1Z2", "fy": "2026-27", "direction": "intra", "invoice_value": 590000.0, "tax_pr": 90000.0, "tax_2b": 90000.0, "blocked_17_5": true, "unpaid_days": 30, "unpaid_pct": 0.0}];
+let DATA = SAMPLE.slice();
+const IMS = {"Exact Match":"Accept","Rounding Match":"Accept","Tax Mismatch":"Reject","Missing in GSTR-2B":"Keep Pending","Blocked Credit (Sec 17(5))":"Reject"};
+function numRaw(id, def) {
+  const el = document.getElementById(id);
+  const v = el ? el.value : "";
+  if (v === "" || v === null || v === undefined) return def;
+  const n = Number(v);
+  return Number.isNaN(n) ? def : n;
+}
+function fmt(n) { if (!Number.isFinite(n)) return "₹0"; return "₹" + Math.round(n).toLocaleString("en-IN"); }
+function classify(pr, b2, tol, blocked) {
+  if (blocked) return "Blocked Credit (Sec 17(5))";
+  if (b2 === null || b2 === undefined) return "Missing in GSTR-2B";
+  const d = Math.abs(b2 - pr);
+  if (d === 0) return "Exact Match";
+  if (d <= tol) return "Rounding Match";
+  return "Tax Mismatch";
+}
+function parseCsv(text) {
+  // RFC-4180 state machine: quoted fields may contain commas, "" = escaped
+  // quote, CRLF or LF line endings. Matches Python csv.DictReader.
+  const rows = [];
+  let row = [], field = "", inQ = false;
+  const pushField = () => { row.push(field); field = ""; };
+  const pushRow = () => { pushField(); rows.push(row); row = []; };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else inQ = false;
+      } else field += c;
+    } else if (c === '"' && field === "") {
+      inQ = true;
+    } else if (c === ",") {
+      pushField();
+    } else if (c === "\r") {
+      if (text[i + 1] === "\n") i++;
+      pushRow();
+    } else if (c === "\n") {
+      pushRow();
+    } else field += c;
+  }
+  if (field.length > 0 || row.length > 0) pushRow();
+  const clean = rows.filter(r => !(r.length === 1 && r[0].trim() === ""));
+  if (clean.length < 1) return [];
+  const head = clean[0].map(s => s.trim());
+  return clean.slice(1).map(cells => {
+    const o = {};
+    head.forEach((hh, i) => { o[hh] = cells[i] !== undefined ? cells[i] : ""; });
+    return o;
+  });
+}
+function loadFromCsv() {
+  const prRows = parseCsv(document.getElementById("prCsv").value);
+  const b2Rows = parseCsv(document.getElementById("g2bCsv").value);
+  const idx = new Map();
+  const norm = s => String(s || "").trim().toUpperCase();
+  b2Rows.forEach(r => { idx.set(norm(r.vendor_gstin) + "|" + norm(r.invoice_no) + "|" + norm(r.fy), Number(r.tax_amount)); });
+  DATA = prRows.map(r => {
+    const key = norm(r.vendor_gstin) + "|" + norm(r.invoice_no) + "|" + norm(r.fy);
+    const has2b = idx.has(key);
+    return {
+      invoice_no: r.invoice_no, vendor_name: r.vendor_name || "", vendor_gstin: r.vendor_gstin || "",
+      fy: r.fy || "2026-27", direction: r.direction || "intra",
+      invoice_value: Number.isFinite(Number(r.invoice_value)) ? Number(r.invoice_value) : 0, tax_pr: Number.isFinite(Number(r.tax_amount)) ? Number(r.tax_amount) : 0,
+      tax_2b: has2b ? idx.get(key) : (r.tax_2b !== undefined && r.tax_2b !== "" ? Number(r.tax_2b) : null),
+      blocked_17_5: ["yes","true","1"].includes(String(r.blocked_17_5 || "").toLowerCase()),
+      invalid_numeric: !(Number.isFinite(Number(r.tax_amount)) || (r.tax_amount === "" || r.tax_amount === undefined)),
+      unpaid_days: Number.isFinite(Number(r.unpaid_days)) ? Number(r.unpaid_days) : 0,
+      unpaid_pct: Number.isFinite(Number(r.unpaid_pct)) ? Number(r.unpaid_pct) : 0
+    };
+  });
+}
+function recalc() {
+  const tol = numRaw("tol", 10);
+  const daysThresh = Math.trunc(numRaw("days", 180));
+  const util = Math.max(0, Math.min(100, numRaw("utilPct", 100))) / 100;
+  const rate = Math.max(0, numRaw("ratePct", 18)) / 100;
+  document.getElementById("warn180").style.display = (daysThresh !== 180) ? "inline" : "none";
+  const filter = document.getElementById("imsFilter").value;
+  const q = String(document.getElementById("search").value || "").trim().toUpperCase();
+  let gross = 0, reversal = 0, interest = 0, blockedPermanent = 0;
+  const seenKeys = new Set();
+  const normKey = s => String(s || "").trim().toUpperCase();
+  const counts = {};
+  const tb = document.getElementById("rows");
+  tb.innerHTML = "";
+  DATA.forEach(inv => {
+    const dupKey = normKey(inv.vendor_gstin) + "|" + normKey(inv.invoice_no) + "|" + normKey(inv.fy || "2026-27");
+    const isDup = seenKeys.has(dupKey);
+    seenKeys.add(dupKey);
+    const isInvalid = inv.invalid_numeric === true || !Number.isFinite(Number(inv.tax_pr)) || (inv.tax_2b !== null && inv.tax_2b !== undefined && !Number.isFinite(Number(inv.tax_2b)));
+    const cat = classify(inv.tax_pr, inv.tax_2b, tol, inv.blocked_17_5);
+    counts[cat] = (counts[cat] || 0) + 1;
+    let eligible = 0;
+    if (!isDup && !isInvalid && (cat === "Exact Match" || cat === "Rounding Match") && inv.tax_2b !== null && inv.tax_2b !== undefined) {
+      eligible = Math.min(inv.tax_pr, inv.tax_2b);
+    }
+    if (inv.blocked_17_5) blockedPermanent += Number.isFinite(Number(inv.tax_pr)) ? Number(inv.tax_pr) : 0;
+    const unpaidPct = Math.max(0, Math.min(1, Number(inv.unpaid_pct || 0)));
+    let rev = 0, intr = 0;
+    if (eligible > 0 && Number(inv.unpaid_days || 0) > daysThresh) {
+      rev = eligible * unpaidPct;
+      intr = rev * util * rate * (Number(inv.unpaid_days) - daysThresh) / 365;
+    }
+    gross += eligible; reversal += rev; interest += intr;
+    const ims = isDup ? "DUPLICATE_KEY_BLOCKED" : (isInvalid ? "INVALID_AMOUNT" : IMS[cat]);
+    if (filter && ims !== filter) return;
+    if (q && !(String(inv.invoice_no).toUpperCase().includes(q) || String(inv.vendor_gstin).toUpperCase().includes(q))) return;
+    const tr = document.createElement("tr");
+    const cells = [
+      String(inv.invoice_no !== undefined && inv.invoice_no !== null ? inv.invoice_no : ""),
+      String(inv.vendor_gstin || ""),
+      fmt(Number.isFinite(Number(inv.tax_pr)) ? Number(inv.tax_pr) : 0),
+      (inv.tax_2b === null || inv.tax_2b === undefined) ? "-" : fmt(Number.isFinite(Number(inv.tax_2b)) ? Number(inv.tax_2b) : 0),
+      isDup ? cat + " [DUPLICATE_KEY_BLOCKED]" : (isInvalid ? cat + " [INVALID_AMOUNT]" : cat),
+      ims,
+      fmt(eligible), fmt(rev), fmt(intr),
+    ];
+    cells.forEach(val => {
+      const td = document.createElement("td");
+      td.textContent = val;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  const net4c = gross - reversal;
+  const kpiBox = document.getElementById("kpis");
+  kpiBox.textContent = "";
+  [
+    "Gross Eligible ITC 4(A)(5): " + fmt(gross),
+    "4(B)(1) Permanent Sec 17(5) blocked (memo): " + fmt(blockedPermanent),
+    "Rule 37 Reversal 4(B)(2): " + fmt(reversal),
+    "Net Available ITC 4(C): " + fmt(net4c),
+    "Interest Sec 50(1)/50(3) r/w Rule 88B (illustrative): " + fmt(interest),
+  ].forEach(label => {
+    const sp = document.createElement("span");
+    sp.className = "kpi";
+    sp.textContent = label;
+    kpiBox.appendChild(sp);
+  });
+  document.getElementById("summaryLine").innerText =
+    "Counts: " + Object.entries(counts).map(([k, v]) => k + "=" + v).join(", ") + " | Illustrative Statutory Simulation - Subject to CA / GSTR-9C Filing Verification";
+}
+document.querySelectorAll("input, select").forEach(el => { el.addEventListener("input", recalc); el.addEventListener("change", recalc); });
+document.getElementById("loadCsv").addEventListener("click", function() { loadFromCsv(); recalc(); });
+window.onload = recalc;
+</script>
+</body></html>
