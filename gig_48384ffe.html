@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KashMakr VC Portfolio Management Engine</title>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top right, #1e1035, #0a0518 50%, #030108);
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --neon-purple: #a855f7;
+      --neon-magenta: #d946ef;
+      --neon-cyan: #06b6d4;
+      --text-white: #ffffff;
+      --text-muted: #cbd5e1;
+      --risk-high: #f43f5e;
+      --risk-med: #f59e0b;
+      --risk-low: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-white);
+      min-height: 100vh;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .header-bar h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .badge {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid var(--neon-purple);
+      color: #e9d5ff;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .kpi-title {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(168, 85, 247, 0.4);
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      align-items: center;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .control-group input, .control-group select {
+      background: rgba(15, 8, 30, 0.8);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .control-group input:focus, .control-group select:focus {
+      border-color: var(--neon-purple);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+    }
+
+    .neumorphic-btn {
+      background: linear-gradient(145deg, #2e1065, #1e0a45);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.5), -2px -2px 8px rgba(168, 85, 247, 0.2);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .neumorphic-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 4px 6px 16px rgba(168, 85, 247, 0.4), -2px -2px 10px rgba(168, 85, 247, 0.3);
+    }
+
+    /* Layout grid */
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-header {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Data Table */
+    .data-table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      padding: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-weight: 500;
+    }
+
+    tr:hover {
+      background: rgba(168, 85, 247, 0.08);
+    }
+
+    .status-tag {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .status-high { background: rgba(244, 63, 94, 0.2); color: var(--risk-high); border: 1px solid var(--risk-high); }
+    .status-med { background: rgba(245, 158, 11, 0.2); color: var(--risk-med); border: 1px solid var(--risk-med); }
+    .status-low { background: rgba(16, 185, 129, 0.2); color: var(--risk-low); border: 1px solid var(--risk-low); }
+
+    /* Canvas Chart */
+    .chart-container {
+      position: relative;
+      height: 260px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"summary": {"total_fund_size": 150000000.0, "remaining_reserves": 28000000.0, "total_invested": 24000000.0, "portfolio_cash_on_hand": 15400000.0, "net_monthly_burn_total": 1960000.0, "company_count": 5, "companies_count": 5, "allocation_waterfall.total_budget": 28000000.0, "allocation_waterfall.total_requested": 10450000.0, "allocation_waterfall.total_allocated": 10450000.0, "allocation_waterfall.unallocated_reserves": 17550000.0, "allocation_waterfall.funding_deficit": 0.0, "risk_heatmap_count": 5}, "companies": [{"id": "c1", "name": "ApexCyber Labs", "sector": "Cybersecurity", "stage": "Series A", "current_cash": 3800000.0, "monthly_revenue": 210000.0, "monthly_opex": 520000.0, "net_burn": 310000.0, "runway_months": 24.0, "ownership_pct": 18.5, "invested_capital": 4500000.0, "target_reserve": 7000000.0, "next_round_month": 10, "pre_money": 35000000.0, "target_raise": 12000000.0, "pro_rata_check": 2220000.0, "diluted_ownership_pct": 13.78, "shares_dilution_loss_pct": 4.72, "cashflows": [{"month": 1, "revenue": 210000, "opex": 520000, "net_burn": 310000, "cash_injection": 0, "ending_cash": 3490000, "is_insolvent": false}, {"month": 2, "revenue": 219450, "opex": 530400, "net_burn": 310950, "cash_injection": 0, "ending_cash": 3179050, "is_insolvent": false}, {"month": 3, "revenue": 229325.25, "opex": 541008, "net_burn": 311682.75, "cash_injection": 0, "ending_cash": 2867367.25, "is_insolvent": false}, {"month": 4, "revenue": 239644.89, "opex": 551828.16, "net_burn": 312183.27, "cash_injection": 0, "ending_cash": 2555183.98, "is_insolvent": false}, {"month": 5, "revenue": 250428.91, "opex": 562864.72, "net_burn": 312435.82, "cash_injection": 0, "ending_cash": 2242748.16, "is_insolvent": false}, {"month": 6, "revenue": 261698.21, "opex": 574122.02, "net_burn": 312423.81, "cash_injection": 0, "ending_cash": 1930324.35, "is_insolvent": false}, {"month": 7, "revenue": 273474.63, "opex": 585604.46, "net_burn": 312129.83, "cash_injection": 0, "ending_cash": 1618194.52, "is_insolvent": false}, {"month": 8, "revenue": 285780.98, "opex": 597316.55, "net_burn": 311535.56, "cash_injection": 0, "ending_cash": 1306658.95, "is_insolvent": false}, {"month": 9, "revenue": 298641.13, "opex": 609262.88, "net_burn": 310621.75, "cash_injection": 0, "ending_cash": 996037.2, "is_insolvent": false}, {"month": 10, "revenue": 312079.98, "opex": 621448.14, "net_burn": 309368.16, "cash_injection": 12000000, "ending_cash": 12686669.05, "is_insolvent": false}, {"month": 11, "revenue": 326123.58, "opex": 633877.1, "net_burn": 307753.52, "cash_injection": 0, "ending_cash": 12378915.53, "is_insolvent": false}, {"month": 12, "revenue": 340799.14, "opex": 646554.64, "net_burn": 305755.5, "cash_injection": 0, "ending_cash": 12073160.03, "is_insolvent": false}, {"month": 13, "revenue": 356135.1, "opex": 659485.73, "net_burn": 303350.63, "cash_injection": 0, "ending_cash": 11769809.4, "is_insolvent": false}, {"month": 14, "revenue": 372161.18, "opex": 672675.45, "net_burn": 300514.27, "cash_injection": 0, "ending_cash": 11469295.13, "is_insolvent": false}, {"month": 15, "revenue": 388908.43, "opex": 686128.96, "net_burn": 297220.52, "cash_injection": 0, "ending_cash": 11172074.6, "is_insolvent": false}, {"month": 16, "revenue": 406409.31, "opex": 699851.54, "net_burn": 293442.22, "cash_injection": 0, "ending_cash": 10878632.38, "is_insolvent": false}, {"month": 17, "revenue": 424697.73, "opex": 713848.57, "net_burn": 289150.83, "cash_injection": 0, "ending_cash": 10589481.55, "is_insolvent": false}, {"month": 18, "revenue": 443809.13, "opex": 728125.54, "net_burn": 284316.41, "cash_injection": 0, "ending_cash": 10305165.14, "is_insolvent": false}, {"month": 19, "revenue": 463780.54, "opex": 742688.05, "net_burn": 278907.51, "cash_injection": 0, "ending_cash": 10026257.63, "is_insolvent": false}, {"month": 20, "revenue": 484650.67, "opex": 757541.81, "net_burn": 272891.14, "cash_injection": 0, "ending_cash": 9753366.49, "is_insolvent": false}, {"month": 21, "revenue": 506459.95, "opex": 772692.65, "net_burn": 266232.7, "cash_injection": 0, "ending_cash": 9487133.79, "is_insolvent": false}, {"month": 22, "revenue": 529250.64, "opex": 788146.5, "net_burn": 258895.86, "cash_injection": 0, "ending_cash": 9228237.93, "is_insolvent": false}, {"month": 23, "revenue": 553066.92, "opex": 803909.43, "net_burn": 250842.51, "cash_injection": 0, "ending_cash": 8977395.42, "is_insolvent": false}, {"month": 24, "revenue": 577954.93, "opex": 819987.62, "net_burn": 242032.68, "cash_injection": 0, "ending_cash": 8735362.74, "is_insolvent": false}]}, {"id": "c2", "name": "NeuralMatrix AI", "sector": "Enterprise AI", "stage": "Series B", "current_cash": 5200000.0, "monthly_revenue": 480000.0, "monthly_opex": 1150000.0, "net_burn": 670000.0, "runway_months": 24.0, "ownership_pct": 14.2, "invested_capital": 8000000.0, "target_reserve": 10000000.0, "next_round_month": 8, "pre_money": 75000000.0, "target_raise": 25000000.0, "pro_rata_check": 3550000.0, "diluted_ownership_pct": 10.65, "shares_dilution_loss_pct": 3.55, "cashflows": [{"month": 1, "revenue": 480000, "opex": 1150000, "net_burn": 670000, "cash_injection": 0, "ending_cash": 4530000, "is_insolvent": false}, {"month": 2, "revenue": 508800, "opex": 1186800, "net_burn": 678000, "cash_injection": 0, "ending_cash": 3852000, "is_insolvent": false}, {"month": 3, "revenue": 539328, "opex": 1224777.6, "net_burn": 685449.6, "cash_injection": 0, "ending_cash": 3166550.4, "is_insolvent": false}, {"month": 4, "revenue": 571687.68, "opex": 1263970.48, "net_burn": 692282.8, "cash_injection": 0, "ending_cash": 2474267.6, "is_insolvent": false}, {"month": 5, "revenue": 605988.94, "opex": 1304417.54, "net_burn": 698428.6, "cash_injection": 0, "ending_cash": 1775839, "is_insolvent": false}, {"month": 6, "revenue": 642348.28, "opex": 1346158.9, "net_burn": 703810.62, "cash_injection": 0, "ending_cash": 1072028.38, "is_insolvent": false}, {"month": 7, "revenue": 680889.17, "opex": 1389235.98, "net_burn": 708346.81, "cash_injection": 0, "ending_cash": 363681.57, "is_insolvent": false}, {"month": 8, "revenue": 721742.52, "opex": 1433691.54, "net_burn": 711949.01, "cash_injection": 25000000, "ending_cash": 24651732.55, "is_insolvent": false}, {"month": 9, "revenue": 765047.08, "opex": 1479569.67, "net_burn": 714522.59, "cash_injection": 0, "ending_cash": 23937209.96, "is_insolvent": false}, {"month": 10, "revenue": 810949.9, "opex": 1526915.89, "net_burn": 715965.99, "cash_injection": 0, "ending_cash": 23221243.97, "is_insolvent": false}, {"month": 11, "revenue": 859606.89, "opex": 1575777.2, "net_burn": 716170.31, "cash_injection": 0, "ending_cash": 22505073.66, "is_insolvent": false}, {"month": 12, "revenue": 911183.31, "opex": 1626202.07, "net_burn": 715018.77, "cash_injection": 0, "ending_cash": 21790054.89, "is_insolvent": false}, {"month": 13, "revenue": 965854.31, "opex": 1678240.54, "net_burn": 712386.23, "cash_injection": 0, "ending_cash": 21077668.66, "is_insolvent": false}, {"month": 14, "revenue": 1023805.56, "opex": 1731944.24, "net_burn": 708138.67, "cash_injection": 0, "ending_cash": 20369529.99, "is_insolvent": false}, {"month": 15, "revenue": 1085233.9, "opex": 1787366.45, "net_burn": 702132.55, "cash_injection": 0, "ending_cash": 19667397.43, "is_insolvent": false}, {"month": 16, "revenue": 1150347.93, "opex": 1844562.18, "net_burn": 694214.25, "cash_injection": 0, "ending_cash": 18973183.19, "is_insolvent": false}, {"month": 17, "revenue": 1219368.81, "opex": 1903588.17, "net_burn": 684219.36, "cash_injection": 0, "ending_cash": 18288963.83, "is_insolvent": false}, {"month": 18, "revenue": 1292530.94, "opex": 1964502.99, "net_burn": 671972.05, "cash_injection": 0, "ending_cash": 17616991.77, "is_insolvent": false}, {"month": 19, "revenue": 1370082.79, "opex": 2027367.09, "net_burn": 657284.29, "cash_injection": 0, "ending_cash": 16959707.48, "is_insolvent": false}, {"month": 20, "revenue": 1452287.76, "opex": 2092242.83, "net_burn": 639955.07, "cash_injection": 0, "ending_cash": 16319752.41, "is_insolvent": false}, {"month": 21, "revenue": 1539425.03, "opex": 2159194.6, "net_burn": 619769.58, "cash_injection": 0, "ending_cash": 15699982.83, "is_insolvent": false}, {"month": 22, "revenue": 1631790.53, "opex": 2228288.83, "net_burn": 596498.3, "cash_injection": 0, "ending_cash": 15103484.53, "is_insolvent": false}, {"month": 23, "revenue": 1729697.96, "opex": 2299594.07, "net_burn": 569896.11, "cash_injection": 0, "ending_cash": 14533588.41, "is_insolvent": false}, {"month": 24, "revenue": 1833479.84, "opex": 2373181.08, "net_burn": 539701.25, "cash_injection": 0, "ending_cash": 13993887.17, "is_insolvent": false}]}, {"id": "c3", "name": "BioSynapse Therapeutics", "sector": "Healthcare / Biotech", "stage": "Seed+", "current_cash": 1100000.0, "monthly_revenue": 25000.0, "monthly_opex": 245000.0, "net_burn": 220000.0, "runway_months": 24.0, "ownership_pct": 22.0, "invested_capital": 2000000.0, "target_reserve": 4500000.0, "next_round_month": 5, "pre_money": 14000000.0, "target_raise": 6000000.0, "pro_rata_check": 1320000.0, "diluted_ownership_pct": 15.4, "shares_dilution_loss_pct": 6.6, "cashflows": [{"month": 1, "revenue": 25000, "opex": 245000, "net_burn": 220000, "cash_injection": 0, "ending_cash": 880000, "is_insolvent": false}, {"month": 2, "revenue": 25250, "opex": 248675, "net_burn": 223425, "cash_injection": 0, "ending_cash": 656575, "is_insolvent": false}, {"month": 3, "revenue": 25502.5, "opex": 252405.13, "net_burn": 226902.63, "cash_injection": 0, "ending_cash": 429672.38, "is_insolvent": false}, {"month": 4, "revenue": 25757.53, "opex": 256191.2, "net_burn": 230433.68, "cash_injection": 0, "ending_cash": 199238.7, "is_insolvent": false}, {"month": 5, "revenue": 26015.1, "opex": 260034.07, "net_burn": 234018.97, "cash_injection": 6000000, "ending_cash": 5965219.73, "is_insolvent": false}, {"month": 6, "revenue": 26275.25, "opex": 263934.58, "net_burn": 237659.33, "cash_injection": 0, "ending_cash": 5727560.4, "is_insolvent": false}, {"month": 7, "revenue": 26538, "opex": 267893.6, "net_burn": 241355.6, "cash_injection": 0, "ending_cash": 5486204.8, "is_insolvent": false}, {"month": 8, "revenue": 26803.38, "opex": 271912, "net_burn": 245108.62, "cash_injection": 0, "ending_cash": 5241096.18, "is_insolvent": false}, {"month": 9, "revenue": 27071.42, "opex": 275990.68, "net_burn": 248919.27, "cash_injection": 0, "ending_cash": 4992176.92, "is_insolvent": false}, {"month": 10, "revenue": 27342.13, "opex": 280130.54, "net_burn": 252788.41, "cash_injection": 0, "ending_cash": 4739388.5, "is_insolvent": false}, {"month": 11, "revenue": 27615.55, "opex": 284332.5, "net_burn": 256716.95, "cash_injection": 0, "ending_cash": 4482671.56, "is_insolvent": false}, {"month": 12, "revenue": 27891.71, "opex": 288597.49, "net_burn": 260705.78, "cash_injection": 0, "ending_cash": 4221965.77, "is_insolvent": false}, {"month": 13, "revenue": 28170.63, "opex": 292926.45, "net_burn": 264755.83, "cash_injection": 0, "ending_cash": 3957209.95, "is_insolvent": false}, {"month": 14, "revenue": 28452.33, "opex": 297320.35, "net_burn": 268868.02, "cash_injection": 0, "ending_cash": 3688341.93, "is_insolvent": false}, {"month": 15, "revenue": 28736.86, "opex": 301780.15, "net_burn": 273043.3, "cash_injection": 0, "ending_cash": 3415298.63, "is_insolvent": false}, {"month": 16, "revenue": 29024.22, "opex": 306306.86, "net_burn": 277282.63, "cash_injection": 0, "ending_cash": 3138016, "is_insolvent": false}, {"month": 17, "revenue": 29314.47, "opex": 310901.46, "net_burn": 281586.99, "cash_injection": 0, "ending_cash": 2856429.01, "is_insolvent": false}, {"month": 18, "revenue": 29607.61, "opex": 315564.98, "net_burn": 285957.37, "cash_injection": 0, "ending_cash": 2570471.64, "is_insolvent": false}, {"month": 19, "revenue": 29903.69, "opex": 320298.46, "net_burn": 290394.77, "cash_injection": 0, "ending_cash": 2280076.87, "is_insolvent": false}, {"month": 20, "revenue": 30202.72, "opex": 325102.93, "net_burn": 294900.21, "cash_injection": 0, "ending_cash": 1985176.66, "is_insolvent": false}, {"month": 21, "revenue": 30504.75, "opex": 329979.48, "net_burn": 299474.73, "cash_injection": 0, "ending_cash": 1685701.93, "is_insolvent": false}, {"month": 22, "revenue": 30809.8, "opex": 334929.17, "net_burn": 304119.37, "cash_injection": 0, "ending_cash": 1381582.56, "is_insolvent": false}, {"month": 23, "revenue": 31117.9, "opex": 339953.11, "net_burn": 308835.21, "cash_injection": 0, "ending_cash": 1072747.35, "is_insolvent": false}, {"month": 24, "revenue": 31429.08, "opex": 345052.4, "net_burn": 313623.33, "cash_injection": 0, "ending_cash": 759124.03, "is_insolvent": false}]}, {"id": "c4", "name": "FinFlow Global", "sector": "Fintech Infrastructure", "stage": "Series A", "current_cash": 2900000.0, "monthly_revenue": 320000.0, "monthly_opex": 590000.0, "net_burn": 270000.0, "runway_months": 24.0, "ownership_pct": 12.0, "invested_capital": 3500000.0, "target_reserve": 5000000.0, "next_round_month": 12, "pre_money": 28000000.0, "target_raise": 8000000.0, "pro_rata_check": 960000.0, "diluted_ownership_pct": 9.33, "shares_dilution_loss_pct": 2.67, "cashflows": [{"month": 1, "revenue": 320000, "opex": 590000, "net_burn": 270000, "cash_injection": 0, "ending_cash": 2630000, "is_insolvent": false}, {"month": 2, "revenue": 332160, "opex": 600620, "net_burn": 268460, "cash_injection": 0, "ending_cash": 2361540, "is_insolvent": false}, {"month": 3, "revenue": 344782.08, "opex": 611431.16, "net_burn": 266649.08, "cash_injection": 0, "ending_cash": 2094890.92, "is_insolvent": false}, {"month": 4, "revenue": 357883.8, "opex": 622436.92, "net_burn": 264553.12, "cash_injection": 0, "ending_cash": 1830337.8, "is_insolvent": false}, {"month": 5, "revenue": 371483.38, "opex": 633640.79, "net_burn": 262157.4, "cash_injection": 0, "ending_cash": 1568180.4, "is_insolvent": false}, {"month": 6, "revenue": 385599.75, "opex": 645046.32, "net_burn": 259446.57, "cash_injection": 0, "ending_cash": 1308733.83, "is_insolvent": false}, {"month": 7, "revenue": 400252.54, "opex": 656657.15, "net_burn": 256404.61, "cash_injection": 0, "ending_cash": 1052329.22, "is_insolvent": false}, {"month": 8, "revenue": 415462.14, "opex": 668476.98, "net_burn": 253014.84, "cash_injection": 0, "ending_cash": 799314.37, "is_insolvent": false}, {"month": 9, "revenue": 431249.7, "opex": 680509.57, "net_burn": 249259.87, "cash_injection": 0, "ending_cash": 550054.51, "is_insolvent": false}, {"month": 10, "revenue": 447637.19, "opex": 692758.74, "net_burn": 245121.55, "cash_injection": 0, "ending_cash": 304932.96, "is_insolvent": false}, {"month": 11, "revenue": 464647.4, "opex": 705228.4, "net_burn": 240581, "cash_injection": 0, "ending_cash": 64351.96, "is_insolvent": false}, {"month": 12, "revenue": 482304, "opex": 717922.51, "net_burn": 235618.5, "cash_injection": 8000000, "ending_cash": 7828733.46, "is_insolvent": false}, {"month": 13, "revenue": 500631.56, "opex": 730845.11, "net_burn": 230213.56, "cash_injection": 0, "ending_cash": 7598519.9, "is_insolvent": false}, {"month": 14, "revenue": 519655.55, "opex": 744000.33, "net_burn": 224344.77, "cash_injection": 0, "ending_cash": 7374175.13, "is_insolvent": false}, {"month": 15, "revenue": 539402.47, "opex": 757392.33, "net_burn": 217989.87, "cash_injection": 0, "ending_cash": 7156185.26, "is_insolvent": false}, {"month": 16, "revenue": 559899.76, "opex": 771025.39, "net_burn": 211125.63, "cash_injection": 0, "ending_cash": 6945059.63, "is_insolvent": false}, {"month": 17, "revenue": 581175.95, "opex": 784903.85, "net_burn": 203727.9, "cash_injection": 0, "ending_cash": 6741331.73, "is_insolvent": false}, {"month": 18, "revenue": 603260.64, "opex": 799032.12, "net_burn": 195771.48, "cash_injection": 0, "ending_cash": 6545560.24, "is_insolvent": false}, {"month": 19, "revenue": 626184.54, "opex": 813414.7, "net_burn": 187230.16, "cash_injection": 0, "ending_cash": 6358330.09, "is_insolvent": false}, {"month": 20, "revenue": 649979.55, "opex": 828056.16, "net_burn": 178076.61, "cash_injection": 0, "ending_cash": 6180253.48, "is_insolvent": false}, {"month": 21, "revenue": 674678.78, "opex": 842961.17, "net_burn": 168282.4, "cash_injection": 0, "ending_cash": 6011971.08, "is_insolvent": false}, {"month": 22, "revenue": 700316.57, "opex": 858134.47, "net_burn": 157817.9, "cash_injection": 0, "ending_cash": 5854153.18, "is_insolvent": false}, {"month": 23, "revenue": 726928.6, "opex": 873580.9, "net_burn": 146652.3, "cash_injection": 0, "ending_cash": 5707500.88, "is_insolvent": false}, {"month": 24, "revenue": 754551.89, "opex": 889305.35, "net_burn": 134753.47, "cash_injection": 0, "ending_cash": 5572747.42, "is_insolvent": false}]}, {"id": "c5", "name": "OmniOrbit Logix", "sector": "Supply Chain Robotics", "stage": "Series B", "current_cash": 2400000.0, "monthly_revenue": 190000.0, "monthly_opex": 680000.0, "net_burn": 490000.0, "runway_months": 24.0, "ownership_pct": 16.0, "invested_capital": 6000000.0, "target_reserve": 8000000.0, "next_round_month": 4, "pre_money": 42000000.0, "target_raise": 15000000.0, "pro_rata_check": 2400000.0, "diluted_ownership_pct": 11.79, "shares_dilution_loss_pct": 4.21, "cashflows": [{"month": 1, "revenue": 190000, "opex": 680000, "net_burn": 490000, "cash_injection": 0, "ending_cash": 1910000, "is_insolvent": false}, {"month": 2, "revenue": 194180, "opex": 697000, "net_burn": 502820, "cash_injection": 0, "ending_cash": 1407180, "is_insolvent": false}, {"month": 3, "revenue": 198451.96, "opex": 714425, "net_burn": 515973.04, "cash_injection": 0, "ending_cash": 891206.96, "is_insolvent": false}, {"month": 4, "revenue": 202817.9, "opex": 732285.63, "net_burn": 529467.72, "cash_injection": 15000000, "ending_cash": 15361739.24, "is_insolvent": false}, {"month": 5, "revenue": 207279.9, "opex": 750592.77, "net_burn": 543312.87, "cash_injection": 0, "ending_cash": 14818426.37, "is_insolvent": false}, {"month": 6, "revenue": 211840.05, "opex": 769357.58, "net_burn": 557517.53, "cash_injection": 0, "ending_cash": 14260908.84, "is_insolvent": false}, {"month": 7, "revenue": 216500.54, "opex": 788591.52, "net_burn": 572090.99, "cash_injection": 0, "ending_cash": 13688817.85, "is_insolvent": false}, {"month": 8, "revenue": 221263.55, "opex": 808306.31, "net_burn": 587042.76, "cash_injection": 0, "ending_cash": 13101775.09, "is_insolvent": false}, {"month": 9, "revenue": 226131.35, "opex": 828513.97, "net_burn": 602382.62, "cash_injection": 0, "ending_cash": 12499392.46, "is_insolvent": false}, {"month": 10, "revenue": 231106.24, "opex": 849226.82, "net_burn": 618120.58, "cash_injection": 0, "ending_cash": 11881271.88, "is_insolvent": false}, {"month": 11, "revenue": 236190.57, "opex": 870457.49, "net_burn": 634266.92, "cash_injection": 0, "ending_cash": 11247004.96, "is_insolvent": false}, {"month": 12, "revenue": 241386.77, "opex": 892218.93, "net_burn": 650832.16, "cash_injection": 0, "ending_cash": 10596172.8, "is_insolvent": false}, {"month": 13, "revenue": 246697.27, "opex": 914524.4, "net_burn": 667827.13, "cash_injection": 0, "ending_cash": 9928345.67, "is_insolvent": false}, {"month": 14, "revenue": 252124.61, "opex": 937387.51, "net_burn": 685262.9, "cash_injection": 0, "ending_cash": 9243082.77, "is_insolvent": false}, {"month": 15, "revenue": 257671.36, "opex": 960822.2, "net_burn": 703150.84, "cash_injection": 0, "ending_cash": 8539931.93, "is_insolvent": false}, {"month": 16, "revenue": 263340.13, "opex": 984842.75, "net_burn": 721502.63, "cash_injection": 0, "ending_cash": 7818429.3, "is_insolvent": false}, {"month": 17, "revenue": 269133.61, "opex": 1009463.82, "net_burn": 740330.21, "cash_injection": 0, "ending_cash": 7078099.09, "is_insolvent": false}, {"month": 18, "revenue": 275054.55, "opex": 1034700.42, "net_burn": 759645.87, "cash_injection": 0, "ending_cash": 6318453.22, "is_insolvent": false}, {"month": 19, "revenue": 281105.75, "opex": 1060567.93, "net_burn": 779462.18, "cash_injection": 0, "ending_cash": 5538991.04, "is_insolvent": false}, {"month": 20, "revenue": 287290.07, "opex": 1087082.13, "net_burn": 799792.05, "cash_injection": 0, "ending_cash": 4739198.99, "is_insolvent": false}, {"month": 21, "revenue": 293610.46, "opex": 1114259.18, "net_burn": 820648.72, "cash_injection": 0, "ending_cash": 3918550.26, "is_insolvent": false}, {"month": 22, "revenue": 300069.89, "opex": 1142115.66, "net_burn": 842045.77, "cash_injection": 0, "ending_cash": 3076504.49, "is_insolvent": false}, {"month": 23, "revenue": 306671.42, "opex": 1170668.55, "net_burn": 863997.13, "cash_injection": 0, "ending_cash": 2212507.36, "is_insolvent": false}, {"month": 24, "revenue": 313418.19, "opex": 1199935.26, "net_burn": 886517.07, "cash_injection": 0, "ending_cash": 1325990.29, "is_insolvent": false}]}], "allocation_waterfall": {"total_budget": 28000000.0, "total_requested": 10450000.0, "total_allocated": 10450000.0, "unallocated_reserves": 17550000.0, "funding_deficit": 0.0, "allocations": [{"company_id": "c3", "name": "BioSynapse Therapeutics", "stage": "Seed+", "runway_months": 24.0, "current_ownership_pct": 22.0, "pro_rata_needed": 1320000.0, "allocated_capital": 1320000.0, "shortfall": 0.0, "fully_funded": true, "priority_rank": 1}, {"company_id": "c1", "name": "ApexCyber Labs", "stage": "Series A", "runway_months": 24.0, "current_ownership_pct": 18.5, "pro_rata_needed": 2220000.0, "allocated_capital": 2220000.0, "shortfall": 0.0, "fully_funded": true, "priority_rank": 2}, {"company_id": "c5", "name": "OmniOrbit Logix", "stage": "Series B", "runway_months": 24.0, "current_ownership_pct": 16.0, "pro_rata_needed": 2400000.0, "allocated_capital": 2400000.0, "shortfall": 0.0, "fully_funded": true, "priority_rank": 3}, {"company_id": "c2", "name": "NeuralMatrix AI", "stage": "Series B", "runway_months": 24.0, "current_ownership_pct": 14.2, "pro_rata_needed": 3550000.0, "allocated_capital": 3550000.0, "shortfall": 0.0, "fully_funded": true, "priority_rank": 4}, {"company_id": "c4", "name": "FinFlow Global", "stage": "Series A", "runway_months": 24.0, "current_ownership_pct": 12.0, "pro_rata_needed": 960000.0, "allocated_capital": 960000.0, "shortfall": 0.0, "fully_funded": true, "priority_rank": 5}]}, "risk_heatmap": [{"company_id": "c1", "name": "ApexCyber Labs", "stage": "Series A", "runway_months": 24.0, "composite_risk_score": 15.0, "runway_risk": 2.0, "burn_risk": 8.0, "syndicate_risk": 5.0, "verdict": "LOW"}, {"company_id": "c2", "name": "NeuralMatrix AI", "stage": "Series B", "runway_months": 24.0, "composite_risk_score": 15.0, "runway_risk": 2.0, "burn_risk": 8.0, "syndicate_risk": 5.0, "verdict": "LOW"}, {"company_id": "c3", "name": "BioSynapse Therapeutics", "stage": "Seed+", "runway_months": 24.0, "composite_risk_score": 37.0, "runway_risk": 2.0, "burn_risk": 30.0, "syndicate_risk": 5.0, "verdict": "MEDIUM"}, {"company_id": "c4", "name": "FinFlow Global", "stage": "Series A", "runway_months": 24.0, "composite_risk_score": 15.0, "runway_risk": 2.0, "burn_risk": 8.0, "syndicate_risk": 5.0, "verdict": "LOW"}, {"company_id": "c5", "name": "OmniOrbit Logix", "stage": "Series B", "runway_months": 24.0, "composite_risk_score": 25.0, "runway_risk": 2.0, "burn_risk": 18.0, "syndicate_risk": 5.0, "verdict": "LOW"}]};</script>
+</head>
+<body>
+
+  <div class="header-bar">
+    <div>
+      <h1>KASHMAKR VC PORTFOLIO ALLOCATOR</h1>
+      <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+        Multi-Company Runway Forecast, Stress Testing & Pro-Rata Reserve Waterfall
+      </p>
+    </div>
+    <div class="badge">Enterprise Engine v2.4</div>
+  </div>
+
+  <!-- Interactive Controls Bar -->
+  <div class="glass-card controls-panel">
+    <div class="control-group">
+      <label for="input-reserves">Available Reserves ($M)</label>
+      <input type="number" id="input-reserves" value="28" min="1" step="0.5" />
+    </div>
+    <div class="control-group">
+      <label for="input-delay">Round Delay (Months)</label>
+      <input type="number" id="input-delay" value="0" min="0" max="12" />
+    </div>
+    <div class="control-group">
+      <label for="input-haircut">Revenue Haircut (%)</label>
+      <input type="number" id="input-haircut" value="0" min="0" max="80" />
+    </div>
+    <div class="control-group">
+      <label for="input-opex-inflation">Opex Inflation (%)</label>
+      <input type="number" id="input-opex-inflation" value="0" min="0" max="50" />
+    </div>
+    <div class="control-group">
+      <label for="select-coinvestor">Syndicate Status</label>
+      <select id="select-coinvestor">
+        <option value="stable">Co-Investors Participating</option>
+        <option value="withdrew">Co-Investors Withdrew</option>
+      </select>
+    </div>
+    <div class="control-group" style="justify-content: flex-end;">
+      <button class="neumorphic-btn" id="btn-recalc">Simulate Shock</button>
+    </div>
+  </div>
+
+  <!-- KPI Cards Grid -->
+  <div class="kpi-grid">
+    <div class="glass-card">
+      <div class="kpi-title">Total Fund Size</div>
+      <div class="kpi-value" id="kpi-fund-size">$150.0M</div>
+    </div>
+    <div class="glass-card">
+      <div class="kpi-title">Remaining Reserves</div>
+      <div class="kpi-value" id="kpi-reserves">$28.0M</div>
+    </div>
+    <div class="glass-card">
+      <div class="kpi-title">Total Capital Requested</div>
+      <div class="kpi-value" id="kpi-requested">$0.0M</div>
+    </div>
+    <div class="glass-card">
+      <div class="kpi-title">Reserve Allocation Deficit</div>
+      <div class="kpi-value" id="kpi-deficit" style="color: var(--neon-magenta);">$0.0M</div>
+    </div>
+    <div class="glass-card">
+      <div class="kpi-title">Net Portfolio Cash</div>
+      <div class="kpi-value" id="kpi-portfolio-cash">$0.0M</div>
+    </div>
+  </div>
+
+  <!-- Main Content Layout -->
+  <div class="dashboard-layout">
+    <!-- Left: Allocation Waterfall Table -->
+    <div class="glass-card">
+      <div class="section-header">
+        <span>Optimal Reserve Allocation Waterfall</span>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">Priority Sorted (Fiduciary Protection)</span>
+      </div>
+      <div class="data-table-wrap">
+        <table id="table-allocation">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Company</th>
+              <th>Stage</th>
+              <th>Runway</th>
+              <th>Own %</th>
+              <th>Pro-Rata Req</th>
+              <th>Allocated</th>
+              <th>Shortfall</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-allocation">
+            <!-- Dynamically populated from script -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Runway Trajectory Chart -->
+      <div style="margin-top: 24px;">
+        <div class="section-header">
+          <span>24-Month Ending Cash Trajectory (Top Need: ApexCyber Labs)</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="cashflowChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Risk Heatmap & Dilution Scenarios -->
+    <div class="glass-card">
+      <div class="section-header">
+        <span>Financial Risk Heatmap</span>
+      </div>
+      <div class="data-table-wrap">
+        <table id="table-risk">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Runway</th>
+              <th>Risk Score</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-risk">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <div class="section-header">
+          <span>Dilution Defense Summary</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px;">
+          Calculates pro-rata allocation required to maintain fund ownership stakes vs. forced round dilution.
+        </p>
+        <div class="data-table-wrap">
+          <table id="table-dilution">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Diluted %</th>
+                <th>Loss</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-dilution">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* inlined: index.js */
+/**
+ * KashMakr VC Portfolio Management - Client-Side Interactive Engine
+ * Replicates exact Python model.py algorithms in browser with Zero Drift.
+ */
+
+// Initial data seeded from Python Single Source of Truth
+window.__DELIVERABLE_DATA__ = {
+  summary: {
+    total_fund_size: 150000000.0,
+    remaining_reserves: 28000000.0,
+    total_invested: 24000000.0,
+    portfolio_cash_on_hand: 15400000.0,
+    net_monthly_burn_total: 2190000.0
+  },
+  companies: [
+    {
+      id: "c1",
+      name: "ApexCyber Labs",
+      sector: "Cybersecurity",
+      stage: "Series A",
+      current_cash: 3800000.0,
+      monthly_revenue: 210000.0,
+      monthly_opex: 520000.0,
+      rev_growth: 4.5,
+      opex_growth: 2.0,
+      ownership_pct: 18.5,
+      target_reserve: 7000000.0,
+      next_round_month: 10,
+      pre_money: 35000000.0,
+      target_raise: 12000000.0,
+      coinvestor_pct: 80.0
+    },
+    {
+      id: "c2",
+      name: "NeuralMatrix AI",
+      sector: "Enterprise AI",
+      stage: "Series B",
+      current_cash: 5200000.0,
+      monthly_revenue: 480000.0,
+      monthly_opex: 1150000.0,
+      rev_growth: 6.0,
+      opex_growth: 3.2,
+      ownership_pct: 14.2,
+      target_reserve: 10000000.0,
+      next_round_month: 8,
+      pre_money: 75000000.0,
+      target_raise: 25000000.0,
+      coinvestor_pct: 85.0
+    },
+    {
+      id: "c3",
+      name: "BioSynapse Therapeutics",
+      sector: "Healthcare / Biotech",
+      stage: "Seed+",
+      current_cash: 1100000.0,
+      monthly_revenue: 25000.0,
+      monthly_opex: 245000.0,
+      rev_growth: 1.0,
+      opex_growth: 1.5,
+      ownership_pct: 22.0,
+      target_reserve: 4500000.0,
+      next_round_month: 5,
+      pre_money: 14000000.0,
+      target_raise: 6000000.0,
+      coinvestor_pct: 70.0
+    },
+    {
+      id: "c4",
+      name: "FinFlow Global",
+      sector: "Fintech Infrastructure",
+      stage: "Series A",
+      current_cash: 2900000.0,
+      monthly_revenue: 320000.0,
+      monthly_opex: 590000.0,
+      rev_growth: 3.8,
+      opex_growth: 1.8,
+      ownership_pct: 12.0,
+      target_reserve: 5000000.0,
+      next_round_month: 12,
+      pre_money: 28000000.0,
+      target_raise: 8000000.0,
+      coinvestor_pct: 75.0
+    },
+    {
+      id: "c5",
+      name: "OmniOrbit Logix",
+      sector: "Supply Chain Robotics",
+      stage: "Series B",
+      current_cash: 2400000.0,
+      monthly_revenue: 190000.0,
+      monthly_opex: 680000.0,
+      rev_growth: 2.2,
+      opex_growth: 2.5,
+      ownership_pct: 16.0,
+      target_reserve: 8000000.0,
+      next_round_month: 4,
+      pre_money: 42000000.0,
+      target_raise: 15000000.0,
+      coinvestor_pct: 65.0
+    }
+  ]
+};
+
+function formatCurrency(val) {
+  if (val >= 1e6) {
+    return "$" + (val / 1e6).toFixed(1) + "M";
+  } else if (val >= 1e3) {
+    return "$" + (val / 1e3).toFixed(0) + "K";
+  }
+  return "$" + Number(val).toFixed(0);
+}
+
+function simulateCashflows(comp, delayMonths, revHaircutPct, opexInflationPct, coinvestorWithdrew) {
+  const revMult = 1.0 - (revHaircutPct / 100.0);
+  const opexMult = 1.0 + (opexInflationPct / 100.0);
+
+  let cash = comp.current_cash;
+  let rev = comp.monthly_revenue * revMult;
+  let opex = comp.monthly_opex * opexMult;
+
+  const records = [];
+  let insolventMonth = null;
+  const fundingMonth = comp.next_round_month + delayMonths;
+
+  for (let m = 1; m <= 24; m++) {
+    if (m > 1) {
+      rev = rev * (1.0 + comp.rev_growth / 100.0);
+      opex = opex * (1.0 + comp.opex_growth / 100.0);
+    }
+    const netBurn = opex - rev;
+    let cashInjection = 0;
+
+    if (m === fundingMonth && (insolventMonth === null || insolventMonth >= m)) {
+      cashInjection = coinvestorWithdrew ? comp.target_reserve : comp.target_raise;
+    }
+
+    cash = cash - netBurn + cashInjection;
+    const isIns = cash <= 0;
+    if (isIns && insolventMonth === null) {
+      insolventMonth = m;
+      cash = 0;
+    } else if (isIns) {
+      cash = 0;
+    }
+
+    records.push({
+      month: m,
+      revenue: rev,
+      opex: opex,
+      netBurn: netBurn,
+      cash: cash,
+      isInsolvent: isIns
+    });
+  }
+
+  return { records, runway: insolventMonth !== null ? insolventMonth : 24 };
+}
+
+function runRecalculation() {
+  const reservesInput = document.getElementById("input-reserves").value;
+  const delayInput = document.getElementById("input-delay").value;
+  const haircutInput = document.getElementById("input-haircut").value;
+  const opexInfInput = document.getElementById("input-opex-inflation").value;
+  const coinvestorSelect = document.getElementById("select-coinvestor").value;
+
+  // Zero semantics: preserve explicit 0
+  const reserves = (reservesInput === "" || reservesInput == null ? 28 : Number(reservesInput)) * 1e6;
+  const delayMonths = delayInput === "" || delayInput == null ? 0 : Number(delayInput);
+  const revHaircutPct = haircutInput === "" || haircutInput == null ? 0 : Number(haircutInput);
+  const opexInflationPct = opexInfInput === "" || opexInfInput == null ? 0 : Number(opexInfInput);
+  const coinvestorWithdrew = coinvestorSelect === "withdrew";
+
+  const companies = window.__DELIVERABLE_DATA__.companies;
+  const assessments = [];
+  let totalReq = 0;
+  let netActiveCash = 0;
+
+  companies.forEach(comp => {
+    const sim = simulateCashflows(comp, delayMonths, revHaircutPct, opexInflationPct, coinvestorWithdrew);
+    const postMoney = comp.pre_money + comp.target_raise;
+    const proRataCheck = (comp.ownership_pct / 100.0) * comp.target_raise;
+    const dilutedOwn = (comp.ownership_pct / 100.0) * (comp.pre_money / postMoney) * 100.0;
+
+    totalReq += proRataCheck;
+    netActiveCash += comp.current_cash;
+
+    const urgencyScore = (24 - Math.min(sim.runway, 24)) * 2.0;
+    const valueScore = comp.ownership_pct * 1.5;
+    const priority = urgencyScore + valueScore;
+
+    // Risk factors
+    let rScore = sim.runway < 6 ? 40 : (sim.runway < 12 ? 25 : (sim.runway < 18 ? 10 : 2));
+    const burnMult = (comp.monthly_opex - comp.monthly_revenue) / Math.max(1, comp.monthly_revenue);
+    let bScore = burnMult > 3 ? 30 : (burnMult > 1.5 ? 18 : 8);
+    let synScore = coinvestorWithdrew ? 30 : (comp.coinvestor_pct < 50 ? 20 : 5);
+    const compRisk = rScore + bScore + synScore;
+
+    assessments.push({
+      comp,
+      sim,
+      proRataCheck,
+      dilutedOwn,
+      priority,
+      compRisk
+    });
+  });
+
+  // Sort descending by priority score
+  assessments.sort((a, b) => b.priority - a.priority);
+
+  let allocatedTotal = 0;
+  const allocationRows = [];
+
+  assessments.forEach((item, idx) => {
+    const cap = Math.min(item.proRataCheck, item.comp.target_reserve);
+    const remaining = reserves - allocatedTotal;
+    const alloc = Math.max(0, Math.min(cap, remaining));
+    allocatedTotal += alloc;
+    const shortfall = item.proRataCheck - alloc;
+
+    allocationRows.push({
+      rank: idx + 1,
+      name: item.comp.name,
+      stage: item.comp.stage,
+      runway: item.sim.runway,
+      ownership: item.comp.ownership_pct,
+      req: item.proRataCheck,
+      alloc: alloc,
+      shortfall: shortfall,
+      fullyFunded: alloc >= item.proRataCheck
+    });
+  });
+
+  // Update KPIs
+  document.getElementById("kpi-reserves").innerText = formatCurrency(reserves);
+  document.getElementById("kpi-requested").innerText = formatCurrency(totalReq);
+  const deficit = Math.max(0, totalReq - reserves);
+  document.getElementById("kpi-deficit").innerText = formatCurrency(deficit);
+  document.getElementById("kpi-portfolio-cash").innerText = formatCurrency(netActiveCash);
+
+  // Render Allocation Table
+  const tbodyAlloc = document.getElementById("tbody-allocation");
+  tbodyAlloc.innerHTML = "";
+  allocationRows.forEach(row => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td style="font-weight:700; color:var(--neon-purple);">#${row.rank}</td>
+      <td style="font-weight:700;">${row.name}</td>
+      <td>${row.stage}</td>
+      <td>${row.runway} mo</td>
+      <td>${row.ownership.toFixed(1)}%</td>
+      <td>${formatCurrency(row.req)}</td>
+      <td style="color:#10b981; font-weight:700;">${formatCurrency(row.alloc)}</td>
+      <td style="color:${row.shortfall > 0 ? 'var(--risk-high)' : 'var(--text-muted)'}; font-weight:700;">
+        ${formatCurrency(row.shortfall)}
+      </td>
+      <td>
+        <span class="status-tag ${row.fullyFunded ? 'status-low' : 'status-high'}">
+          ${row.fullyFunded ? 'FULLY FUNDED' : 'DEFICIT'}
+        </span>
+      </td>
+    `;
+    tbodyAlloc.appendChild(tr);
+  });
+
+  // Render Risk Heatmap Table
+  const tbodyRisk = document.getElementById("tbody-risk");
+  tbodyRisk.innerHTML = "";
+  assessments.forEach(item => {
+    const verdict = item.compRisk >= 60 ? "HIGH" : (item.compRisk >= 30 ? "MEDIUM" : "LOW");
+    const statusClass = verdict === "HIGH" ? "status-high" : (verdict === "MEDIUM" ? "status-med" : "status-low");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td style="font-weight:700;">${item.comp.name}</td>
+      <td>${item.sim.runway} mo</td>
+      <td style="font-weight:700;">${item.compRisk.toFixed(1)}</td>
+      <td><span class="status-tag ${statusClass}">${verdict}</span></td>
+    `;
+    tbodyRisk.appendChild(tr);
+  });
+
+  // Render Dilution Summary Table
+  const tbodyDil = document.getElementById("tbody-dilution");
+  tbodyDil.innerHTML = "";
+  assessments.forEach(item => {
+    const loss = item.comp.ownership_pct - item.dilutedOwn;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item.comp.name}</td>
+      <td>${item.dilutedOwn.toFixed(2)}%</td>
+      <td style="color:var(--risk-high); font-weight:700;">-${loss.toFixed(2)}%</td>
+    `;
+    tbodyDil.appendChild(tr);
+  });
+
+  // Draw chart for Top Priority Company
+  const topNeedSim = assessments[0].sim.records;
+  renderChart(topNeedSim);
+}
+
+function renderChart(records) {
+  const canvas = document.getElementById("cashflowChart");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  // Resize for sharp display
+  const width = canvas.parentElement.clientWidth;
+  const height = canvas.parentElement.clientHeight;
+  canvas.width = width;
+  canvas.height = height;
+
+  ctx.fillStyle = "rgba(10, 5, 24, 0.9)";
+  ctx.fillRect(0, 0, width, height);
+
+  // Grid lines
+  ctx.strokeStyle = "rgba(168, 85, 247, 0.15)";
+  ctx.lineWidth = 1;
+  for (let y = 30; y < height - 20; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(40, y);
+    ctx.lineTo(width - 20, y);
+    ctx.stroke();
+  }
+
+  const maxVal = Math.max(...records.map(r => r.cash), 10000000);
+  const stepX = (width - 70) / (records.length - 1);
+
+  // Plot cash line
+  ctx.strokeStyle = "#a855f7";
+  ctx.lineWidth = 3;
+  ctx.shadowColor = "#d946ef";
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+
+  records.forEach((r, idx) => {
+    const x = 50 + idx * stepX;
+    const normY = r.cash / maxVal;
+    const y = (height - 40) - normY * (height - 80);
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Draw data nodes
+  records.forEach((r, idx) => {
+    const x = 50 + idx * stepX;
+    const normY = r.cash / maxVal;
+    const y = (height - 40) - normY * (height - 80);
+
+    ctx.fillStyle = r.isInsolvent ? "#f43f5e" : "#10b981";
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Label axes
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "10px sans-serif";
+  ctx.fillText("$0", 15, height - 35);
+  ctx.fillText(formatCurrency(maxVal), 10, 35);
+  ctx.fillText("Mo 1", 45, height - 10);
+  ctx.fillText("Mo 24", width - 40, height - 10);
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("btn-recalc").addEventListener("click", runRecalculation);
+  document.getElementById("input-reserves").addEventListener("input", runRecalculation);
+  document.getElementById("input-delay").addEventListener("input", runRecalculation);
+  document.getElementById("input-haircut").addEventListener("input", runRecalculation);
+  document.getElementById("input-opex-inflation").addEventListener("input", runRecalculation);
+  document.getElementById("select-coinvestor").addEventListener("change", runRecalculation);
+
+  runRecalculation();
+});
+</script>
+</body>
+</html>
