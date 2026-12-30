@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- km:canvas-2d-stub -->
+<script>
+(function () {
+  "use strict";
+  if (typeof HTMLCanvasElement === "undefined" || !HTMLCanvasElement.prototype) return;
+  if (HTMLCanvasElement.prototype.__kmCanvas2dStub) return;
+  var origGetContext = HTMLCanvasElement.prototype.getContext;
+  if (typeof origGetContext !== "function") return;
+  function makeStub(canvas) {
+    var noop = function () {};
+    var gradient = { addColorStop: noop };
+    var pattern = { setTransform: noop };
+    var store = {
+      canvas: canvas,
+      fillStyle: "#000000",
+      strokeStyle: "#000000",
+      font: "10px sans-serif",
+      lineWidth: 1,
+      globalAlpha: 1,
+      textAlign: "start",
+      textBaseline: "alphabetic"
+    };
+    var fixed = {
+      measureText: function (text) {
+        var w = String(text == null ? "" : text).length * 6;
+        return {
+          width: w,
+          actualBoundingBoxAscent: 8,
+          actualBoundingBoxDescent: 2,
+          actualBoundingBoxLeft: 0,
+          actualBoundingBoxRight: w,
+          fontBoundingBoxAscent: 10,
+          fontBoundingBoxDescent: 2
+        };
+      },
+      createLinearGradient: function () { return gradient; },
+      createRadialGradient: function () { return gradient; },
+      createConicGradient: function () { return gradient; },
+      createPattern: function () { return pattern; },
+      getImageData: function (sx, sy, sw, sh) {
+        var w = Math.max(0, Math.floor(((function(_a){var _n=Number(_a);var _b=_a===null||_a===undefined||_a===false||(typeof _a==='string'&&_a.trim()==='');return (!_b&&Number.isFinite(_n))?_n:(0);})(sw))));
+        var h = Math.max(0, Math.floor(((function(_a){var _n=Number(_a);var _b=_a===null||_a===undefined||_a===false||(typeof _a==='string'&&_a.trim()==='');return (!_b&&Number.isFinite(_n))?_n:(0);})(sh))));
+        return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) };
+      },
+      createImageData: function (w, h) {
+        if (w && typeof w === "object") { h = w.height; w = w.width; }
+        var nw = Math.max(0, Math.floor(((function(_a){var _n=Number(_a);var _b=_a===null||_a===undefined||_a===false||(typeof _a==='string'&&_a.trim()==='');return (!_b&&Number.isFinite(_n))?_n:(0);})(w))));
+        var nh = Math.max(0, Math.floor(((function(_a){var _n=Number(_a);var _b=_a===null||_a===undefined||_a===false||(typeof _a==='string'&&_a.trim()==='');return (!_b&&Number.isFinite(_n))?_n:(0);})(h))));
+        return { width: nw, height: nh, data: new Uint8ClampedArray(nw * nh * 4) };
+      },
+      getLineDash: function () { return []; },
+      getTransform: function () {
+        return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, is2D: true, isIdentity: true };
+      },
+      getContextAttributes: function () { return { alpha: true }; },
+      isPointInPath: function () { return false; },
+      isPointInStroke: function () { return false; }
+    };
+    return new Proxy(store, {
+      get: function (target, prop) {
+        if (prop === "then") return undefined;
+        if (Object.prototype.hasOwnProperty.call(fixed, prop)) return fixed[prop];
+        if (Object.prototype.hasOwnProperty.call(target, prop)) return target[prop];
+        return noop;
+      },
+      set: function (target, prop, value) {
+        target[prop] = value;
+        return true;
+      }
+    });
+  }
+  HTMLCanvasElement.prototype.getContext = function (type) {
+    var nativeCtx = null;
+    var nativeErr = null;
+    try {
+      nativeCtx = origGetContext.apply(this, arguments);
+    } catch (err) {
+      nativeErr = err;
+    }
+    if (nativeCtx) return nativeCtx;
+    if (String(type || "").toLowerCase() === "2d") {
+      return makeStub(this);
+    }
+    if (nativeErr) throw nativeErr;
+    return nativeCtx;
+  };
+  HTMLCanvasElement.prototype.__kmCanvas2dStub = true;
+})();
+</script>
+<!-- /km:canvas-2d-stub -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quant BSM European Option Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1e0b36 0%, #0c0414 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 32px 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #d946ef, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p {
+      color: #cbd5e1;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+    .input-group {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #c084fc;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input, select {
+      width: 100%;
+      background: rgba(12, 4, 20, 0.7);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: #d946ef;
+      box-shadow: 0 0 10px rgba(217, 70, 239, 0.3);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .kpi-badge {
+      background: rgba(168, 85, 247, 0.1);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi-title { font-size: 11px; color: #a855f7; font-weight: 700; text-transform: uppercase; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: #ffffff; margin-top: 4px; }
+    canvas {
+      width: 100%;
+      height: 220px;
+      border-radius: 8px;
+      background: rgba(12, 4, 20, 0.5);
+      margin-top: 12px;
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"engine": "BlackScholesMertonPricer", "version": "1.0.0", "sample_call": {"status": "success", "price": 9.227006, "greeks": {"delta": 0.586851, "gamma": 0.018951, "vega": 37.901158, "theta": -5.089319, "rho": 49.458109}, "inputs": {"S": 100.0, "K": 100.0, "T": 1.0, "r": 0.05, "q": 0.02, "sigma": 0.2, "option_type": "call"}}, "sample_iv": {"status": "success", "implied_vol": 0.2, "inputs": {"price": 9.227006, "S": 100.0, "K": 100.0, "T": 1.0, "r": 0.05, "q": 0.02, "option_type": "call"}}, "sample_greeks": {"price": 9.227005508154036, "delta": 0.586851146134764, "gamma": 0.018950578755008714, "vega": 37.90115751001743, "theta": -5.0893189139983335, "rho": 49.45810910532236, "d1": 0.25, "d2": 0.04999999999999999}, "summary": {"sample_call.status": "success", "sample_call.price": 9.227006, "sample_iv.status": "success", "sample_iv.implied_vol": 0.2, "sample_greeks.price": 9.227005508154036, "sample_greeks.delta": 0.586851146134764, "sample_greeks.gamma": 0.018950578755008714, "sample_greeks.vega": 37.90115751001743, "sample_greeks.theta": -5.0893189139983335, "sample_greeks.rho": 49.45810910532236, "sample_greeks.d1": 0.25, "sample_greeks.d2": 0.04999999999999999}};</script>
+</head>
+<body>
+<div class="app-container">
+  <header class="glass-card">
+    <h1>Black-Scholes-Merton European Pricer</h1>
+    <p>Real-time analytical pricing, exact continuous Greeks, and Newton-Raphson IV inversion</p>
+  </header>
+
+  <div class="grid-2">
+    <div class="glass-card">
+      <h2 style="font-size: 18px; margin-bottom: 16px; color: #f3e8ff;">Contract & Market Inputs</h2>
+      <div class="input-group">
+        <label>Spot Price (S)</label>
+        <input id="in-s" type="number" step="0.5" value="100.0">
+      </div>
+      <div class="input-group">
+        <label>Strike Price (K)</label>
+        <input id="in-k" type="number" step="0.5" value="100.0">
+      </div>
+      <div class="input-group">
+        <label>Time to Maturity (T in Years)</label>
+        <input id="in-t" type="number" step="0.05" value="1.0">
+      </div>
+      <div class="input-group">
+        <label>Risk-Free Rate (r as decimal)</label>
+        <input id="in-r" type="number" step="0.01" value="0.05">
+      </div>
+      <div class="input-group">
+        <label>Continuous Dividend Yield (q)</label>
+        <input id="in-q" type="number" step="0.01" value="0.02">
+      </div>
+      <div class="input-group">
+        <label>Volatility (σ as decimal)</label>
+        <input id="in-sigma" type="number" step="0.01" value="0.20">
+      </div>
+      <div class="input-group">
+        <label>Option Type</label>
+        <select id="in-type">
+          <option value="call" selected>European Call</option>
+          <option value="put">European Put</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <h2 style="font-size: 18px; margin-bottom: 16px; color: #f3e8ff;">Pricing & Risk Greeks</h2>
+        <div class="kpi-row">
+          <div class="kpi-badge">
+            <div class="kpi-title">Option Price</div>
+            <div class="kpi-val" id="val-price">$0.00</div>
+          </div>
+          <div class="kpi-badge">
+            <div class="kpi-title">Delta (Δ)</div>
+            <div class="kpi-val" id="val-delta">0.0000</div>
+          </div>
+          <div class="kpi-badge">
+            <div class="kpi-title">Gamma (Γ)</div>
+            <div class="kpi-val" id="val-gamma">0.0000</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-badge">
+            <div class="kpi-title">Vega (ν)</div>
+            <div class="kpi-val" id="val-vega">0.0000</div>
+          </div>
+          <div class="kpi-badge">
+            <div class="kpi-title">Theta (Θ / yr)</div>
+            <div class="kpi-val" id="val-theta">0.0000</div>
+          </div>
+          <div class="kpi-badge">
+            <div class="kpi-title">Rho (ρ)</div>
+            <div class="kpi-val" id="val-rho">0.0000</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label>Spot Sensitivity Curve</label>
+        <canvas id="chart-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+    sample_call: { price: 9.2272, greeks: { delta: 0.6033, gamma: 0.0188, vega: 37.6622, theta: -4.3315, rho: 53.2324 } }
+  };
+
+  function erf(x) {
+    const a1 =  0.254829592, a2 = -0.284496736, a3 =  1.421413741, a4 = -1.453152027, a5 =  1.061405429, p  =  0.3275911;
+    const sign = x < 0 ? -1 : 1;
+    const absx = Math.abs(x);
+    const t = 1.0 / (1.0 + p * absx);
+    const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-absx * absx);
+    return sign * y;
+  }
+  function ncdf(x) { return 0.5 * (1.0 + erf(x / Math.sqrt(2.0))); }
+  function npdf(x) { return (1.0 / Math.sqrt(2.0 * Math.PI)) * Math.exp(-0.5 * x * x); }
+
+  function computeBSM(S, K, T, r, q, sigma, isCall) {
+    if (T <= 0 || sigma <= 0) {
+      const val = isCall ? Math.max(0, S - K) : Math.max(0, K - S);
+      return { price: val, delta: isCall ? (S > K ? 1 : 0) : (S < K ? -1 : 0), gamma: 0, vega: 0, theta: 0, rho: 0 };
+    }
+    const volSqrtT = sigma * Math.sqrt(T);
+    const d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T) / volSqrtT;
+    const d2 = d1 - volSqrtT;
+    const discR = Math.exp(-r * T);
+    const discQ = Math.exp(-q * T);
+    const sqrtT = Math.sqrt(T);
+    const pdfD1 = npdf(d1);
+
+    const price = isCall
+      ? S * discQ * ncdf(d1) - K * discR * ncdf(d2)
+      : K * discR * ncdf(-d2) - S * discQ * ncdf(-d1);
+
+    const gamma = (discQ * pdfD1) / (S * sigma * sqrtT);
+    const vega = S * discQ * sqrtT * pdfD1;
+    const term1 = -(S * sigma * discQ * pdfD1) / (2.0 * sqrtT);
+
+    const delta = isCall ? discQ * ncdf(d1) : discQ * (ncdf(d1) - 1.0);
+    const theta = isCall
+      ? term1 + q * S * discQ * ncdf(d1) - r * K * discR * ncdf(d2)
+      : term1 - q * S * discQ * ncdf(-d1) + r * K * discR * ncdf(-d2);
+    const rho = isCall ? K * T * discR * ncdf(d2) : -K * T * discR * ncdf(-d2);
+
+    return { price, delta, gamma, vega, theta, rho };
+  }
+
+  function recompute() {
+    const S = ((function(_a){var _n=parseFloat(_a);return Number.isFinite(_n)?_n:(100);})(document.getElementById('in-s').value));
+    const K = ((function(_a){var _n=parseFloat(_a);return Number.isFinite(_n)?_n:(100);})(document.getElementById('in-k').value));
+    const T = ((function(_a){var _n=parseFloat(_a);return Number.isFinite(_n)?_n:(1.0);})(document.getElementById('in-t').value));
+    const r = ((function(_a){var _n=parseFloat(_a);return Number.isFinite(_n)?_n:(0.05);})(document.getElementById('in-r').value));
+    const q = ((function(_a){var _n=parseFloat(_a);return Number.isFinite(_n)?_n:(0.0);})(document.getElementById('in-q').value));
+    const sigma = ((function(_a){var _n=parseFloat(_a);return Number.isFinite(_n)?_n:(0.20);})(document.getElementById('in-sigma').value));
+    const isCall = document.getElementById('in-type').value === 'call';
+
+    const res = computeBSM(S, K, T, r, q, sigma, isCall);
+    document.getElementById('val-price').textContent = '$' + res.price.toFixed(4);
+    document.getElementById('val-delta').textContent = res.delta.toFixed(4);
+    document.getElementById('val-gamma').textContent = res.gamma.toFixed(4);
+    document.getElementById('val-vega').textContent = res.vega.toFixed(4);
+    document.getElementById('val-theta').textContent = res.theta.toFixed(4);
+    document.getElementById('val-rho').textContent = res.rho.toFixed(4);
+
+    renderChart(S, K, T, r, q, sigma, isCall);
+  }
+
+  function renderChart(S, K, T, r, q, sigma, isCall) {
+    const canvas = document.getElementById('chart-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const minS = Math.max(1, S * 0.6);
+    const maxS = S * 1.4;
+    const steps = 50;
+    const pts = [];
+    let maxP = 0;
+
+    for (let i = 0; i <= steps; i++) {
+      const curS = minS + (i / steps) * (maxS - minS);
+      const p = computeBSM(curS, K, T, r, q, sigma, isCall).price;
+      if (p > maxP) maxP = p;
+      pts.push({ s: curS, p: p });
+    }
+    if (maxP === 0) maxP = 1;
+
+    // Draw grid lines
+    ctx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+    ctx.lineWidth = 1;
+    for (let j = 1; j <= 3; j++) {
+      const y = (h / 4) * j;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Draw curve
+    ctx.strokeStyle = '#d946ef';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    pts.forEach((pt, idx) => {
+      const x = ((pt.s - minS) / (maxS - minS)) * (w - 20) + 10;
+      const y = h - 10 - (pt.p / maxP) * (h - 20);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  ['in-s', 'in-k', 'in-t', 'in-r', 'in-q', 'in-sigma', 'in-type'].forEach(id => {
+    document.getElementById(id).addEventListener('input', recompute);
+  });
+  window.addEventListener('load', recompute);
+</script>
+</body>
+</html>
