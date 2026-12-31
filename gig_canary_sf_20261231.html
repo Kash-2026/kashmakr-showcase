@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transfer Time Estimator</title>
+  <style>
+    :root {
+      --bg-dark: #080314;
+      --card-bg: rgba(255, 255, 255, 0.07);
+      --card-border: rgba(168, 85, 247, 0.25);
+      --accent-purple: #a855f7;
+      --accent-purple-glow: rgba(168, 85, 247, 0.45);
+      --accent-magenta: #d946ef;
+      --text-main: #ffffff;
+      --text-muted: #cbd5e1;
+      --error-color: #f87171;
+      --input-bg: rgba(15, 7, 32, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top center, #1e0b38 0%, #080314 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(124, 58, 237, 0.15);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 40%, #d946ef 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 400;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--text-main);
+      font-size: 1.05rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent-magenta);
+      box-shadow: 0 0 12px var(--accent-purple-glow);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 28px 0 24px 0;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: all 0.2s ease-in-out;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #calculate_btn {
+      background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4), inset 1px 1px 1px rgba(255, 255, 255, 0.3);
+    }
+
+    #calculate_btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
+    }
+
+    #reset_btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    #reset_btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .kpi-card {
+      background: rgba(15, 7, 32, 0.6);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+
+    .kpi-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    output {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      min-height: 1.8rem;
+    }
+
+    .error-container {
+      margin-top: 16px;
+      text-align: center;
+      min-height: 24px;
+    }
+
+    #error_msg {
+      color: var(--error-color);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-shadow: 0 0 10px rgba(248, 113, 113, 0.4);
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 24px 16px;
+      }
+      .output-grid {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"app_title": "Transfer Time Estimator", "defaults": {"file_size_mb": 100.0, "bandwidth_mbps": 50.0, "overhead_pct": 10.0}, "initial_state": {"effective_mbps": "Ready", "transfer_seconds": "Ready", "error_msg": ""}, "sample_computed": {"nominal": {"is_valid": true, "effective_mbps": 45.0, "transfer_seconds": 17.77777777777778, "effective_mbps_str": "45.00 Mbps", "transfer_seconds_str": "17.78 s", "error_message": ""}, "zero_file_size": {"is_valid": true, "effective_mbps": 45.0, "transfer_seconds": 0.0, "effective_mbps_str": "45.00 Mbps", "transfer_seconds_str": "0.00 s", "error_message": ""}, "invalid_sample": {"is_valid": false, "effective_mbps": null, "transfer_seconds": null, "effective_mbps_str": "--", "transfer_seconds_str": "--", "error_message": "Invalid input"}}, "summary": {"defaults.file_size_mb": 100.0, "defaults.bandwidth_mbps": 50.0, "defaults.overhead_pct": 10.0, "initial_state.effective_mbps": "Ready", "initial_state.transfer_seconds": "Ready", "initial_state.error_msg": ""}};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Transfer Time Estimator</h1>
+      <p class="subtitle">Accurate network throughput & duration calculation</p>
+    </header>
+
+    <main>
+      <div class="form-group">
+        <label for="file_size_mb">File Size (MB)</label>
+        <div class="input-wrapper">
+          <input type="number" id="file_size_mb" step="any" placeholder="100">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="bandwidth_mbps">Connection Bandwidth (Mbps)</label>
+        <div class="input-wrapper">
+          <input type="number" id="bandwidth_mbps" step="any" placeholder="50">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="overhead_pct">Protocol Overhead (%)</label>
+        <div class="input-wrapper">
+          <input type="number" id="overhead_pct" step="any" placeholder="10" min="0" max="50">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="calculate_btn">Calculate</button>
+        <button type="button" id="reset_btn">Reset</button>
+      </div>
+
+      <div class="error-container">
+        <output id="error_msg"></output>
+      </div>
+
+      <div class="output-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Effective Speed</div>
+          <output id="effective_mbps">Ready</output>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Est. Duration</div>
+          <output id="transfer_seconds">Ready</output>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "app_title": "Transfer Time Estimator",
+      "defaults": {
+        "file_size_mb": 100,
+        "bandwidth_mbps": 50,
+        "overhead_pct": 10
+      },
+      "initial_state": {
+        "effective_mbps": "Ready",
+        "transfer_seconds": "Ready",
+        "error_msg": ""
+      }
+    };
+  </script>
+  <script>/**
+ * Transfer Time Estimator - Client-side engine & UI Controller
+ */
+
+(function initEstimator() {
+  const deliverable = (typeof window !== "undefined" && window.__DELIVERABLE_DATA__) ? window.__DELIVERABLE_DATA__ : {};
+  const defaults = deliverable.defaults || {};
+  const initialState = deliverable.initial_state || {};
+
+  const defaultFileSize = Number.isNaN(Number(defaults.file_size_mb)) ? 100 : Number(defaults.file_size_mb);
+  const defaultBandwidth = Number.isNaN(Number(defaults.bandwidth_mbps)) ? 50 : Number(defaults.bandwidth_mbps);
+  const defaultOverhead = Number.isNaN(Number(defaults.overhead_pct)) ? 10 : Number(defaults.overhead_pct);
+
+  const initialEffective = initialState.effective_mbps !== undefined ? String(initialState.effective_mbps) : "Ready";
+  const initialTransfer = initialState.transfer_seconds !== undefined ? String(initialState.transfer_seconds) : "Ready";
+  const initialError = initialState.error_msg !== undefined ? String(initialState.error_msg) : "";
+
+  // DOM Elements
+  const fileSizeInput = document.getElementById("file_size_mb");
+  const bandwidthInput = document.getElementById("bandwidth_mbps");
+  const overheadInput = document.getElementById("overhead_pct");
+  const calculateBtn = document.getElementById("calculate_btn");
+  const resetBtn = document.getElementById("reset_btn");
+  const effectiveMbpsOutput = document.getElementById("effective_mbps");
+  const transferSecondsOutput = document.getElementById("transfer_seconds");
+  const errorMsgOutput = document.getElementById("error_msg");
+
+  function formatDecimal(val) {
+    const cents = Math.round(val * 100);
+    return (cents / 100).toFixed(2);
+  }
+
+  function calculateTransfer() {
+    if (!fileSizeInput || !bandwidthInput || !overheadInput) return;
+
+    const rawFileSize = fileSizeInput.value.trim();
+    const rawBw = bandwidthInput.value.trim();
+    const rawOh = overheadInput.value.trim();
+
+    if (rawFileSize === "" || rawBw === "" || rawOh === "") {
+      if (errorMsgOutput) errorMsgOutput.textContent = "Invalid input";
+      if (effectiveMbpsOutput) effectiveMbpsOutput.textContent = "--";
+      if (transferSecondsOutput) transferSecondsOutput.textContent = "--";
+      return;
+    }
+
+    const fileSizeMb = Number(rawFileSize);
+    const bandwidthMbps = Number(rawBw);
+    const overheadPct = Number(rawOh);
+
+    // Explicit NaN checks to preserve explicit zero
+    if (
+      Number.isNaN(fileSizeMb) ||
+      Number.isNaN(bandwidthMbps) ||
+      Number.isNaN(overheadPct) ||
+      fileSizeMb < 0 ||
+      bandwidthMbps <= 0 ||
+      overheadPct < 0 ||
+      overheadPct > 50
+    ) {
+      if (errorMsgOutput) errorMsgOutput.textContent = "Invalid input";
+      if (effectiveMbpsOutput) effectiveMbpsOutput.textContent = "--";
+      if (transferSecondsOutput) transferSecondsOutput.textContent = "--";
+      return;
+    }
+
+    if (errorMsgOutput) errorMsgOutput.textContent = "";
+
+    const effectiveMbps = bandwidthMbps * (1 - overheadPct / 100);
+    const transferSeconds = (fileSizeMb * 8) / effectiveMbps;
+
+    if (effectiveMbpsOutput) effectiveMbpsOutput.textContent = formatDecimal(effectiveMbps) + " Mbps";
+    if (transferSecondsOutput) transferSecondsOutput.textContent = formatDecimal(transferSeconds) + " s";
+  }
+
+  function resetCalculator() {
+    if (fileSizeInput) fileSizeInput.value = defaultFileSize;
+    if (bandwidthInput) bandwidthInput.value = defaultBandwidth;
+    if (overheadInput) overheadInput.value = defaultOverhead;
+
+    if (effectiveMbpsOutput) effectiveMbpsOutput.textContent = initialEffective;
+    if (transferSecondsOutput) transferSecondsOutput.textContent = initialTransfer;
+    if (errorMsgOutput) errorMsgOutput.textContent = initialError;
+  }
+
+  // Event Listeners for click, input, and change to ensure DOM recomputes on input changes
+  if (calculateBtn) {
+    calculateBtn.addEventListener("click", calculateTransfer);
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener("click", resetCalculator);
+  }
+
+  [fileSizeInput, bandwidthInput, overheadInput].forEach((el) => {
+    if (el) {
+      el.addEventListener("input", calculateTransfer);
+      el.addEventListener("change", calculateTransfer);
+    }
+  });
+
+  // Initialize with defaults on initial page load
+  resetCalculator();
+})();</script>
+</body>
+</html>
