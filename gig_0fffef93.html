@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>domain_D_growth_analytics [Growth] Cohort retention and unit economics</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --accent: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+    .preview-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    h1 {
+      margin: 0.75rem 0 0.5rem 0;
+      font-size: 1.4rem;
+      color: #f8fafc;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+    .file-tag {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.8rem;
+    }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #64748b;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    pre {
+      background: #070a12;
+      border: 1px solid #1e293b;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      max-width: 100%;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+    }
+    .interactive-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 0.75rem;
+      }
+      .card {
+        padding: 1rem;
+      }
+      .interactive-grid {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+    }
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"retention": {"cohorts": ["2025-01", "2025-02", "2025-03"], "matrix": [[2, 2, 1], [1, 1], [1]], "retention_rates": [[1.0, 1.0, 0.5], [1.0, 1.0], [1.0]]}, "unit_economics": {"arpu": "120.00", "gross_margin": "0.8000", "monthly_churn": "0.0500", "cac": "480.00", "ltv": "1920.00", "payback_months": "5.00", "ltv_to_cac": "4.00"}, "channels": {"channels": [{"channel": "Paid Search", "spend": "5000.00", "revenue": "15000.00", "new_customers": 50, "roas": "3.00", "cac": "100.00"}, {"channel": "Social Ads", "spend": "4000.00", "revenue": "8000.00", "new_customers": 32, "roas": "2.00", "cac": "125.00"}, {"channel": "Referral", "spend": "1000.00", "revenue": "5000.00", "new_customers": 20, "roas": "5.00", "cac": "50.00"}], "summary": {"total_spend": "10000.00", "total_revenue": "28000.00", "total_new_customers": 102, "blended_roas": "2.80", "blended_cac": "98.04"}}, "summary": {"unit_economics.arpu": "120.00", "unit_economics.gross_margin": "0.8000", "unit_economics.monthly_churn": "0.0500", "unit_economics.cac": "480.00", "unit_economics.ltv": "1920.00", "unit_economics.payback_months": "5.00", "unit_economics.ltv_to_cac": "4.00"}};</script>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <span class="badge">Python / Backend Microservice</span>
+      <h1>domain_D_growth_analytics [Growth] Cohort retention and unit economics</h1>
+      <div class="tags-container">
+        <span class="file-tag">README.md</span><span class="file-tag">_kmserve.py</span><span class="file-tag">app.py</span><span class="file-tag">core.py</span><span class="file-tag">model.py</span><span class="file-tag">requirements.txt</span><span class="file-tag">test_deliverable.py</span>
+      </div>
+    </div>
+
+    <div class="card" id="interactive-workbench">
+      <div class="preview-header" style="flex-wrap:wrap;gap:0.5rem;justify-content:space-between;">
+        <span class="badge" style="background:#f59e0b;color:#0b0f19;">Client-Side Interactive Sandbox</span>
+        <span style="font-size:0.8rem;color:#94a3b8;">Growth Engine Simulator</span>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="stat-box">
+          <div class="stat-label">LTV</div>
+          <div class="stat-value" id="disp-ltv">$1,920.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Payback (Mo)</div>
+          <div class="stat-value" id="disp-payback">5.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">LTV : CAC</div>
+          <div class="stat-value" id="disp-ratio">4.00x</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Blended ROAS</div>
+          <div class="stat-value" id="disp-roas">2.80x</div>
+        </div>
+      </div>
+
+      <div class="interactive-grid">
+        <div>
+          <label for="wb-endpoint" style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:0.25rem;">Endpoint / Action</label>
+          <select id="wb-endpoint" style="width:100%;padding:0.5rem;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;">
+            <option value="/api/unit">/api/unit (Unit Economics)</option>
+            <option value="/api/channels">/api/channels (Attribution Table)</option>
+            <option value="/api/retention">/api/retention (Cohort Matrix)</option>
+            <option value="/api/export">/api/export (Full Snapshot)</option>
+          </select>
+        </div>
+        <div>
+          <label for="wb-amount" style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:0.25rem;">CAC / Scaling Factor ($)</label>
+          <input id="wb-amount" type="number" value="480" step="1" style="width:100%;padding:0.5rem;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(110px, 1fr));gap:0.5rem;margin-bottom:0.75rem;">
+        <div>
+          <label for="wb-arpu" style="display:block;font-size:0.75rem;color:#94a3b8;margin-bottom:0.2rem;">ARPU ($)</label>
+          <input id="wb-arpu" type="number" value="120" step="5" style="width:100%;padding:0.4rem;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;">
+        </div>
+        <div>
+          <label for="wb-margin" style="display:block;font-size:0.75rem;color:#94a3b8;margin-bottom:0.2rem;">Margin (0-1)</label>
+          <input id="wb-margin" type="number" value="0.80" step="0.05" min="0.01" max="1" style="width:100%;padding:0.4rem;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;">
+        </div>
+        <div>
+          <label for="wb-churn" style="display:block;font-size:0.75rem;color:#94a3b8;margin-bottom:0.2rem;">Churn (0-1)</label>
+          <input id="wb-churn" type="number" value="0.05" step="0.01" min="0.001" max="1" style="width:100%;padding:0.4rem;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;">
+        </div>
+      </div>
+
+      <label for="wb-payload" style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:0.25rem;">JSON Request Payload</label>
+      <textarea id="wb-payload" rows="4" style="width:100%;max-width:100%;padding:0.65rem;background:#070a12;color:#e2e8f0;border:1px solid #334155;border-radius:6px;font-family:monospace;font-size:0.85rem;resize:vertical;">{
+  "arpu": "120.00",
+  "gross_margin": "0.80",
+  "monthly_churn": "0.05",
+  "cac": "480.00"
+}</textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
+        <button type="button" class="tab-btn active" id="wb-run" onclick="wbRun()">Run in Sandbox</button>
+        <button type="button" class="tab-btn" onclick="wbPreset('valid')">Valid Sample</button>
+        <button type="button" class="tab-btn" onclick="wbPreset('zero')">Zero Boundary</button>
+        <button type="button" class="tab-btn" onclick="wbPreset('invalid')">Invalid / Negative</button>
+        <button type="button" class="tab-btn" onclick="wbExportJson()">Export JSON</button>
+      </div>
+      <pre id="wb-output" style="margin-top:0.75rem;">Ready — select parameters and run computation.</pre>
+    </div>
+
+    <div class="card">
+      <div class="tabs-bar" id="tabs-bar">
+        <button class="tab-btn active" onclick="showFile('README.md')">README.md</button>
+        <button class="tab-btn" onclick="showFile('_kmserve.py')">_kmserve.py</button>
+        <button class="tab-btn" onclick="showFile('app.py')">app.py</button>
+        <button class="tab-btn" onclick="showFile('core.py')">core.py</button>
+        <button class="tab-btn" onclick="showFile('model.py')">model.py</button>
+        <button class="tab-btn" onclick="showFile('requirements.txt')">requirements.txt</button>
+        <button class="tab-btn" onclick="showFile('test_deliverable.py')">test_deliverable.py</button>
+      </div>
+      <div id="editor-container">
+        <pre><code id="code-view"># Growth Analytics Service: Cohorts, Unit Economics &amp; Channel Attribution
+
+Domain D service delivering cohort retention matrix calculation, unit economics derivation, and marketing channel attribution with blended CAC and ROAS metrics.
+
+## Key Formulas
+- **LTV**: `ARPU * Gross Margin / Monthly Churn`
+- **CAC Payback**: `CAC / (ARPU * Gross Margin)`
+- **Channel ROAS**: `Revenue / Spend`
+- **Channel CAC**: `Spend / New Customers`
+
+## Service Endpoints
+- `POST /api/retention`: Accepts event records and outputs a triangular cohort retention matrix.
+- `POST /api/unit`: Calculates LTV, payback period, and LTV:CAC ratio.
+- `POST /api/channels`: Calculates ROAS, channel CAC, and aggregate metrics.
+- `GET /api/export`: Returns default representative data export.</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILES = {"README.md": "# Growth Analytics Service: Cohorts, Unit Economics & Channel Attribution\n\nDomain D service delivering cohort retention matrix calculation, unit economics derivation, and marketing channel attribution with blended CAC and ROAS metrics.\n\n## Key Formulas\n- **LTV**: `ARPU * Gross Margin / Monthly Churn`\n- **CAC Payback**: `CAC / (ARPU * Gross Margin)`\n- **Channel ROAS**: `Revenue / Spend`\n- **Channel CAC**: `Spend / New Customers`\n\n## Service Endpoints\n- `POST /api/retention`: Accepts event records and outputs a triangular cohort retention matrix.\n- `POST /api/unit`: Calculates LTV, payback period, and LTV:CAC ratio.\n- `POST /api/channels`: Calculates ROAS, channel CAC, and aggregate metrics.\n- `GET /api/export`: Returns default representative data export.\n\n## Running Tests & Server", "_kmserve.py": "\"\"\"\nLightweight WSGI standalone server runner for app.py.\n\"\"\"\n\nimport sys\nfrom wsgiref.simple_server import make_server\nfrom app import application\n\n\ndef run(host: str = \"127.0.0.1\", port: int = 8080) -> None:\n    server = make_server(host, port, application)\n    print(f\"Serving Growth Analytics API on http://{host}:{port}\")\n    try:\n        server.serve_forever()\n    except KeyboardInterrupt:\n        print(\"\\nShutting down server.\")\n        server.server_close()\n        sys.exit(0)\n\n\nif __name__ == \"__main__\":\n    run()\n", "app.py": "\"\"\"\nHTTP Application service exposing /api/retention, /api/unit, and /api/channels.\n\"\"\"\n\nfrom decimal import Decimal\nimport json\nfrom typing import Any, Dict, List, Tuple\nfrom urllib.parse import parse_qs, urlparse\nfrom core import channel_table, cohort_retention, export_json, unit_economics\nfrom dataclasses import field\n\n\ndef _to_decimal(val: Any, field_name: str) -> Decimal:\n    if val is None or val == \"\":\n        raise ValueError(f\"Missing required field: {field_name}\")\n    try:\n        d = Decimal(str(val))\n    except Exception as exc:\n        raise ValueError(f\"Invalid decimal for {field_name}: {val}\") from exc\n    return d\n\n\ndef handle_retention(body: Dict[str, Any]) -> Dict[str, Any]:\n    events = body.get(\"events\")\n    if not isinstance(events, list):\n        raise ValueError(\"'events' must be a list of records\")\n    return cohort_retention(events)\n\n\ndef handle_unit(body: Dict[str, Any]) -> Dict[str, Any]:\n    arpu = _to_decimal(body.get(\"arpu\"), \"arpu\")\n    gross_margin = _to_decimal(body.get(\"gross_margin\"), \"gross_margin\")\n    monthly_churn = _to_decimal(body.get(\"monthly_churn\"), \"monthly_churn\")\n    cac = _to_decimal(body.get(\"cac\"), \"cac\")\n    return unit_economics(\n        arpu=arpu, gross_margin=gross_margin, monthly_churn=monthly_churn, cac=cac\n    )\n\n\ndef handle_channels(body: Dict[str, Any]) -> Dict[str, Any]:\n    channels = body.get(\"channels\")\n    if not isinstance(channels, list):\n        raise ValueError(\"'channels' must be a list of channel dictionaries\")\n    return channel_table(channels)\n\n\ndef application(environ: Dict[str, Any], start_response: Any) -> List[bytes]:\n    \"\"\"WSGI compliant entry point.\"\"\"\n    method = environ.get(\"REQUEST_METHOD\", \"GET\").upper()\n    path = environ.get(\"PATH_INFO\", \"/\")\n    headers = [(\"Content-Type\", \"application/json\")]\n    if method == \"GET\" and path == \"/api/export\":\n        data = export_json()\n        start_response(\"200 OK\", headers)\n        return [json.dumps(data).encode(\"utf-8\")]\n    if method != \"POST\":\n        start_response(\"405 Method Not Allowed\", headers)\n        return [json.dumps({\"error\": f\"Method {method} not allowed\"}).encode(\"utf-8\")]\n    try:\n        content_length = int(environ.get(\"CONTENT_LENGTH\") or 0)\n    except (ValueError, TypeError):\n        content_length = 0\n    body_bytes = (\n        environ[\"wsgi.input\"].read(content_length) if content_length > 0 else b\"{}\"\n    )\n    try:\n        payload = json.loads(body_bytes.decode(\"utf-8\") or \"{}\")\n    except json.JSONDecodeError as exc:\n        start_response(\"400 Bad Request\", headers)\n        return [json.dumps({\"error\": f\"Malformed JSON: {str(exc)}\"}).encode(\"utf-8\")]\n    try:\n        if path == \"/api/retention\":\n            res = handle_retention(payload)\n        elif path == \"/api/unit\":\n            res = handle_unit(payload)\n        elif path == \"/api/channels\":\n            res = handle_channels(payload)\n        else:\n            start_response(\"404 Not Found\", headers)\n            return [json.dumps({\"error\": f\"Route not found: {path}\"}).encode(\"utf-8\")]\n        start_response(\"200 OK\", headers)\n        return [json.dumps(res).encode(\"utf-8\")]\n    except ValueError as val_err:\n        start_response(\"422 Unprocessable Entity\", headers)\n        return [json.dumps({\"error\": str(val_err)}).encode(\"utf-8\")]\n    except Exception as exc:\n        start_response(\"500 Internal Server Error\", headers)\n        return [\n            json.dumps({\"error\": f\"Internal server error: {str(exc)}\"}).encode(\"utf-8\")\n        ]\n", "core.py": "\"\"\"\nCore domain logic for Growth Analytics: cohort retention, unit economics, and channel table.\n\"\"\"\n\nfrom collections import defaultdict\nfrom datetime import datetime\nfrom decimal import Decimal, ROUND_HALF_UP\nfrom typing import Any, Dict, List, Optional, Tuple, Union\nfrom datetime import date\n\n\ndef month_index(date_str: str) -> int:\n    \"\"\"Returns total months from year and month (year * 12 + month - 1).\"\"\"\n    dt = datetime.strptime(date_str[:7], \"%Y-%m\")\n    return dt.year * 12 + (dt.month - 1)\n\n\ndef month_label(m_idx: int) -> str:\n    \"\"\"Converts continuous integer month index back to YYYY-MM label.\"\"\"\n    year = m_idx // 12\n    month = m_idx % 12 + 1\n    return f\"{year:04d}-{month:02d}\"\n\n\ndef _pos(val: Any, field_name: str) -> Decimal:\n    \"\"\"Parse and assert strictly positive (> 0) Decimal.\"\"\"\n    if val is None or val == \"\":\n        raise ValueError(f\"'{field_name}' must be provided and non-empty\")\n    try:\n        d = Decimal(str(val))\n    except Exception as exc:\n        raise ValueError(f\"Invalid decimal format for '{field_name}': {val}\") from exc\n    if d <= Decimal(\"0\"):\n        raise ValueError(f\"'{field_name}' must be strictly positive (> 0), got {d}\")\n    return d\n\n\ndef _non_negative(val: Any, field_name: str) -> Decimal:\n    \"\"\"Parse and assert non-negative (>= 0) Decimal.\"\"\"\n    if val is None or val == \"\":\n        raise ValueError(f\"'{field_name}' must be provided and non-empty\")\n    try:\n        d = Decimal(str(val))\n    except Exception as exc:\n        raise ValueError(f\"Invalid decimal format for '{field_name}': {val}\") from exc\n    if d < Decimal(\"0\"):\n        raise ValueError(f\"'{field_name}' must be non-negative (>= 0), got {d}\")\n    return d\n\n\ndef cohort_retention(events: List[Dict[str, Any]]) -> Dict[str, Any]:\n    \"\"\"\n    Computes cohort retention matrix counting distinct users per month.\n    Matrix is triangular: offset columns represent month 0, 1, ..., N.\n    \"\"\"\n    if not events:\n        return {\"cohorts\": [], \"matrix\": [], \"retention_rates\": []}\n    user_events: Dict[str, set] = defaultdict(set)\n    for ev in events:\n        user_id = str(ev.get(\"user_id\") or \"\")\n        date_str = str(ev.get(\"date\") or ev.get(\"timestamp\") or \"\")\n        if not user_id or len(date_str) < 7:\n            continue\n        try:\n            m_idx = month_index(date_str)\n            user_events[user_id].add(m_idx)\n        except Exception:\n            continue\n    if not user_events:\n        return {\"cohorts\": [], \"matrix\": [], \"retention_rates\": []}\n    user_first_month: Dict[str, int] = {\n        uid: min(months) for uid, months in user_events.items()\n    }\n    cohort_users: Dict[int, set] = defaultdict(set)\n    all_months = set()\n    for uid, f_m in user_first_month.items():\n        cohort_users[f_m].add(uid)\n        all_months.add(f_m)\n        all_months.update(user_events[uid])\n    sorted_cohort_indices = sorted(cohort_users.keys())\n    max_month = max(all_months) if all_months else 0\n    cohorts_output = []\n    matrix_output = []\n    rates_output = []\n    for c_idx in sorted_cohort_indices:\n        label = month_label(c_idx)\n        cohorts_output.append(label)\n        cohort_uids = cohort_users[c_idx]\n        base_size = len(cohort_uids)\n        row_counts: List[int] = []\n        row_rates: List[float] = []\n        max_offset = max_month - c_idx\n        for offset in range(max_offset + 1):\n            target_month = c_idx + offset\n            active_count = sum(\n                (1 for uid in cohort_uids if target_month in user_events[uid])\n            )\n            row_counts.append(active_count)\n            rate = round(active_count / base_size, 4) if base_size > 0 else 0.0\n            row_rates.append(rate)\n        matrix_output.append(row_counts)\n        rates_output.append(row_rates)\n    return {\n        \"cohorts\": cohorts_output,\n        \"matrix\": matrix_output,\n        \"retention_rates\": rates_output,\n    }\n\n\ndef unit_economics(\n    arpu: Union[Decimal, str, float, int],\n    gross_margin: Union[Decimal, str, float, int],\n    monthly_churn: Union[Decimal, str, float, int],\n    cac: Union[Decimal, str, float, int],\n) -> Dict[str, Any]:\n    \"\"\"\n    Computes SaaS / subscription unit economics.\n    LTV = ARPU * gross margin / monthly churn\n    Payback = CAC / (ARPU * gross margin)\n    \"\"\"\n    arpu_d = _pos(arpu, \"arpu\")\n    gm_d = _pos(gross_margin, \"gross_margin\")\n    if gm_d > Decimal(\"1.0\"):\n        gm_d = gm_d / Decimal(\"100.0\")\n    churn_d = _pos(monthly_churn, \"monthly_churn\")\n    if churn_d > Decimal(\"1.0\"):\n        churn_d = churn_d / Decimal(\"100.0\")\n    cac_d = _pos(cac, \"cac\")\n    margin_arpu = arpu_d * gm_d\n    ltv = (margin_arpu / churn_d).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n    payback_months = (cac_d / margin_arpu).quantize(\n        Decimal(\"0.01\"), rounding=ROUND_HALF_UP\n    )\n    ltv_to_cac = (ltv / cac_d).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n    return {\n        \"arpu\": str(arpu_d.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)),\n        \"gross_margin\": str(gm_d.quantize(Decimal(\"0.0001\"), rounding=ROUND_HALF_UP)),\n        \"monthly_churn\": str(\n            churn_d.quantize(Decimal(\"0.0001\"), rounding=ROUND_HALF_UP)\n        ),\n        \"cac\": str(cac_d.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)),\n        \"ltv\": str(ltv),\n        \"payback_months\": str(payback_months),\n        \"ltv_to_cac\": str(ltv_to_cac),\n    }\n\n\ndef channel_table(channels: List[Dict[str, Any]]) -> Dict[str, Any]:\n    \"\"\"\n    Computes channel performance metrics:\n    channel ROAS = revenue / spend\n    CAC = spend / new customers\n    \"\"\"\n    results = []\n    total_spend = Decimal(\"0.00\")\n    total_revenue = Decimal(\"0.00\")\n    total_new_customers = Decimal(\"0\")\n    for ch in channels:\n        name = ch.get(\"channel\") or ch.get(\"name\") or \"Unknown\"\n        spend = _non_negative(ch.get(\"spend\", 0), f\"spend for {name}\")\n        revenue = _non_negative(ch.get(\"revenue\", 0), f\"revenue for {name}\")\n        new_cust = _non_negative(\n            ch.get(\"new_customers\", ch.get(\"customers\", 0)), f\"new_customers for {name}\"\n        )\n        roas = (\n            (revenue / spend).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n            if spend > 0\n            else None\n        )\n        cac = (\n            (spend / new_cust).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n            if new_cust > 0\n            else None\n        )\n        total_spend += spend\n        total_revenue += revenue\n        total_new_customers += new_cust\n        results.append(\n            {\n                \"channel\": name,\n                \"spend\": str(spend.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)),\n                \"revenue\": str(\n                    revenue.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n                ),\n                \"new_customers\": int(new_cust),\n                \"roas\": str(roas) if roas is not None else None,\n                \"cac\": str(cac) if cac is not None else None,\n            }\n        )\n    agg_roas = (\n        (total_revenue / total_spend).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n        if total_spend > 0\n        else None\n    )\n    agg_cac = (\n        (total_spend / total_new_customers).quantize(\n            Decimal(\"0.01\"), rounding=ROUND_HALF_UP\n        )\n        if total_new_customers > 0\n        else None\n    )\n    return {\n        \"channels\": results,\n        \"summary\": {\n            \"total_spend\": str(\n                total_spend.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n            ),\n            \"total_revenue\": str(\n                total_revenue.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n            ),\n            \"total_new_customers\": int(total_new_customers),\n            \"blended_roas\": str(agg_roas) if agg_roas is not None else None,\n            \"blended_cac\": str(agg_cac) if agg_cac is not None else None,\n        },\n    }\n\n\ndef export_json() -> Dict[str, Any]:\n    \"\"\"Single-source-of-truth zero-argument export function.\"\"\"\n    sample_events = [\n        {\"user_id\": \"u1\", \"date\": \"2025-01-10\"},\n        {\"user_id\": \"u1\", \"date\": \"2025-02-14\"},\n        {\"user_id\": \"u1\", \"date\": \"2025-03-01\"},\n        {\"user_id\": \"u2\", \"date\": \"2025-01-15\"},\n        {\"user_id\": \"u2\", \"date\": \"2025-02-18\"},\n        {\"user_id\": \"u3\", \"date\": \"2025-02-02\"},\n        {\"user_id\": \"u3\", \"date\": \"2025-03-12\"},\n        {\"user_id\": \"u4\", \"date\": \"2025-03-05\"},\n    ]\n    retention_res = cohort_retention(sample_events)\n    unit_res = unit_economics(\n        arpu=\"120.00\", gross_margin=\"0.80\", monthly_churn=\"0.05\", cac=\"480.00\"\n    )\n    channel_res = channel_table(\n        [\n            {\n                \"channel\": \"Paid Search\",\n                \"spend\": 5000,\n                \"revenue\": 15000,\n                \"new_customers\": 50,\n            },\n            {\n                \"channel\": \"Social Ads\",\n                \"spend\": 4000,\n                \"revenue\": 8000,\n                \"new_customers\": 32,\n            },\n            {\n                \"channel\": \"Referral\",\n                \"spend\": 1000,\n                \"revenue\": 5000,\n                \"new_customers\": 20,\n            },\n        ]\n    )\n    return {\n        \"retention\": retention_res,\n        \"unit_economics\": unit_res,\n        \"channels\": channel_res,\n    }\n", "model.py": "\"\"\"\nmodel.py - Canonical integration module exposing core routines and export_json.\n\"\"\"\n\nimport financial_engine as fe\n\nfrom typing import Any, Dict, List, Union\nfrom decimal import Decimal\n\nimport core\n\n\ndef month_index(date_str: str) -> int:\n    return core.month_index(date_str)\n\n\ndef month_label(m_idx: int) -> str:\n    return core.month_label(m_idx)\n\n\ndef cohort_retention(events: List[Dict[str, Any]]) -> Dict[str, Any]:\n    return core.cohort_retention(events)\n\n\ndef unit_economics(\n    arpu: Union[Decimal, str, float, int],\n    gross_margin: Union[Decimal, str, float, int],\n    monthly_churn: Union[Decimal, str, float, int],\n    cac: Union[Decimal, str, float, int],\n) -> Dict[str, Any]:\n    return core.unit_economics(arpu, gross_margin, monthly_churn, cac)\n\n\ndef channel_table(channels: List[Dict[str, Any]]) -> Dict[str, Any]:\n    return core.channel_table(channels)\n\n\ndef export_json() -> Dict[str, Any]:\n    return core.export_json()\n", "requirements.txt": "pytest", "test_deliverable.py": "\"\"\"\nVerification test suite for growth analytics core formulas, edge cases, and HTTP handlers.\n\"\"\"\n\nfrom decimal import Decimal\nimport io\nimport json\nimport pytest\nimport core\nimport model\nimport app\nfrom datetime import date\n\n\ndef test_cohort_retention_triangular_and_counts():\n    events = [\n        {\"user_id\": \"u1\", \"date\": \"2025-01-10\"},\n        {\"user_id\": \"u1\", \"date\": \"2025-02-14\"},\n        {\"user_id\": \"u1\", \"date\": \"2025-03-01\"},\n        {\"user_id\": \"u2\", \"date\": \"2025-01-20\"},\n        {\"user_id\": \"u2\", \"date\": \"2025-02-25\"},\n        {\"user_id\": \"u3\", \"date\": \"2025-02-05\"},\n        {\"user_id\": \"u3\", \"date\": \"2025-03-15\"},\n        {\"user_id\": \"u4\", \"date\": \"2025-03-10\"},\n    ]\n    res = core.cohort_retention(events)\n    cohorts = res[\"cohorts\"]\n    matrix = res[\"matrix\"]\n    assert cohorts == [\"2025-01\", \"2025-02\", \"2025-03\"]\n    assert matrix[0] == [2, 2, 1]\n    assert matrix[1] == [1, 1]\n    assert matrix[2] == [1]\n    row_lengths = [len(r) for r in matrix]\n    assert row_lengths == [3, 2, 1]\n\n\ndef test_unit_economics_exact_formulas():\n    res = model.unit_economics(\n        arpu=Decimal(\"100.00\"),\n        gross_margin=Decimal(\"0.75\"),\n        monthly_churn=Decimal(\"0.05\"),\n        cac=Decimal(\"300.00\"),\n    )\n    assert res[\"ltv\"] == \"1500.00\"\n    assert res[\"payback_months\"] == \"4.00\"\n    assert res[\"ltv_to_cac\"] == \"5.00\"\n\n\ndef test_unit_economics_invalid_bounds_raise():\n    with pytest.raises(ValueError, match=\"monthly_churn\"):\n        model.unit_economics(arpu=100, gross_margin=0.8, monthly_churn=0, cac=200)\n    with pytest.raises(ValueError, match=\"arpu\"):\n        model.unit_economics(arpu=-10, gross_margin=0.8, monthly_churn=0.05, cac=200)\n\n\ndef test_channel_table_metrics():\n    channels = [\n        {\n            \"channel\": \"Search\",\n            \"spend\": \"1000.00\",\n            \"revenue\": \"4000.00\",\n            \"new_customers\": \"20\",\n        },\n        {\n            \"channel\": \"Affiliate\",\n            \"spend\": \"500.00\",\n            \"revenue\": \"1500.00\",\n            \"new_customers\": \"10\",\n        },\n    ]\n    table = core.channel_table(channels)\n    rows = table[\"channels\"]\n    assert rows[0][\"roas\"] == \"4.00\"\n    assert rows[0][\"cac\"] == \"50.00\"\n    summary = table[\"summary\"]\n    assert summary[\"total_spend\"] == \"1500.00\"\n    assert summary[\"total_revenue\"] == \"5500.00\"\n    assert summary[\"total_new_customers\"] == 30\n    assert summary[\"blended_roas\"] == \"3.67\"\n    assert summary[\"blended_cac\"] == \"50.00\"\n\n\ndef test_export_json_non_empty():\n    exported = model.export_json()\n    assert isinstance(exported, dict)\n    assert \"retention\" in exported\n    assert \"unit_economics\" in exported\n    assert \"channels\" in exported\n    assert len(exported[\"channels\"][\"channels\"]) >= 3\n\n\ndef test_app_wsgi_endpoints():\n\n    def make_environ(path: str, method: str, body: dict) -> dict:\n        data = json.dumps(body).encode(\"utf-8\")\n        return {\n            \"REQUEST_METHOD\": method,\n            \"PATH_INFO\": path,\n            \"CONTENT_LENGTH\": str(len(data)),\n            \"wsgi.input\": io.BytesIO(data),\n        }\n\n    status_capture = []\n\n    def start_response(status, headers):\n        status_capture.append(status)\n\n    env = make_environ(\n        \"/api/unit\",\n        \"POST\",\n        {\n            \"arpu\": \"200.00\",\n            \"gross_margin\": \"0.80\",\n            \"monthly_churn\": \"0.04\",\n            \"cac\": \"800.00\",\n        },\n    )\n    res_bytes = app.application(env, start_response)\n    assert status_capture[-1].startswith(\"200\")\n    res_data = json.loads(b\"\".join(res_bytes).decode(\"utf-8\"))\n    assert res_data[\"ltv\"] == \"4000.00\"\n    assert res_data[\"payback_months\"] == \"5.00\"\n"};
+
+    function recalculateUnitEconomics(arpu, gm, churn, cac) {
+      if (arpu <= 0 || gm <= 0 || churn <= 0 || cac <= 0) {
+        return null;
+      }
+      const marginArpu = arpu * gm;
+      const ltv = marginArpu / churn;
+      const payback = cac / marginArpu;
+      const ltvToCac = ltv / cac;
+      return {
+        ltv: ltv.toFixed(2),
+        payback: payback.toFixed(2),
+        ltvToCac: ltvToCac.toFixed(2)
+      };
+    }
+
+    function wbRun() {
+      const out = document.getElementById("wb-output");
+      const ep = (document.getElementById("wb-endpoint") || {}).value || "/api/unit";
+      const cacVal = parseFloat((document.getElementById("wb-amount") || {}).value) || 0;
+      const arpuVal = parseFloat((document.getElementById("wb-arpu") || {}).value) || 0;
+      const gmVal = parseFloat((document.getElementById("wb-margin") || {}).value) || 0;
+      const churnVal = parseFloat((document.getElementById("wb-churn") || {}).value) || 0;
+
+      let payload = {};
+      try {
+        payload = JSON.parse((document.getElementById("wb-payload") || {}).value || "{}");
+      } catch (err) {
+        if (out) out.textContent = JSON.stringify({ status: 400, error: "Invalid JSON payload: " + err.message }, null, 2);
+        return;
+      }
+
+      if (cacVal < 0 || arpuVal < 0 || gmVal < 0 || churnVal < 0) {
+        if (out) out.textContent = JSON.stringify({ status: 422, error: "Rejected: strictly non-negative inputs required.", endpoint: ep }, null, 2);
+        return;
+      }
+
+      const res = recalculateUnitEconomics(arpuVal, gmVal, churnVal, cacVal);
+      if (res) {
+        const dLtv = document.getElementById("disp-ltv");
+        const dPayback = document.getElementById("disp-payback");
+        const dRatio = document.getElementById("disp-ratio");
+        if (dLtv) dLtv.textContent = "$" + Number(res.ltv).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        if (dPayback) dPayback.textContent = res.payback;
+        if (dRatio) dRatio.textContent = res.ltvToCac + "x";
+
+        if (out) {
+          out.textContent = JSON.stringify({
+            status: 200,
+            endpoint: ep,
+            unit_economics: {
+              arpu: arpuVal.toFixed(2),
+              gross_margin: gmVal.toFixed(4),
+              monthly_churn: churnVal.toFixed(4),
+              cac: cacVal.toFixed(2),
+              ltv: res.ltv,
+              payback_months: res.payback,
+              ltv_to_cac: res.ltvToCac
+            },
+            timestamp: new Date().toISOString()
+          }, null, 2);
+        }
+      } else {
+        if (out) {
+          out.textContent = JSON.stringify({
+            status: 422,
+            error: "Boundary condition: values must be strictly greater than 0 for LTV/Payback calculation.",
+            endpoint: ep
+          }, null, 2);
+        }
+      }
+    }
+
+    function syncPayload() {
+      const cac = document.getElementById("wb-amount").value;
+      const arpu = document.getElementById("wb-arpu").value;
+      const gm = document.getElementById("wb-margin").value;
+      const churn = document.getElementById("wb-churn").value;
+      const ta = document.getElementById("wb-payload");
+      if (ta) {
+        ta.value = JSON.stringify({
+          arpu: String(arpu),
+          gross_margin: String(gm),
+          monthly_churn: String(churn),
+          cac: String(cac)
+        }, null, 2);
+      }
+      wbRun();
+    }
+
+    function wbPreset(kind) {
+      const numEl = document.getElementById("wb-amount");
+      const arpuEl = document.getElementById("wb-arpu");
+      const gmEl = document.getElementById("wb-margin");
+      const churnEl = document.getElementById("wb-churn");
+
+      if (kind === "zero") {
+        if (numEl) numEl.value = "0";
+        if (arpuEl) arpuEl.value = "0";
+      } else if (kind === "invalid") {
+        if (numEl) numEl.value = "-100";
+        if (arpuEl) arpuEl.value = "-50";
+      } else {
+        if (numEl) numEl.value = "480";
+        if (arpuEl) arpuEl.value = "120";
+        if (gmEl) gmEl.value = "0.80";
+        if (churnEl) churnEl.value = "0.05";
+      }
+      syncPayload();
+    }
+
+    function wbExportJson() {
+      const text = (document.getElementById("wb-output") || {}).textContent || "{}";
+      try {
+        const blob = new Blob([text], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sandbox-output.json";
+        a.click();
+      } catch (_) {}
+    }
+
+    function showFile(filename) {
+      const content = FILES[filename] || "";
+      const codeView = document.getElementById("code-view");
+      if (codeView) codeView.textContent = content;
+
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach(btn => {
+        if (btn.textContent === filename) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    ["wb-amount", "wb-arpu", "wb-margin", "wb-churn"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", syncPayload);
+        el.addEventListener("change", syncPayload);
+      }
+    });
+
+    const epSelect = document.getElementById("wb-endpoint");
+    if (epSelect) {
+      epSelect.addEventListener("change", wbRun);
+    }
+
+    // Initial calculation
+    wbRun();
+  </script>
+</body>
+</html>
