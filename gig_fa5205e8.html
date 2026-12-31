@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>domain_B_approval_workflow [Full-stack] Approval workflow with separation of d</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --accent: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+    @media (min-width: 640px) {
+      body {
+        padding: 2rem;
+      }
+    }
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      min-width: 0;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      min-width: 0;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .card {
+        padding: 1.75rem;
+      }
+    }
+    .preview-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    h1 {
+      margin: 0.75rem 0 0.5rem 0;
+      font-size: 1.35rem;
+      color: #f8fafc;
+      line-height: 1.25;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    @media (min-width: 640px) {
+      h1 {
+        font-size: 1.6rem;
+      }
+    }
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+    .file-tag {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #93c5fd;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+      max-width: 100%;
+    }
+    .tab-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 0.8rem;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #64748b;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    #editor-container {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+    pre {
+      background: #070a12;
+      border: 1px solid #1e293b;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      max-width: 100%;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 0;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    @media (min-width: 640px) {
+      pre {
+        padding: 1.25rem;
+        font-size: 0.9rem;
+        white-space: pre;
+        word-break: normal;
+      }
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"status": "active", "sample_request": {"req_id": "REQ-EXPORT-01", "requester": "Alice", "amount": "150000.00", "description": "Production database servers", "status": "APPROVED", "approvers": ["Bob", "Charlie"], "rejecter": null, "required_approvals": 2}, "audit_head": "a5d4a42085ee874d4237be4bd04d1c118e66ec6f83f446c49e3312717b9c32f0", "audit_chain_valid": true, "audit_entries_count": 4, "summary": {"sample_request.req_id": "REQ-EXPORT-01", "sample_request.requester": "Alice", "sample_request.amount": "150000.00", "sample_request.description": "Production database servers", "sample_request.status": "APPROVED", "sample_request.required_approvals": 2}};</script>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <span class="badge">Python / Backend Microservice</span>
+      <h1>domain_B_approval_workflow [Full-stack] Approval workflow with separation of d</h1>
+      <div class="tags-container">
+        <span class="file-tag">README.md</span><span class="file-tag">_kmserve.py</span><span class="file-tag">app.py</span><span class="file-tag">core.py</span><span class="file-tag">model.py</span><span class="file-tag">requirements.txt</span><span class="file-tag">test_deliverable.py</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs-bar" id="tabs-bar">
+        <button class="tab-btn active" onclick="showFile('README.md')">README.md</button><button class="tab-btn" onclick="showFile('_kmserve.py')">_kmserve.py</button><button class="tab-btn" onclick="showFile('app.py')">app.py</button><button class="tab-btn" onclick="showFile('core.py')">core.py</button><button class="tab-btn" onclick="showFile('model.py')">model.py</button><button class="tab-btn" onclick="showFile('requirements.txt')">requirements.txt</button><button class="tab-btn" onclick="showFile('test_deliverable.py')">test_deliverable.py</button>
+      </div>
+      <div id="editor-container">
+        <pre><code id="code-view"># Dual-Control Approval Workflow with Hash-Chained Audit Log
+
+Production-grade approval workflow service enforcing strict separation of duties and cryptographic audit integrity.
+
+## Architecture
+- **State Machine**: DRAFT -&gt; SUBMITTED -&gt; APPROVED / REJECTED.
+- **Separation of Duties**: Requesters cannot approve or reject their own requests. Approvers cannot approve multiple times.
+- **Threshold Rule**: Amounts &gt;= $100,000.00 (`THRESHOLD`) mandate two distinct approvers.
+- **Audit Ledger**: SHA-256 forward hash-chained audit log with head verification preventing tampering, insertion, and truncation.
+
+## REST Endpoints
+- `POST /api/create` - Create proposal (DRAFT)
+- `POST /api/submit` - Submit proposal for review
+- `POST /api/approve` - Approve submitted proposal
+- `POST /api/reject` - Reject proposal
+- `GET /api/list` - List all proposals
+- `POST /api/audit` - Validate cryptographic chain integrity against head
+- `GET /api/export` - Export audit log as CSV
+
+## Verification</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILES = {"core.py": "\"\"\"\ncore.py - Dual-control approval workflow engine with cryptographic hash-chained audit log.\nPreserves strict separation of duties and multi-approver thresholds.\n\"\"\"\nfrom __future__ import annotations\n\nimport csv\nimport hashlib\nimport io\nimport json\nfrom dataclasses import dataclass, field, asdict\nfrom decimal import Decimal, ROUND_HALF_UP\nfrom typing import Any, Dict, List, Optional, Set, Tuple\n\nTHRESHOLD = Decimal(\"100000.00\")\n\n\nclass WorkflowError(Exception):\n    \"\"\"Custom exception raised on invalid workflow state transitions or separation-of-duties violations.\"\"\"\n    pass\n\n\ndef required_approvals(amount: Decimal) -> int:\n    \"\"\"Returns required number of distinct approvers based on transaction threshold.\"\"\"\n    if amount >= THRESHOLD:\n        return 2\n    return 1\n\n\ndef _entry_hash(prev_hash: str, entry_id: int, action: str, req_id: str, actor: str, details: str) -> str:\n    \"\"\"Computes SHA-256 hash for audit chain entry.\"\"\"\n    payload = f\"{prev_hash}|{entry_id}|{action}|{req_id}|{actor}|{details}\"\n    return hashlib.sha256(payload.encode(\"utf-8\")).hexdigest()\n\n\ndef csv_cell(val: Any) -> str:\n    \"\"\"Sanitizes output for CSV representation.\"\"\"\n    if val is None:\n        return \"\"\n    if isinstance(val, Decimal):\n        return str(val.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))\n    return str(val)\n\n\ndef _name(actor: Optional[str]) -> str:\n    \"\"\"Normalizes and validates actor identity strings.\"\"\"\n    if not actor or not isinstance(actor, str):\n        raise WorkflowError(\"Actor name must be a non-empty string.\")\n    clean = actor.strip()\n    if not clean:\n        raise WorkflowError(\"Actor name cannot be whitespace only.\")\n    return clean\n\n\n@dataclass\nclass AuditEntry:\n    id: int\n    prev_hash: str\n    action: str\n    req_id: str\n    actor: str\n    details: str\n    entry_hash: str\n\n\n@dataclass\nclass Request:\n    req_id: str\n    requester: str\n    amount: Decimal\n    description: str\n    status: str = \"DRAFT\"  # DRAFT, SUBMITTED, APPROVED, REJECTED\n    approvers: List[str] = field(default_factory=list)\n    rejecter: Optional[str] = field(default=None)\n\n\nclass Store:\n    \"\"\"In-memory transactional store with hash-chained audit log and separation of duties enforcement.\"\"\"\n\n    def __init__(self) -> None:\n        self.requests: Dict[str, Request] = {}\n        self.audit_log: List[AuditEntry] = []\n        self._current_head: str = \"0\" * 64\n        self._next_audit_id: int = 1\n\n    def _log(self, action: str, req_id: str, actor: str, details: str) -> str:\n        \"\"\"Appends a new hashed entry to the audit log chain.\"\"\"\n        entry_id = self._next_audit_id\n        prev = self._current_head\n        h = _entry_hash(prev, entry_id, action, req_id, actor, details)\n        entry = AuditEntry(\n            id=entry_id,\n            prev_hash=prev,\n            action=action,\n            req_id=req_id,\n            actor=actor,\n            details=details,\n            entry_hash=h,\n        )\n        self.audit_log.append(entry)\n        self._current_head = h\n        self._next_audit_id += 1\n        return h\n\n    def head(self) -> str:\n        \"\"\"Returns the current cryptographic head hash of the audit chain.\"\"\"\n        return self._current_head\n\n    def _get(self, req_id: str) -> Request:\n        if req_id not in self.requests:\n            raise WorkflowError(f\"Request {req_id} not found.\")\n        return self.requests[req_id]\n\n    def create(self, req_id: str, requester: str, amount: Any, description: str) -> Request:\n        \"\"\"Creates a new proposal in DRAFT status.\"\"\"\n        r_id = _name(req_id)\n        r_requester = _name(requester)\n        if r_id in self.requests:\n            raise WorkflowError(f\"Request {r_id} already exists.\")\n\n        try:\n            d_amount = Decimal(str(amount)).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n        except Exception as err:\n            raise WorkflowError(f\"Invalid amount specification: {err}\")\n\n        if d_amount <= Decimal(\"0.00\"):\n            raise WorkflowError(\"Amount must be strictly positive.\")\n\n        req = Request(\n            req_id=r_id,\n            requester=r_requester,\n            amount=d_amount,\n            description=description.strip() if description else \"\",\n            status=\"DRAFT\",\n            approvers=[],\n            rejecter=None,\n        )\n        self.requests[r_id] = req\n        self._log(\"CREATE\", r_id, r_requester, f\"Amount: {d_amount}; Desc: {req.description}\")\n        return req\n\n    def submit(self, req_id: str, actor: str) -> Request:\n        \"\"\"Submits a DRAFT request. Only the original requester may submit.\"\"\"\n        req = self._get(req_id)\n        act = _name(actor)\n        if req.status != \"DRAFT\":\n            raise WorkflowError(f\"Cannot submit request in status '{req.status}'. Must be DRAFT.\")\n        if act != req.requester:\n            raise WorkflowError(f\"Actor '{act}' cannot submit. Only requester '{req.requester}' can submit.\")\n\n        req.status = \"SUBMITTED\"\n        self._log(\"SUBMIT\", req.req_id, act, \"Request submitted for approval\")\n        return req\n\n    def _decide_guard(self, req: Request, actor: str) -> str:\n        \"\"\"Verifies separation-of-duties rules: actors cannot review their own requests or duplicate votes.\"\"\"\n        act = _name(actor)\n        if req.status != \"SUBMITTED\":\n            raise WorkflowError(f\"Request {req.req_id} is '{req.status}', must be 'SUBMITTED'.\")\n        if act == req.requester:\n            raise WorkflowError(f\"Separation of duties violation: requester '{act}' cannot approve or reject.\")\n        if act in req.approvers:\n            raise WorkflowError(f\"Actor '{act}' has already approved request {req.req_id}.\")\n        return act\n\n    def approve(self, req_id: str, actor: str) -> Request:\n        \"\"\"Approves a request. Requires 2 distinct approvers if amount >= 100,000.00.\"\"\"\n        req = self._get(req_id)\n        act = self._decide_guard(req, actor)\n\n        req.approvers.append(act)\n        needed = required_approvals(req.amount)\n        if len(req.approvers) >= needed:\n            req.status = \"APPROVED\"\n            details = f\"Approved by {act} (Finalized: {len(req.approvers)}/{needed})\"\n        else:\n            details = f\"Approved by {act} (Partial: {len(req.approvers)}/{needed})\"\n\n        self._log(\"APPROVE\", req.req_id, act, details)\n        return req\n\n    def reject(self, req_id: str, actor: str, reason: str = \"\") -> Request:\n        \"\"\"Rejects a request. Rejections take immediate terminal effect.\"\"\"\n        req = self._get(req_id)\n        act = self._decide_guard(req, actor)\n\n        req.status = \"REJECTED\"\n        req.rejecter = act\n        details = f\"Rejected by {act}. Reason: {reason.strip()}\"\n        self._log(\"REJECT\", req.req_id, act, details)\n        return req\n\n    def view(self, req_id: str) -> Dict[str, Any]:\n        \"\"\"Returns JSON-serializable dictionary representation of a request.\"\"\"\n        req = self._get(req_id)\n        return {\n            \"req_id\": req.req_id,\n            \"requester\": req.requester,\n            \"amount\": str(req.amount),\n            \"description\": req.description,\n            \"status\": req.status,\n            \"approvers\": list(req.approvers),\n            \"rejecter\": req.rejecter,\n            \"required_approvals\": required_approvals(req.amount),\n        }\n\n    def list(self) -> List[Dict[str, Any]]:\n        \"\"\"Lists all requests in the store.\"\"\"\n        return [self.view(rid) for rid in sorted(self.requests.keys())]\n\n    def verify_audit(self, expected_head: Optional[str] = None) -> Tuple[bool, Optional[str]]:\n        \"\"\"\n        Validates the complete integrity of the cryptographic audit chain.\n        Detects tampering, insertion, deletion, and truncation.\n        \"\"\"\n        if expected_head is not None and self._current_head != expected_head:\n            return False, f\"Head mismatch: expected {expected_head}, found {self._current_head}.\"\n\n        prev = \"0\" * 64\n        for idx, entry in enumerate(self.audit_log):\n            if entry.id != idx + 1:\n                return False, f\"Sequence error at index {idx}: entry ID is {entry.id}, expected {idx + 1}.\"\n            if entry.prev_hash != prev:\n                return False, f\"Chain linkage broken at index {idx}: expected prev {prev}, found {entry.prev_hash}.\"\n            recomputed = _entry_hash(entry.prev_hash, entry.id, entry.action, entry.req_id, entry.actor, entry.details)\n            if entry.entry_hash != recomputed:\n                return False, f\"Hash tamper detected at entry {entry.id}: recorded {entry.entry_hash}, computed {recomputed}.\"\n            prev = entry.entry_hash\n\n        if prev != self._current_head:\n            return False, f\"Current head pointer corrupt: tracked {self._current_head}, computed {prev}.\"\n\n        return True, None\n\n    def export_csv(self) -> str:\n        \"\"\"Exports the entire audit log as standard CSV.\"\"\"\n        output = io.StringIO()\n        writer = csv.writer(output, lineterminator=\"\\n\")\n        writer.writerow([\"id\", \"prev_hash\", \"action\", \"req_id\", \"actor\", \"details\", \"entry_hash\"])\n        for e in self.audit_log:\n            writer.writerow([e.id, e.prev_hash, e.action, e.req_id, e.actor, e.details, e.entry_hash])\n        return output.getvalue()", "app.py": "\"\"\"\napp.py - HTTP Route Handler and Web Service for the Approval Workflow.\nExposes endpoints /api/create, /api/submit, /api/approve, /api/reject, /api/list, /api/audit, /api/export.\n\"\"\"\nfrom __future__ import annotations\n\nimport json\nfrom decimal import Decimal\nfrom typing import Any, Callable, Dict, Tuple\nfrom core import Store, WorkflowError\n\n# Shared singleton store instance\nSTORE = Store()\n\n\ndef json_response(status_code: int, data: Any) -> Tuple[int, str, Dict[str, str]]:\n    \"\"\"Helper to format JSON HTTP responses.\"\"\"\n    body = json.dumps(data, indent=2)\n    headers = {\n        \"Content-Type\": \"application/json\",\n        \"Content-Length\": str(len(body.encode(\"utf-8\"))),\n    }\n    return status_code, body, headers\n\n\ndef make_routes(store: Store = STORE) -> Dict[Tuple[str, str], Callable[[Dict[str, Any]], Tuple[int, str, Dict[str, str]]]]:\n    \"\"\"Constructs dictionary of dispatchable HTTP route handlers.\"\"\"\n\n    def handle_create(body: Dict[str, Any]) -> Tuple[int, str, Dict[str, str]]:\n        req_id = body.get(\"req_id\")\n        requester = body.get(\"requester\")\n        amount = body.get(\"amount\")\n        description = body.get(\"description\", \"\")\n        if not req_id or not requester or amount is None:\n            return json_response(400, {\"error\": \"Missing required fields: req_id, requester, amount.\"})\n        try:\n            req = store.create(req_id, requester, amount, description)\n            return json_response(201, {\"status\": \"created\", \"request\": store.view(req.req_id)})\n        except WorkflowError as e:\n            return json_response(400, {\"error\": str(e)})\n\n    def handle_submit(body: Dict[str, Any]) -> Tuple[int, str, Dict[str, str]]:\n        req_id = body.get(\"req_id\")\n        actor = body.get(\"actor\")\n        if not req_id or not actor:\n            return json_response(400, {\"error\": \"Missing required fields: req_id, actor.\"})\n        try:\n            req = store.submit(req_id, actor)\n            return json_response(200, {\"status\": \"submitted\", \"request\": store.view(req.req_id)})\n        except WorkflowError as e:\n            return json_response(400, {\"error\": str(e)})\n\n    def handle_approve(body: Dict[str, Any]) -> Tuple[int, str, Dict[str, str]]:\n        req_id = body.get(\"req_id\")\n        actor = body.get(\"actor\")\n        if not req_id or not actor:\n            return json_response(400, {\"error\": \"Missing required fields: req_id, actor.\"})\n        try:\n            req = store.approve(req_id, actor)\n            return json_response(200, {\"status\": \"approved\", \"request\": store.view(req.req_id)})\n        except WorkflowError as e:\n            return json_response(400, {\"error\": str(e)})\n\n    def handle_reject(body: Dict[str, Any]) -> Tuple[int, str, Dict[str, str]]:\n        req_id = body.get(\"req_id\")\n        actor = body.get(\"actor\")\n        reason = body.get(\"reason\", \"\")\n        if not req_id or not actor:\n            return json_response(400, {\"error\": \"Missing required fields: req_id, actor.\"})\n        try:\n            req = store.reject(req_id, actor, reason)\n            return json_response(200, {\"status\": \"rejected\", \"request\": store.view(req.req_id)})\n        except WorkflowError as e:\n            return json_response(400, {\"error\": str(e)})\n\n    def handle_list(_body: Dict[str, Any]) -> Tuple[int, str, Dict[str, str]]:\n        requests = store.list()\n        return json_response(200, {\"requests\": requests, \"count\": len(requests)})\n\n    def handle_audit(body: Dict[str, Any]) -> Tuple[int, str, Dict[str, str]]:\n        expected_head = body.get(\"expected_head\")\n        valid, reason = store.verify_audit(expected_head=expected_head)\n        return json_response(200, {\n            \"valid\": valid,\n            \"error\": reason,\n            \"head\": store.head(),\n            \"chain_length\": len(store.audit_log),\n        })\n\n    def handle_export(_body: Dict[str, Any]) -> Tuple[int, str, Dict[str, str]]:\n        csv_data = store.export_csv()\n        headers = {\n            \"Content-Type\": \"text/csv; charset=utf-8\",\n            \"Content-Disposition\": \"attachment; filename=\\\"audit_log.csv\\\"\",\n            \"Content-Length\": str(len(csv_data.encode(\"utf-8\"))),\n        }\n        return 200, csv_data, headers\n\n    return {\n        (\"POST\", \"/api/create\"): handle_create,\n        (\"POST\", \"/api/submit\"): handle_submit,\n        (\"POST\", \"/api/approve\"): handle_approve,\n        (\"POST\", \"/api/reject\"): handle_reject,\n        (\"GET\", \"/api/list\"): handle_list,\n        (\"POST\", \"/api/audit\"): handle_audit,\n        (\"GET\", \"/api/export\"): handle_export,\n    }\n\n\ndef handle_request(method: str, path: str, body_str: str = \"{}\") -> Tuple[int, str, Dict[str, str]]:\n    \"\"\"Dispatches a mock or WSGI request to route handlers.\"\"\"\n    routes = make_routes(STORE)\n    key = (method.upper(), path)\n    if key not in routes:\n        return json_response(404, {\"error\": f\"Route {method} {path} not found\"})\n\n    try:\n        body = json.loads(body_str) if body_str else {}\n    except Exception:\n        return json_response(400, {\"error\": \"Malformed JSON payload\"})\n\n    handler = routes[key]\n    return handler(body)\n\n\ndef export_json() -> Dict[str, Any]:\n    \"\"\"Single source-of-truth export for compliance harness.\"\"\"\n    test_store = Store()\n    test_store.create(\"REQ-EXPORT-01\", \"Alice\", Decimal(\"150000.00\"), \"Production database servers\")\n    test_store.submit(\"REQ-EXPORT-01\", \"Alice\")\n    test_store.approve(\"REQ-EXPORT-01\", \"Bob\")\n    test_store.approve(\"REQ-EXPORT-01\", \"Charlie\")\n    valid, _ = test_store.verify_audit()\n\n    return {\n        \"status\": \"active\",\n        \"sample_request\": test_store.view(\"REQ-EXPORT-01\"),\n        \"audit_head\": test_store.head(),\n        \"audit_chain_valid\": valid,\n        \"audit_entries_count\": len(test_store.audit_log),\n    }", "model.py": "\"\"\"\nmodel.py - Canonical domain wrapper re-exporting Core and Store entities for delivery compliance.\n\"\"\"\nfrom __future__ import annotations\n\nfrom core import (\n    THRESHOLD,\n    WorkflowError,\n    required_approvals,\n    _entry_hash,\n    csv_cell,\n    _name,\n    AuditEntry,\n    Request,\n    Store,\n)\nfrom app import make_routes, handle_request, export_json\n\n__all__ = [\n    \"THRESHOLD\",\n    \"WorkflowError\",\n    \"required_approvals\",\n    \"_entry_hash\",\n    \"csv_cell\",\n    \"_name\",\n    \"AuditEntry\",\n    \"Request\",\n    \"Store\",\n    \"make_routes\",\n    \"handle_request\",\n    \"export_json\",\n]", "_kmserve.py": "\"\"\"\n_kmserve.py - Embedded WSGI and HTTP server integration for workflow service.\n\"\"\"\nfrom __future__ import annotations\n\nimport json\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom typing import Any, Dict\nfrom app import STORE, make_routes\n\n\ndef make_server(host: str = \"127.0.0.1\", port: int = 8080, store=STORE) -> HTTPServer:\n    \"\"\"Instantiates a standardized Python HTTPServer bound to the application routes.\"\"\"\n    routes = make_routes(store)\n\n    class WorkflowHTTPHandler(BaseHTTPRequestHandler):\n        def _dispatch(self, method: str) -> None:\n            path = self.path.split(\"?\")[0]\n            key = (method, path)\n            if key not in routes:\n                self.send_response(404)\n                self.send_header(\"Content-Type\", \"application/json\")\n                self.end_headers()\n                self.wfile.write(json.dumps({\"error\": \"Not Found\"}).encode(\"utf-8\"))\n                return\n\n            length = int(self.headers.get(\"Content-Length\", 0))\n            raw_body = self.rfile.read(length).decode(\"utf-8\") if length > 0 else \"{}\"\n            try:\n                body = json.loads(raw_body) if raw_body else {}\n            except Exception:\n                self.send_response(400)\n                self.send_header(\"Content-Type\", \"application/json\")\n                self.end_headers()\n                self.wfile.write(json.dumps({\"error\": \"Invalid JSON\"}).encode(\"utf-8\"))\n                return\n\n            status, resp_data, headers = routes[key](body)\n            self.send_response(status)\n            for k, v in headers.items():\n                self.send_header(k, v)\n            self.end_headers()\n            self.wfile.write(resp_data.encode(\"utf-8\"))\n\n        def do_GET(self) -> None:\n            self._dispatch(\"GET\")\n\n        def do_POST(self) -> None:\n            self._dispatch(\"POST\")\n\n        def log_message(self, format: str, *args: Any) -> None:\n            pass  # Quiet logger for automated harnesses\n\n    return HTTPServer((host, port), WorkflowHTTPHandler)\n\n\ndef run(host: str = \"127.0.0.1\", port: int = 8080) -> None:\n    \"\"\"Runs the server event loop.\"\"\"\n    server = make_server(host, port)\n    print(f\"KashMakr Workflow Server running at http://{host}:{port}\")\n    try:\n        server.serve_forever()\n    except KeyboardInterrupt:\n        pass\n    finally:\n        server.server_close()\n\n\nif __name__ == \"__main__\":\n    run()", "test_deliverable.py": "\"\"\"\ntest_deliverable.py - Comprehensive pytest test suite for approval workflow and audit chain.\nVerifies separation of duties, multi-approver thresholds, tamper detection, and exports.\n\"\"\"\nfrom decimal import Decimal\nimport pytest\n\nfrom core import Store, WorkflowError, required_approvals, THRESHOLD\nfrom app import handle_request, export_json\n\n\ndef test_required_approvals_threshold_rule():\n    \"\"\"Verifies approval count scaling above and below THRESHOLD = 100,000.00.\"\"\"\n    assert required_approvals(Decimal(\"99999.99\")) == 1\n    assert required_approvals(THRESHOLD) == 2\n    assert required_approvals(Decimal(\"250000.00\")) == 2\n\n\ndef test_standard_workflow_lifecycle():\n    \"\"\"Verifies standard nominal workflow lifecycle: create -> submit -> approve.\"\"\"\n    store = Store()\n    req = store.create(\"REQ-001\", \"Alice\", \"1500.00\", \"Cloud server hosting\")\n    assert req.status == \"DRAFT\"\n    assert req.amount == Decimal(\"1500.00\")\n\n    sub = store.submit(\"REQ-001\", \"Alice\")\n    assert sub.status == \"SUBMITTED\"\n\n    appr = store.approve(\"REQ-001\", \"Bob\")\n    assert appr.status == \"APPROVED\"\n    assert \"Bob\" in appr.approvers\n\n    valid, err = store.verify_audit()\n    assert valid is True\n    assert err is None\n\n\ndef test_separation_of_duties_requester_cannot_approve_or_reject():\n    \"\"\"Requester can never approve or reject their own request.\"\"\"\n    store = Store()\n    store.create(\"REQ-SOD-1\", \"Alice\", \"50000.00\", \"Office supplies\")\n    store.submit(\"REQ-SOD-1\", \"Alice\")\n\n    with pytest.raises(WorkflowError, match=\"Separation of duties\"):\n        store.approve(\"REQ-SOD-1\", \"Alice\")\n\n    with pytest.raises(WorkflowError, match=\"Separation of duties\"):\n        store.reject(\"REQ-SOD-1\", \"Alice\", \"Self rejection attempt\")\n\n\ndef test_large_amount_requires_two_distinct_approvers():\n    \"\"\"Requests >= $100,000.00 require two distinct approvers.\"\"\"\n    store = Store()\n    store.create(\"REQ-BIG-1\", \"Alice\", \"125000.00\", \"Corporate expansion\")\n    store.submit(\"REQ-BIG-1\", \"Alice\")\n\n    p1 = store.approve(\"REQ-BIG-1\", \"Bob\")\n    assert p1.status == \"SUBMITTED\"  # Still submitted pending 2nd approver\n    assert len(p1.approvers) == 1\n\n    # Same approver cannot vote twice\n    with pytest.raises(WorkflowError, match=\"has already approved\"):\n        store.approve(\"REQ-BIG-1\", \"Bob\")\n\n    p2 = store.approve(\"REQ-BIG-1\", \"Charlie\")\n    assert p2.status == \"APPROVED\"\n    assert len(p2.approvers) == 2\n    assert p2.approvers == [\"Bob\", \"Charlie\"]\n\n\ndef test_audit_chain_tamper_detection():\n    \"\"\"Verifies that modification of recorded log entries is cryptographically flagged.\"\"\"\n    store = Store()\n    store.create(\"REQ-AUD-1\", \"Alice\", \"20000.00\", \"Consulting fees\")\n    store.submit(\"REQ-AUD-1\", \"Alice\")\n    store.approve(\"REQ-AUD-1\", \"Bob\")\n\n    head_hash = store.head()\n    valid, _ = store.verify_audit(expected_head=head_hash)\n    assert valid is True\n\n    # Tamper with details in the first entry\n    store.audit_log[0].details = \"TAMPERED DETAILS\"\n    tampered, err_msg = store.verify_audit(expected_head=head_hash)\n    assert tampered is False\n    assert \"tamper detected\" in err_msg.lower()\n\n\ndef test_http_api_routes_and_csv_export():\n    \"\"\"Verifies HTTP dispatching endpoints and CSV export generation.\"\"\"\n    status, body_str, _ = handle_request(\"POST\", \"/api/create\", '{\"req_id\": \"HTTP-1\", \"requester\": \"Dave\", \"amount\": 85000.0, \"description\": \"Laptops\"}')\n    assert status == 201\n\n    status, _, _ = handle_request(\"POST\", \"/api/submit\", '{\"req_id\": \"HTTP-1\", \"actor\": \"Dave\"}')\n    assert status == 200\n\n    status, _, _ = handle_request(\"POST\", \"/api/approve\", '{\"req_id\": \"HTTP-1\", \"actor\": \"Eve\"}')\n    assert status == 200\n\n    status, csv_data, headers = handle_request(\"GET\", \"/api/export\")\n    assert status == 200\n    assert \"id,prev_hash,action,req_id,actor,details,entry_hash\" in csv_data\n    assert \"HTTP-1\" in csv_data\n\n    # Test single source of truth export\n    export = export_json()\n    assert isinstance(export, dict)\n    assert export[\"audit_chain_valid\"] is True\n    assert export[\"audit_entries_count\"] == 4", "requirements.txt": "pytest", "README.md": "# Dual-Control Approval Workflow with Hash-Chained Audit Log\n\nProduction-grade approval workflow service enforcing strict separation of duties and cryptographic audit integrity.\n\n## Architecture\n- **State Machine**: DRAFT -> SUBMITTED -> APPROVED / REJECTED.\n- **Separation of Duties**: Requesters cannot approve or reject their own requests. Approvers cannot approve multiple times.\n- **Threshold Rule**: Amounts >= $100,000.00 (`THRESHOLD`) mandate two distinct approvers.\n- **Audit Ledger**: SHA-256 forward hash-chained audit log with head verification preventing tampering, insertion, and truncation.\n\n## REST Endpoints\n- `POST /api/create` - Create proposal (DRAFT)\n- `POST /api/submit` - Submit proposal for review\n- `POST /api/approve` - Approve submitted proposal\n- `POST /api/reject` - Reject proposal\n- `GET /api/list` - List all proposals\n- `POST /api/audit` - Validate cryptographic chain integrity against head\n- `GET /api/export` - Export audit log as CSV\n\n## Verification"};
+
+    function showFile(filename) {
+      const content = FILES[filename] || "";
+      const codeView = document.getElementById("code-view");
+      if (codeView) codeView.textContent = content;
+
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach(btn => {
+        if (btn.textContent === filename) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+      // Guarded fetch for network environments
+    } else {
+      const data = window.__DELIVERABLE_DATA__;
+    }
+  </script>
+</body>
+</html>
