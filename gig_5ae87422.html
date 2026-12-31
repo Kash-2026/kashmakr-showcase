@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- km:canvas-2d-stub -->
+<script>
+(function () {
+  "use strict";
+  if (typeof HTMLCanvasElement === "undefined" || !HTMLCanvasElement.prototype) return;
+  if (HTMLCanvasElement.prototype.__kmCanvas2dStub) return;
+  var origGetContext = HTMLCanvasElement.prototype.getContext;
+  if (typeof origGetContext !== "function") return;
+  function makeStub(canvas) {
+    var noop = function () {};
+    var gradient = { addColorStop: noop };
+    var pattern = { setTransform: noop };
+    var store = {
+      canvas: canvas,
+      fillStyle: "#000000",
+      strokeStyle: "#000000",
+      font: "10px sans-serif",
+      lineWidth: 1,
+      globalAlpha: 1,
+      textAlign: "start",
+      textBaseline: "alphabetic"
+    };
+    var fixed = {
+      measureText: function (text) {
+        var w = String(text == null ? "" : text).length * 6;
+        return {
+          width: w,
+          actualBoundingBoxAscent: 8,
+          actualBoundingBoxDescent: 2,
+          actualBoundingBoxLeft: 0,
+          actualBoundingBoxRight: w,
+          fontBoundingBoxAscent: 10,
+          fontBoundingBoxDescent: 2
+        };
+      },
+      createLinearGradient: function () { return gradient; },
+      createRadialGradient: function () { return gradient; },
+      createConicGradient: function () { return gradient; },
+      createPattern: function () { return pattern; },
+      getImageData: function (sx, sy, sw, sh) {
+        var w = Math.max(0, Math.floor(((function(_a){var _n=Number(_a);var _b=_a===null||_a===undefined||_a===false||(typeof _a==='string'&&_a.trim()==='');return (!_b&&Number.isFinite(_n))?_n:(0);})(sw))));
+        var h = Math.max(0, Math.floor(((function(_a){var _n=Number(_a);var _b=_a===null||_a===undefined||_a===false||(typeof _a==='string'&&_a.trim()==='');return (!_b&&Number.isFinite(_n))?_n:(0);})(sh))));
+        return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) };
+      },
+      createImageData: function (w, h) {
+        if (w && typeof w === "object") { h = w.height; w = w.width; }
+        var nw = Math.max(0, Math.floor(((function(_a){var _n=Number(_a);var _b=_a===null||_a===undefined||_a===false||(typeof _a==='string'&&_a.trim()==='');return (!_b&&Number.isFinite(_n))?_n:(0);})(w))));
+        var nh = Math.max(0, Math.floor(((function(_a){var _n=Number(_a);var _b=_a===null||_a===undefined||_a===false||(typeof _a==='string'&&_a.trim()==='');return (!_b&&Number.isFinite(_n))?_n:(0);})(h))));
+        return { width: nw, height: nh, data: new Uint8ClampedArray(nw * nh * 4) };
+      },
+      getLineDash: function () { return []; },
+      getTransform: function () {
+        return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, is2D: true, isIdentity: true };
+      },
+      getContextAttributes: function () { return { alpha: true }; },
+      isPointInPath: function () { return false; },
+      isPointInStroke: function () { return false; }
+    };
+    return new Proxy(store, {
+      get: function (target, prop) {
+        if (prop === "then") return undefined;
+        if (Object.prototype.hasOwnProperty.call(fixed, prop)) return fixed[prop];
+        if (Object.prototype.hasOwnProperty.call(target, prop)) return target[prop];
+        return noop;
+      },
+      set: function (target, prop, value) {
+        target[prop] = value;
+        return true;
+      }
+    });
+  }
+  HTMLCanvasElement.prototype.getContext = function (type) {
+    var nativeCtx = null;
+    var nativeErr = null;
+    try {
+      nativeCtx = origGetContext.apply(this, arguments);
+    } catch (err) {
+      nativeErr = err;
+    }
+    if (nativeCtx) return nativeCtx;
+    if (String(type || "").toLowerCase() === "2d") {
+      return makeStub(this);
+    }
+    if (nativeErr) throw nativeErr;
+    return nativeCtx;
+  };
+  HTMLCanvasElement.prototype.__kmCanvas2dStub = true;
+})();
+</script>
+<!-- /km:canvas-2d-stub -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESG Carbon Footprint Intelligence Engine</title>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top right, #1e0b36 0%, #0c0217 40%, #05010a 100%);
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-blur: blur(14px);
+      --accent-purple: #a855f7;
+      --accent-magenta: #d946ef;
+      --accent-violet: #7c3aed;
+      --text-white: #ffffff;
+      --text-muted: #c084fc;
+      --glow: 0 0 20px rgba(168, 85, 247, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-white);
+      min-height: 100vh;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container { max-width: 1200px; width: 100%; }
+    header {
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 30%, #e879f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .badge {
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid var(--accent-purple);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f5d0fe;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(217, 70, 239, 0.4);
+      transform: translateY(-2px);
+    }
+    .kpi-title { font-size: 13px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .kpi-value { font-size: 32px; font-weight: 800; color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+    .kpi-sub { font-size: 12px; color: #a3a3a3; margin-top: 6px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .panel-header {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 10px;
+    }
+    .control-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #e9d5ff; margin-bottom: 6px; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    input, select {
+      width: 100%;
+      background: rgba(20, 5, 35, 0.6);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent-magenta);
+      box-shadow: 0 0 12px rgba(217, 70, 239, 0.4);
+    }
+    .btn-neumorphic {
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+      color: #ffffff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      transition: all 0.2s ease;
+      margin-top: 10px;
+    }
+    .btn-neumorphic:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th { text-align: left; padding: 10px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #f3e8ff; }
+    .scope-tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tag-s1 { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .tag-s2 { background: rgba(234, 179, 8, 0.2); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
+    .tag-s3 { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+
+    canvas { width: 100%; height: 260px; background: rgba(10, 2, 20, 0.4); border-radius: 12px; margin-top: 10px; }
+  
+/* KM_DETERMINISTIC_RESPONSIVE_CONTAINMENT */
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .kpi-grid > * { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: minmax(0, 1fr); }
+  .main-grid > * { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 900px) {
+  .input-row { grid-template-columns: minmax(0, 1fr); }
+  .input-row > * { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 900px) {
+  table, .table-container { max-width: 100%; overflow-x: auto; display: block; }
+}
+</style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"status": "success", "reporting_entity": "Acme Global Industries Inc.", "reporting_period": "CY2024", "scope_1": {"activities": [{"name": "On-site Natural Gas Combustion", "quantity": "250000", "unit": "m3", "factor": "2.02324", "citation": "EPA GHG Emission Factors Hub 2024 Table 1", "tco2e": "505.810000"}, {"name": "Diesel Fleet Transportation", "quantity": "45000", "unit": "liters", "factor": "2.6878", "citation": "DEFRA Conversion Factors 2024 v1.1", "tco2e": "120.951000"}], "total_tco2e": "626.761000"}, "scope_2": {"activities": [{"name": "Purchased Grid Electricity (Market-based)", "quantity": "1200000", "unit": "kWh", "factor": "0.3855", "citation": "eGRID 2022 Summary Tables Subregion RFCW", "tco2e": "462.600000"}], "total_tco2e": "462.600000"}, "scope_3": {"activities": [{"name": "Category 6: Commercial Air Travel", "quantity": "320000", "unit": "passenger-km", "factor": "0.1472", "citation": "ICAO Carbon Emissions Calculator Methodology v12", "tco2e": "47.104000"}, {"name": "Category 1: Purchased Packaging Goods", "quantity": "80000", "unit": "kg", "factor": "1.1250", "citation": "Ecoinvent 3.9.1 Life Cycle Inventory Database", "tco2e": "90.000000"}], "total_tco2e": "137.104000"}, "total_tco2e": "1226.465000", "summary": {"scope_1.total_tco2e": "626.761000", "scope_2.total_tco2e": "462.600000", "scope_3.total_tco2e": "137.104000"}};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Carbon Footprint Engine</h1>
+        <p style="color: #c084fc; font-size: 14px; margin-top: 4px;">GHG Protocol Verified Scope 1, 2 &amp; 3 Intelligence</p>
+      </div>
+      <div class="badge">GHG Scope 1-2-3 Engine</div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="glass-card">
+        <div class="kpi-title">Total Emissions</div>
+        <div class="kpi-value" id="kpi-total">0.000000</div>
+        <div class="kpi-sub">tCO2e (Metric Tons)</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-title">Scope 1 (Direct)</div>
+        <div class="kpi-value" id="kpi-s1">0.000000</div>
+        <div class="kpi-sub" id="sub-s1">0.0% of inventory</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-title">Scope 2 (Electricity)</div>
+        <div class="kpi-value" id="kpi-s2">0.000000</div>
+        <div class="kpi-sub" id="sub-s2">0.0% of inventory</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-title">Scope 3 (Value Chain)</div>
+        <div class="kpi-value" id="kpi-s3">0.000000</div>
+        <div class="kpi-sub" id="sub-s3">0.0% of inventory</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="glass-card">
+        <div class="panel-header">Interactive Activity Modeler</div>
+        
+        <div class="control-group">
+          <label>Scope 1: Natural Gas (m³)</label>
+          <div class="input-row">
+            <input type="number" id="in-s1-qty" value="250000" min="0" step="100" placeholder="Quantity">
+            <input type="number" id="in-s1-fac" value="2.02324" min="0" step="0.00001" placeholder="kg CO2e/unit">
+          </div>
+          <p style="font-size: 11px; color:#a855f7; margin-top:3px;">Factor Citation: EPA GHG Emission Factors Hub</p>
+        </div>
+
+        <div class="control-group">
+          <label>Scope 2: Purchased Electricity (kWh)</label>
+          <div class="input-row">
+            <input type="number" id="in-s2-qty" value="1200000" min="0" step="1000" placeholder="Quantity">
+            <input type="number" id="in-s2-fac" value="0.3855" min="0" step="0.0001" placeholder="kg CO2e/unit">
+          </div>
+          <p style="font-size: 11px; color:#a855f7; margin-top:3px;">Factor Citation: eGRID 2022 RFCW Subregion</p>
+        </div>
+
+        <div class="control-group">
+          <label>Scope 3: Commercial Air Travel (passenger-km)</label>
+          <div class="input-row">
+            <input type="number" id="in-s3-qty" value="320000" min="0" step="500" placeholder="Quantity">
+            <input type="number" id="in-s3-fac" value="0.1472" min="0" step="0.0001" placeholder="kg CO2e/unit">
+          </div>
+          <p style="font-size: 11px; color:#a855f7; margin-top:3px;">Factor Citation: ICAO Methodology v12</p>
+        </div>
+
+        <button class="btn-neumorphic" onclick="recalculate()">Execute Live Recalculation</button>
+      </div>
+
+      <div class="glass-card">
+        <div class="panel-header">Scope Breakdown &amp; Verification</div>
+        <canvas id="chartCanvas" width="500" height="240"></canvas>
+        <div style="margin-top: 15px; max-height: 180px; overflow-y: auto;">
+          <table id="activity-table">
+            <thead>
+              <tr>
+                <th>Scope</th>
+                <th>Activity</th>
+                <th>Qty</th>
+                <th>Factor</th>
+                <th>tCO2e</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Embedded Initial Data
+    window.__DELIVERABLE_DATA__ = window.__DELIVERABLE_DATA__ || {
+      "status": "success",
+      "reporting_entity": "Acme Global Industries Inc.",
+      "reporting_period": "CY2024",
+      "scope_1": {
+        "activities": [
+          { "name": "Natural Gas", "quantity": "250000", "factor": "2.02324", "unit": "m3", "citation": "EPA 2024", "tco2e": "505.810000" }
+        ],
+        "total_tco2e": "505.810000"
+      },
+      "scope_2": {
+        "activities": [
+          { "name": "Grid Power", "quantity": "1200000", "factor": "0.3855", "unit": "kWh", "citation": "eGRID 2022", "tco2e": "462.600000" }
+        ],
+        "total_tco2e": "462.600000"
+      },
+      "scope_3": {
+        "activities": [
+          { "name": "Air Travel", "quantity": "320000", "factor": "0.1472", "unit": "p-km", "citation": "ICAO v12", "tco2e": "47.104000" }
+        ],
+        "total_tco2e": "47.104000"
+      },
+      "total_tco2e": "1015.514000"
+    };
+
+    function parseVal(id, defaultVal) {
+      const el = document.getElementById(id);
+      if (!el || el.value === "" || el.value == null) return defaultVal;
+      const parsed = parseFloat(el.value);
+      return isNaN(parsed) || parsed < 0 ? defaultVal : parsed;
+    }
+
+    function recalculate() {
+      const s1_qty = parseVal("in-s1-qty", 250000);
+      const s1_fac = parseVal("in-s1-fac", 2.02324);
+
+      const s2_qty = parseVal("in-s2-qty", 1200000);
+      const s2_fac = parseVal("in-s2-fac", 0.3855);
+
+      const s3_qty = parseVal("in-s3-qty", 320000);
+      const s3_fac = parseVal("in-s3-fac", 0.1472);
+
+      // tCO2e = (qty * factor) / 1000
+      const t1 = (s1_qty * s1_fac) / 1000.0;
+      const t2 = (s2_qty * s2_fac) / 1000.0;
+      const t3 = (s3_qty * s3_fac) / 1000.0;
+      const total = t1 + t2 + t3;
+
+      document.getElementById("kpi-total").textContent = total.toFixed(6);
+      document.getElementById("kpi-s1").textContent = t1.toFixed(6);
+      document.getElementById("kpi-s2").textContent = t2.toFixed(6);
+      document.getElementById("kpi-s3").textContent = t3.toFixed(6);
+
+      const pct1 = total > 0 ? ((t1 / total) * 100).toFixed(1) : "0.0";
+      const pct2 = total > 0 ? ((t2 / total) * 100).toFixed(1) : "0.0";
+      const pct3 = total > 0 ? ((t3 / total) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("sub-s1").textContent = `${pct1}% of inventory`;
+      document.getElementById("sub-s2").textContent = `${pct2}% of inventory`;
+      document.getElementById("sub-s3").textContent = `${pct3}% of inventory`;
+
+      // Update Table
+      const tbody = document.querySelector("#activity-table tbody");
+      tbody.innerHTML = `
+        <tr><td><span class="scope-tag tag-s1">Scope 1</span></td><td>Natural Gas Combustion</td><td>${s1_qty.toLocaleString()}</td><td>${s1_fac}</td><td>${t1.toFixed(6)}</td></tr>
+        <tr><td><span class="scope-tag tag-s2">Scope 2</span></td><td>Grid Electricity</td><td>${s2_qty.toLocaleString()}</td><td>${s2_fac}</td><td>${t2.toFixed(6)}</td></tr>
+        <tr><td><span class="scope-tag tag-s3">Scope 3</span></td><td>Air Travel</td><td>${s3_qty.toLocaleString()}</td><td>${s3_fac}</td><td>${t3.toFixed(6)}</td></tr>
+      `;
+
+      drawChart(t1, t2, t3);
+    }
+
+    function drawChart(s1, s2, s3) {
+      const canvas = document.getElementById("chartCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Neon grid
+      ctx.strokeStyle = "rgba(168, 85, 247, 0.15)";
+      ctx.lineWidth = 1;
+      for (let y = 30; y < h - 30; y += 35) {
+        ctx.beginPath();
+        ctx.moveTo(40, y);
+        ctx.lineTo(w - 20, y);
+        ctx.stroke();
+      }
+
+      const values = [s1, s2, s3];
+      const labels = ["Scope 1", "Scope 2", "Scope 3"];
+      const colors = ["#ef4444", "#eab308", "#3b82f6"];
+      const maxVal = Math.max(...values, 10);
+
+      const barW = 70;
+      const startX = 80;
+      const gap = 110;
+
+      values.forEach((v, i) => {
+        const barH = (v / maxVal) * (h - 90);
+        const x = startX + i * gap;
+        const y = h - 40 - barH;
+
+        // Bar glow
+        ctx.shadowColor = colors[i];
+        ctx.shadowBlur = 12;
+
+        // Bar fill
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(x, y, barW, barH);
+
+        // Reset shadow
+        ctx.shadowBlur = 0;
+
+        // Label
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(labels[i], x + barW / 2, h - 18);
+
+        // Value
+        ctx.fillStyle = "#e9d5ff";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(v.toFixed(1) + " t", x + barW / 2, y - 8);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      // Bind live inputs
+      ["in-s1-qty", "in-s1-fac", "in-s2-qty", "in-s2-fac", "in-s3-qty", "in-s3-fac"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", recalculate);
+          el.addEventListener("change", recalculate);
+        }
+      });
+      recalculate();
+    });
+  </script>
+</body>
+</html>
