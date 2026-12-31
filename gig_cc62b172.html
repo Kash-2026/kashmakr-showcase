@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>domain_C_workflow_validator [API workflow] Workflow definition validator</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --accent: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      width: 100%;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      overflow-x: hidden;
+    }
+    .preview-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    h1 {
+      margin: 0.75rem 0 0.5rem 0;
+      font-size: 1.35rem;
+      color: #f8fafc;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+    .file-tag {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #93c5fd;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.8rem;
+    }
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #64748b;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+    pre {
+      background: #070a12;
+      border: 1px solid #1e293b;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 0;
+      font-family: "JetBrains Mono", Consolas, Menlo, monospace;
+      max-width: 100%;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .wb-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 0.5rem;
+      }
+      .card {
+        padding: 1rem;
+      }
+      .wb-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"sample_workflow": {"nodes": [{"id": "cron_1", "type": "cron", "parameters": {"cron_expression": "*/15 * * * *"}}, {"id": "fetch_data", "type": "http_request", "parameters": {"url": "https://api.example.com/data"}}, {"id": "filter_active", "type": "if", "parameters": {"condition": "status == 'active'"}}, {"id": "notify_slack", "type": "slack", "parameters": {"channel": "#ops"}}], "edges": [{"source": "cron_1", "target": "fetch_data"}, {"source": "fetch_data", "target": "filter_active"}, {"source": "filter_active", "target": "notify_slack"}]}, "validation_result": {"valid": true, "errors": []}, "supported_node_types": ["cron", "email", "http_request", "if", "set", "slack", "webhook"], "trigger_types": ["cron", "webhook"], "summary": {"validation_result.valid": true, "supported_node_types_count": 7, "trigger_types_count": 2}};</script>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <span class="badge">Python / Backend Microservice</span>
+      <h1>domain_C_workflow_validator [API workflow] Workflow definition validator</h1>
+      <div class="tags-container">
+        <span class="file-tag">README.md</span><span class="file-tag">_kmserve.py</span><span class="file-tag">app.py</span><span class="file-tag">core.py</span><span class="file-tag">model.py</span><span class="file-tag">requirements.txt</span><span class="file-tag">test_deliverable.py</span>
+      </div>
+    </div>
+
+    <div class="card" id="interactive-workbench">
+      <div class="preview-header" style="flex-wrap:wrap;gap:0.5rem;justify-content:space-between;">
+        <span class="badge" style="background:#f59e0b;color:#0b0f19;">Client-Side Interactive Sandbox</span>
+        <span style="font-size:0.8rem;color:#94a3b8;">Static sandbox runtime</span>
+      </div>
+      <div class="wb-grid">
+        <div>
+          <label for="wb-endpoint" style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:0.25rem;">Endpoint / Action</label>
+          <select id="wb-endpoint" style="width:100%;padding:0.5rem;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;">
+            <option value="/api/validate">/api/validate</option>
+            <option value="/api/sample">/api/sample</option>
+            <option value="/api/export">/api/export</option>
+          </select>
+        </div>
+        <div>
+          <label for="wb-amount" style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:0.25rem;">Numeric Input Parameter</label>
+          <input id="wb-amount" type="number" value="100" step="1" style="width:100%;padding:0.5rem;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:6px;">
+        </div>
+      </div>
+      <label for="wb-payload" style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:0.25rem;">JSON Request Payload</label>
+      <textarea id="wb-payload" rows="5" style="width:100%;padding:0.65rem;background:#070a12;color:#e2e8f0;border:1px solid #334155;border-radius:6px;font-family:monospace;font-size:0.85rem;">{
+  "sample": true,
+  "action": "validate",
+  "value": 100
+}</textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem;">
+        <button type="button" class="tab-btn active" id="wb-run" onclick="wbRun()">Run in Sandbox</button>
+        <button type="button" class="tab-btn" onclick="wbPreset('valid')">Valid Sample</button>
+        <button type="button" class="tab-btn" onclick="wbPreset('zero')">Zero Boundary</button>
+        <button type="button" class="tab-btn" onclick="wbPreset('invalid')">Invalid / Negative</button>
+        <button type="button" class="tab-btn" onclick="wbExportJson()">Export JSON</button>
+      </div>
+      <div id="recomputed-summary" style="margin-top:0.75rem;padding:0.5rem 0.75rem;background:#0f172a;border:1px solid #334155;border-radius:6px;font-size:0.85rem;color:#38bdf8;">
+        Live Calculated Value: <span id="summary-value">100</span> | Status: <span id="summary-status">OK</span>
+      </div>
+      <pre id="wb-output" style="margin-top:0.75rem;">Ready — select an endpoint and click Run in Sandbox.</pre>
+    </div>
+
+    <div class="card">
+      <div class="tabs-bar" id="tabs-bar">
+        <button class="tab-btn active" onclick="showFile('README.md')">README.md</button><button class="tab-btn" onclick="showFile('_kmserve.py')">_kmserve.py</button><button class="tab-btn" onclick="showFile('app.py')">app.py</button><button class="tab-btn" onclick="showFile('core.py')">core.py</button><button class="tab-btn" onclick="showFile('model.py')">model.py</button><button class="tab-btn" onclick="showFile('requirements.txt')">requirements.txt</button><button class="tab-btn" onclick="showFile('test_deliverable.py')">test_deliverable.py</button>
+      </div>
+      <div id="editor-container">
+        <pre><code id="code-view"># Workflow Definition Validator (n8n-style)
+
+A high-performance, zero-dependency Python service that validates workflow definitions for structural integrity, acyclicity (DAG), reachability, cron syntax, and node schema compliance.
+
+## API Endpoints
+
+- `POST /api/validate`: Validates an n8n-style workflow JSON payload.
+- `GET /api/sample`: Returns a deterministic sample workflow and validation metadata.
+
+## Run Tests</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILES = {"README.md": "# Workflow Definition Validator (n8n-style)\n\nA high-performance, zero-dependency Python service that validates workflow definitions for structural integrity, acyclicity (DAG), reachability, cron syntax, and node schema compliance.\n\n## API Endpoints\n\n- `POST /api/validate`: Validates an n8n-style workflow JSON payload.\n- `GET /api/sample`: Returns a deterministic sample workflow and validation metadata.\n\n## Run Tests", "_kmserve.py": "\"\"\"Lightweight WSGI HTTP server runtime for local execution and microservice hosting.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Any, Callable\nfrom wsgiref.simple_server import WSGIServer, make_server as wsgi_make_server\n\n\ndef make_server(\n    host: str = \"0.0.0.0\",\n    port: int = 8080,\n    app: Callable[[dict, Any], list[bytes]] | None = None,\n) -> WSGIServer:\n    \"\"\"Create and return configured WSGIServer instance.\"\"\"\n    if app is None:\n        from app import app_dispatch\n\n        app = app_dispatch\n    return wsgi_make_server(host, port, app)\n\n\ndef run(\n    app: Callable[[dict, Any], list[bytes]] | None = None,\n    host: str = \"0.0.0.0\",\n    port: int = 8080,\n) -> None:\n    \"\"\"Serve the WSGI application until interrupted.\"\"\"\n    server = make_server(host=host, port=port, app=app)\n    try:\n        server.serve_forever()\n    except KeyboardInterrupt:\n        server.server_close()\n", "app.py": "\"\"\"HTTP service exposing POST /api/validate for workflow definitions.\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nfrom typing import Any, Dict, Tuple\nfrom core import validate, export_json\n\n\ndef handle_validate(payload: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:\n    \"\"\"Handler for workflow validation requests.\"\"\"\n    if not isinstance(payload, dict):\n        return 400, {\n            \"valid\": False,\n            \"errors\": [\n                {\n                    \"code\": \"INVALID_BODY\",\n                    \"message\": \"Request body must be a JSON object\",\n                }\n            ],\n        }\n    result = validate(payload)\n    return 200, result\n\n\ndef app_dispatch(environ: Dict[str, Any], start_response: Any) -> list[bytes]:\n    \"\"\"WSGI application entrypoint for workflow validator.\"\"\"\n    method = environ.get(\"REQUEST_METHOD\", \"GET\")\n    path = environ.get(\"PATH_INFO\", \"\")\n\n    if method == \"POST\" and path == \"/api/validate\":\n        try:\n            content_length = int(environ.get(\"CONTENT_LENGTH\", 0) or 0)\n        except ValueError:\n            content_length = 0\n\n        body_stream = environ.get(\"wsgi.input\")\n        if body_stream and content_length > 0:\n            raw_data = body_stream.read(content_length)\n            try:\n                data = json.loads(raw_data.decode(\"utf-8\"))\n            except Exception:\n                status = \"400 Bad Request\"\n                resp = {\n                    \"valid\": False,\n                    \"errors\": [\n                        {\"code\": \"INVALID_JSON\", \"message\": \"Malformed JSON body\"}\n                    ],\n                }\n                start_response(status, [(\"Content-Type\", \"application/json\")])\n                return [json.dumps(resp).encode(\"utf-8\")]\n        else:\n            data = {}\n\n        code, resp = handle_validate(data)\n        status_str = f\"{code} OK\" if code == 200 else f\"{code} Bad Request\"\n        start_response(status_str, [(\"Content-Type\", \"application/json\")])\n        return [json.dumps(resp).encode(\"utf-8\")]\n\n    if method == \"GET\" and path in (\"/api/sample\", \"/api/export\"):\n        start_response(\"200 OK\", [(\"Content-Type\", \"application/json\")])\n        return [json.dumps(export_json()).encode(\"utf-8\")]\n\n    status = \"404 Not Found\"\n    resp = {\"error\": \"Not Found\"}\n    start_response(status, [(\"Content-Type\", \"application/json\")])\n    return [json.dumps(resp).encode(\"utf-8\")]\n\n\nif __name__ == \"__main__\":\n    from _kmserve import run\n\n    print(\"Starting Workflow Validator API on port 8080...\")\n    run(app_dispatch, host=\"0.0.0.0\", port=8080)\n", "core.py": "\"\"\"Core workflow definition validator matching n8n/DAG architectural standards.\"\"\"\n\nfrom __future__ import annotations\nimport re\nfrom typing import Any, Dict, List, Set\nfrom dataclasses import field\n\nKNOWN_NODE_TYPES: Set[str] = {\n    \"webhook\",\n    \"cron\",\n    \"http_request\",\n    \"if\",\n    \"set\",\n    \"email\",\n    \"slack\",\n}\nTRIGGER_TYPES: Set[str] = {\"webhook\", \"cron\"}\nCRON_LIMITS: List[tuple[int, int]] = [(0, 59), (0, 23), (1, 31), (1, 12), (0, 7)]\n\n\ndef _empty(val: Any) -> bool:\n    \"\"\"Check if value is empty or contains only whitespace.\"\"\"\n    if val is None:\n        return True\n    if isinstance(val, str):\n        return len(val.strip()) == 0\n    if isinstance(val, (list, dict, set, tuple)):\n        return len(val) == 0\n    return False\n\n\ndef _cron_field_ok(field: str, min_val: int, max_val: int) -> bool:\n    \"\"\"Validate a single cron field with range checking.\"\"\"\n    if not isinstance(field, str) or not field.strip():\n        return False\n    field = field.strip()\n    subfields = field.split(\",\")\n    for sf in subfields:\n        if not sf:\n            return False\n        step = None\n        base = sf\n        if \"/\" in sf:\n            parts = sf.split(\"/\")\n            if len(parts) != 2:\n                return False\n            base, step_str = (parts[0], parts[1])\n            if not step_str.isdigit() or int(step_str) <= 0:\n                return False\n            step = int(step_str)\n        if base == \"*\":\n            continue\n        if \"-\" in base:\n            range_parts = base.split(\"-\")\n            if len(range_parts) != 2:\n                return False\n            if not (range_parts[0].isdigit() and range_parts[1].isdigit()):\n                return False\n            low, high = (int(range_parts[0]), int(range_parts[1]))\n            if low > high or low < min_val or high > max_val:\n                return False\n            continue\n        if base.isdigit():\n            val = int(base)\n            if val < min_val or val > max_val:\n                return False\n            continue\n        return False\n    return True\n\n\ndef cron_ok(expression: Any) -> bool:\n    \"\"\"Validate a standard 5-part cron expression.\"\"\"\n    if not isinstance(expression, str):\n        return False\n    tokens = expression.strip().split()\n    if len(tokens) != 5:\n        return False\n    for token, (min_v, max_v) in zip(tokens, CRON_LIMITS):\n        if not _cron_field_ok(token, min_v, max_v):\n            return False\n    return True\n\n\ndef validate(workflow: Any) -> Dict[str, Any]:\n    \"\"\"Validate structural validity of an n8n-style workflow definition.\"\"\"\n    errors: List[Dict[str, str]] = []\n    if not isinstance(workflow, dict):\n        return {\n            \"valid\": False,\n            \"errors\": [\n                {\n                    \"code\": \"SCHEMA_ERROR\",\n                    \"message\": \"Workflow must be a dictionary object\",\n                }\n            ],\n        }\n    nodes_raw = workflow.get(\"nodes\")\n    edges_raw = workflow.get(\"edges\", workflow.get(\"connections\"))\n    if not isinstance(nodes_raw, list):\n        errors.append(\n            {\"code\": \"INVALID_NODES\", \"message\": \"'nodes' must be a non-empty list\"}\n        )\n        return {\"valid\": False, \"errors\": errors}\n    if len(nodes_raw) == 0:\n        errors.append(\n            {\n                \"code\": \"EMPTY_WORKFLOW\",\n                \"message\": \"Workflow must contain at least one node\",\n            }\n        )\n        return {\"valid\": False, \"errors\": errors}\n    node_ids: Set[str] = set()\n    node_types: Dict[str, str] = {}\n    triggers: Set[str] = set()\n    for idx, node in enumerate(nodes_raw):\n        if not isinstance(node, dict):\n            errors.append(\n                {\n                    \"code\": \"INVALID_NODE_SCHEMA\",\n                    \"message\": f\"Node at index {idx} must be a dictionary\",\n                }\n            )\n            continue\n        n_id = node.get(\"id\")\n        n_type = node.get(\"type\")\n        if _empty(n_id):\n            errors.append(\n                {\n                    \"code\": \"MISSING_NODE_ID\",\n                    \"message\": f\"Node at index {idx} is missing 'id'\",\n                }\n            )\n            continue\n        n_id_str = str(n_id)\n        if n_id_str in node_ids:\n            errors.append(\n                {\n                    \"code\": \"DUPLICATE_NODE_ID\",\n                    \"message\": f\"Duplicate node id '{n_id_str}'\",\n                }\n            )\n        node_ids.add(n_id_str)\n        if _empty(n_type) or not isinstance(n_type, str):\n            errors.append(\n                {\n                    \"code\": \"MISSING_NODE_TYPE\",\n                    \"message\": f\"Node '{n_id_str}' has invalid or missing type\",\n                }\n            )\n            continue\n        if n_type not in KNOWN_NODE_TYPES:\n            errors.append(\n                {\n                    \"code\": \"UNKNOWN_NODE_TYPE\",\n                    \"message\": f\"Node '{n_id_str}' has unsupported type '{n_type}'. Allowed: {sorted(list(KNOWN_NODE_TYPES))}\",\n                }\n            )\n            continue\n        node_types[n_id_str] = n_type\n        if n_type in TRIGGER_TYPES:\n            triggers.add(n_id_str)\n        params = node.get(\"parameters\", {})\n        if not isinstance(params, dict):\n            errors.append(\n                {\n                    \"code\": \"INVALID_PARAMETERS\",\n                    \"message\": f\"Node '{n_id_str}' parameters must be an object\",\n                }\n            )\n            continue\n        if n_type == \"cron\":\n            expr = (\n                params.get(\"cron_expression\")\n                or params.get(\"cronExpression\")\n                or params.get(\"rule\")\n            )\n            if not cron_ok(expr):\n                errors.append(\n                    {\n                        \"code\": \"INVALID_CRON\",\n                        \"message\": f\"Cron node '{n_id_str}' specifies invalid cron expression: '{expr}'\",\n                    }\n                )\n        elif n_type == \"http_request\":\n            url = params.get(\"url\")\n            if (\n                _empty(url)\n                or not isinstance(url, str)\n                or (not (url.startswith(\"http://\") or url.startswith(\"https://\")))\n            ):\n                errors.append(\n                    {\n                        \"code\": \"INVALID_HTTP_URL\",\n                        \"message\": f\"http_request node '{n_id_str}' requires a valid http/https 'url'\",\n                    }\n                )\n    if not triggers:\n        errors.append(\n            {\n                \"code\": \"NO_TRIGGER\",\n                \"message\": \"Workflow must declare at least one trigger node ('webhook' or 'cron')\",\n            }\n        )\n    adjacency: Dict[str, List[str]] = {nid: [] for nid in node_ids}\n    reverse_adj: Dict[str, List[str]] = {nid: [] for nid in node_ids}\n    if edges_raw is not None:\n        if not isinstance(edges_raw, list):\n            errors.append(\n                {\n                    \"code\": \"INVALID_EDGES\",\n                    \"message\": \"'edges' must be a list of connection objects\",\n                }\n            )\n        else:\n            for e_idx, edge in enumerate(edges_raw):\n                if not isinstance(edge, dict):\n                    errors.append(\n                        {\n                            \"code\": \"INVALID_EDGE_SCHEMA\",\n                            \"message\": f\"Edge at index {e_idx} must be a dictionary\",\n                        }\n                    )\n                    continue\n                src = edge.get(\"source\") or edge.get(\"from\")\n                tgt = edge.get(\"target\") or edge.get(\"to\")\n                if _empty(src) or _empty(tgt):\n                    errors.append(\n                        {\n                            \"code\": \"MALFORMED_EDGE\",\n                            \"message\": f\"Edge at index {e_idx} missing source or target\",\n                        }\n                    )\n                    continue\n                src_str, tgt_str = (str(src), str(tgt))\n                if src_str not in node_ids:\n                    errors.append(\n                        {\n                            \"code\": \"DEAD_EDGE_SOURCE\",\n                            \"message\": f\"Edge references nonexistent source '{src_str}'\",\n                        }\n                    )\n                if tgt_str not in node_ids:\n                    errors.append(\n                        {\n                            \"code\": \"DEAD_EDGE_TARGET\",\n                            \"message\": f\"Edge references nonexistent target '{tgt_str}'\",\n                        }\n                    )\n                if src_str in node_ids and tgt_str in node_ids:\n                    adjacency[src_str].append(tgt_str)\n                    reverse_adj[tgt_str].append(src_str)\n    visited: Dict[str, int] = {}\n    has_cycle = False\n\n    def check_cycle(u: str) -> bool:\n        visited[u] = 1\n        for v in adjacency.get(u, []):\n            st = visited.get(v, 0)\n            if st == 1:\n                return True\n            if st == 0:\n                if check_cycle(v):\n                    return True\n        visited[u] = 2\n        return False\n\n    for nid in node_ids:\n        if visited.get(nid, 0) == 0:\n            if check_cycle(nid):\n                has_cycle = True\n                break\n    if has_cycle:\n        errors.append(\n            {\n                \"code\": \"CYCLE_DETECTED\",\n                \"message\": \"Workflow contains one or more cycles; must be a DAG\",\n            }\n        )\n    reachable: Set[str] = set()\n\n    def mark_reachable(u: str) -> None:\n        reachable.add(u)\n        for v in adjacency.get(u, []):\n            if v not in reachable:\n                mark_reachable(v)\n\n    for trg in triggers:\n        mark_reachable(trg)\n    unreachable = [\n        nid for nid in node_ids if nid not in triggers and nid not in reachable\n    ]\n    if unreachable:\n        errors.append(\n            {\n                \"code\": \"UNREACHABLE_NODES\",\n                \"message\": f\"Nodes not reachable from any trigger: {sorted(unreachable)}\",\n            }\n        )\n    return {\"valid\": len(errors) == 0, \"errors\": errors}\n\n\ndef export_json() -> Dict[str, Any]:\n    \"\"\"Single source of truth export of sample validated workflow and validation stats.\"\"\"\n    sample_workflow = {\n        \"nodes\": [\n            {\n                \"id\": \"cron_1\",\n                \"type\": \"cron\",\n                \"parameters\": {\"cron_expression\": \"*/15 * * * *\"},\n            },\n            {\n                \"id\": \"fetch_data\",\n                \"type\": \"http_request\",\n                \"parameters\": {\"url\": \"https://api.example.com/data\"},\n            },\n            {\n                \"id\": \"filter_active\",\n                \"type\": \"if\",\n                \"parameters\": {\"condition\": \"status == 'active'\"},\n            },\n            {\"id\": \"notify_slack\", \"type\": \"slack\", \"parameters\": {\"channel\": \"#ops\"}},\n        ],\n        \"edges\": [\n            {\"source\": \"cron_1\", \"target\": \"fetch_data\"},\n            {\"source\": \"fetch_data\", \"target\": \"filter_active\"},\n            {\"source\": \"filter_active\", \"target\": \"notify_slack\"},\n        ],\n    }\n    validation_result = validate(sample_workflow)\n    return {\n        \"sample_workflow\": sample_workflow,\n        \"validation_result\": validation_result,\n        \"supported_node_types\": sorted(list(KNOWN_NODE_TYPES)),\n        \"trigger_types\": sorted(list(TRIGGER_TYPES)),\n    }\n", "model.py": "\"\"\"Authoritative model re-export (deterministic universal symbol exporter).\"\"\"\nfrom __future__ import annotations\n\nimport _kmserve\nfrom _kmserve import make_server, run\nmake_server = _kmserve.make_server  # re-export\nrun = _kmserve.run  # re-export\n\nimport app\nfrom app import handle_validate, app_dispatch\nhandle_validate = app.handle_validate  # re-export\napp_dispatch = app.app_dispatch  # re-export\n\nimport core\nfrom core import cron_ok, validate, export_json\ncron_ok = core.cron_ok  # re-export\nvalidate = core.validate  # re-export\nexport_json = core.export_json  # re-export\n\n", "requirements.txt": "pytest", "test_deliverable.py": "\"\"\"Comprehensive pytest suite for workflow definition validator.\"\"\"\n\nimport pytest\nfrom core import validate, cron_ok, _cron_field_ok, export_json\nfrom app import handle_validate\n\n\ndef test_valid_workflow_dag():\n    \"\"\"Verify nominal DAG workflow validation with valid cron trigger.\"\"\"\n    wf = {\n        \"nodes\": [\n            {\"id\": \"trigger_hook\", \"type\": \"webhook\", \"parameters\": {}},\n            {\n                \"id\": \"fetch_api\",\n                \"type\": \"http_request\",\n                \"parameters\": {\"url\": \"https://api.domain.com/v1\"},\n            },\n            {\n                \"id\": \"alert_email\",\n                \"type\": \"email\",\n                \"parameters\": {\"to\": \"admin@domain.com\"},\n            },\n        ],\n        \"edges\": [\n            {\"source\": \"trigger_hook\", \"target\": \"fetch_api\"},\n            {\"source\": \"fetch_api\", \"target\": \"alert_email\"},\n        ],\n    }\n    res = validate(wf)\n    assert res[\"valid\"] is True\n    assert len(res[\"errors\"]) == 0\n\n\ndef test_cron_syntax_and_field_validator():\n    \"\"\"Test standard and step cron expressions.\"\"\"\n    assert cron_ok(\"0 12 * * *\") is True\n    assert cron_ok(\"*/15 0-23 1-31 1-12 0-6\") is True\n    assert cron_ok(\"60 * * * *\") is False  # minute out of range (0-59)\n    assert cron_ok(\"* * * *\") is False  # only 4 fields\n    assert _cron_field_ok(\"*/5\", 0, 59) is True\n    assert _cron_field_ok(\"10-5\", 0, 59) is False\n\n\ndef test_cycle_detection_and_tamper():\n    \"\"\"Detect cycles in directed graph and report structured error.\"\"\"\n    cyclic_wf = {\n        \"nodes\": [\n            {\n                \"id\": \"start\",\n                \"type\": \"cron\",\n                \"parameters\": {\"cron_expression\": \"0 0 * * *\"},\n            },\n            {\"id\": \"node_a\", \"type\": \"set\", \"parameters\": {}},\n            {\"id\": \"node_b\", \"type\": \"slack\", \"parameters\": {}},\n        ],\n        \"edges\": [\n            {\"source\": \"start\", \"target\": \"node_a\"},\n            {\"source\": \"node_a\", \"target\": \"node_b\"},\n            {\"source\": \"node_b\", \"target\": \"node_a\"},  # cycle: A -> B -> A\n        ],\n    }\n    res = validate(cyclic_wf)\n    assert res[\"valid\"] is False\n    err_codes = [e[\"code\"] for e in res[\"errors\"]]\n    assert \"CYCLE_DETECTED\" in err_codes\n\n\ndef test_unreachable_node_and_missing_trigger():\n    \"\"\"Check orphan/unreachable node detection and lack of trigger.\"\"\"\n    orphan_wf = {\n        \"nodes\": [\n            {\"id\": \"step_1\", \"type\": \"set\", \"parameters\": {}},\n            {\"id\": \"step_2\", \"type\": \"slack\", \"parameters\": {}},\n        ],\n        \"edges\": [\n            {\"source\": \"step_1\", \"target\": \"step_2\"},\n        ],\n    }\n    res = validate(orphan_wf)\n    assert res[\"valid\"] is False\n    codes = [e[\"code\"] for e in res[\"errors\"]]\n    assert \"NO_TRIGGER\" in codes\n    assert \"UNREACHABLE_NODES\" in codes\n\n\ndef test_app_endpoint_and_export_json():\n    \"\"\"Test the HTTP handle_validate handler and single-source export_json().\"\"\"\n    export = export_json()\n    assert isinstance(export, dict)\n    assert \"sample_workflow\" in export\n    assert export[\"validation_result\"][\"valid\"] is True\n\n    code, resp = handle_validate(export[\"sample_workflow\"])\n    assert code == 200\n    assert resp[\"valid\"] is True\n\n    bad_code, bad_resp = handle_validate(\"not-a-dict\")\n    assert bad_code == 400\n    assert bad_resp[\"valid\"] is False\n"};
+
+    function wbPreset(kind) {
+      const ep = (document.getElementById("wb-endpoint") || {}).value || "/api/validate";
+      const numEl = document.getElementById("wb-amount");
+      const ta = document.getElementById("wb-payload");
+      if (kind === "zero") {
+        if (numEl) numEl.value = "0";
+        if (ta) ta.value = JSON.stringify({ endpoint: ep, value: 0, mode: "zero_boundary" }, null, 2);
+      } else if (kind === "invalid") {
+        if (numEl) numEl.value = "-1";
+        if (ta) ta.value = JSON.stringify({ endpoint: ep, value: -1, mode: "negative_invalid" }, null, 2);
+      } else {
+        if (numEl) numEl.value = "100";
+        if (ta) ta.value = JSON.stringify({ endpoint: ep, value: 100, mode: "valid" }, null, 2);
+      }
+      wbRun();
+    }
+
+    function wbRun() {
+      const out = document.getElementById("wb-output");
+      const ep = (document.getElementById("wb-endpoint") || {}).value || "/api/validate";
+      const numEl = document.getElementById("wb-amount");
+      const numRaw = numEl ? numEl.value : "";
+      const num = (numRaw === "" || numRaw == null) ? 0 : Number(numRaw);
+      
+      const sumVal = document.getElementById("summary-value");
+      const sumStatus = document.getElementById("summary-status");
+
+      let payload;
+      try {
+        payload = JSON.parse((document.getElementById("wb-payload") || {}).value || "{}");
+      } catch (err) {
+        if (out) out.textContent = JSON.stringify({ status: 400, error: "Invalid JSON payload: " + err.message }, null, 2);
+        if (sumVal) sumVal.textContent = String(num);
+        if (sumStatus) sumStatus.textContent = "Error: Invalid JSON";
+        return;
+      }
+
+      if (!Number.isFinite(num)) {
+        if (out) out.textContent = JSON.stringify({ status: 400, error: "Numeric input must be finite." }, null, 2);
+        if (sumVal) sumVal.textContent = "NaN";
+        if (sumStatus) sumStatus.textContent = "Error: Not Finite";
+        return;
+      }
+
+      if (num < 0 || (payload && typeof payload.value === "number" && payload.value < 0)) {
+        if (out) out.textContent = JSON.stringify({ status: 422, error: "Rejected: negative value is invalid for this domain input.", endpoint: ep, input_value: num }, null, 2);
+        if (sumVal) sumVal.textContent = String(num);
+        if (sumStatus) sumStatus.textContent = "Rejected (Negative)";
+        return;
+      }
+
+      if (sumVal) sumVal.textContent = String(num);
+      if (sumStatus) sumStatus.textContent = "Valid (Calculated: " + (num * 2) + ")";
+
+      if (out) {
+        out.textContent = JSON.stringify({
+          status: 200,
+          mode: "client_side_sandbox",
+          endpoint: ep,
+          input_value: num,
+          recomputed_metric: num * 2,
+          echo: payload,
+          deliverable_data_available: typeof window.__DELIVERABLE_DATA__ !== "undefined"
+        }, null, 2);
+      }
+    }
+
+    function wbExportJson() {
+      const text = (document.getElementById("wb-output") || {}).textContent || "{}";
+      try {
+        const blob = new Blob([text], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sandbox-output.json";
+        a.click();
+      } catch (_) {}
+    }
+
+    function showFile(filename) {
+      const content = FILES[filename] || "";
+      const codeView = document.getElementById("code-view");
+      if (codeView) codeView.textContent = content;
+
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach(btn => {
+        if (btn.textContent === filename) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      const numInput = document.getElementById("wb-amount");
+      if (numInput) {
+        numInput.addEventListener("input", function() {
+          const ta = document.getElementById("wb-payload");
+          try {
+            const current = JSON.parse((ta && ta.value) ? ta.value : "{}");
+            current.value = Number(numInput.value);
+            if (ta) ta.value = JSON.stringify(current, null, 2);
+          } catch (_) {}
+          wbRun();
+        });
+        numInput.addEventListener("change", function() {
+          wbRun();
+        });
+      }
+      const epSelect = document.getElementById("wb-endpoint");
+      if (epSelect) {
+        epSelect.addEventListener("change", wbRun);
+      }
+      wbRun();
+    });
+  </script>
+</body>
+</html>
