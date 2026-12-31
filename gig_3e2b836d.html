@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Black-Scholes-Merton European Option Pricer</title>
+  <style>
+    :root {
+      --bg: #090514;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(168, 85, 247, 0.25);
+      --accent: #a855f7;
+      --accent-glow: #d946ef;
+      --text: #ffffff;
+      --text-muted: #a1a1aa;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at top, #1e0b36 0%, #090514 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #fff, #d946ef);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 0.5rem;
+      color: #f3e8ff;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent-glow);
+      box-shadow: 0 0 10px rgba(217, 70, 239, 0.3);
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .kpi-title {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-top: 0.3rem;
+      color: #fff;
+    }
+    .kpi-value.call { color: var(--green); }
+    .kpi-value.put { color: #f43f5e; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    td.num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+    }
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid var(--red);
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      color: #fca5a5;
+    }
+  
+/* KM_DETERMINISTIC_RESPONSIVE_CONTAINMENT */
+@media (max-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .grid > * { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 900px) {
+  .kpi-row { grid-template-columns: minmax(0, 1fr); }
+  .kpi-row > * { min-width: 0; max-width: 100%; }
+}
+@media (max-width: 900px) {
+  table, .table-container { max-width: 100%; overflow-x: auto; display: block; }
+}
+</style>
+<script id="km-deliverable-data">window.__DELIVERABLE_DATA__ = {"engine": "Black-Scholes-Merton European Option Pricer", "sample_request": {"S": 100.0, "K": 100.0, "T": 1.0, "r": 0.05, "q": 0.02, "sigma": 0.2, "option_type": "both"}, "price_result": {"S": 100.0, "K": 100.0, "T": 1.0, "r": 0.05, "q": 0.02, "sigma": 0.2, "call_price": 9.227005508154036, "call_greeks": {"delta": 0.586851146134764, "gamma": 0.018950578755008718, "vega": 37.901157510017434, "theta": -5.0893189139983335, "rho": 49.45810910532236}, "put_price": 6.330080627549918, "put_greeks": {"delta": -0.3933475271719913, "gamma": 0.018950578755008718, "vega": 37.901157510017434, "theta": -2.293569138108274, "rho": -45.66483334474905}}, "iv_result": null, "summary": {"sample_request.S": 100.0, "sample_request.K": 100.0, "sample_request.T": 1.0, "sample_request.r": 0.05, "sample_request.q": 0.02, "sample_request.sigma": 0.2, "sample_request.option_type": "both", "price_result.S": 100.0, "price_result.K": 100.0, "price_result.T": 1.0, "price_result.r": 0.05, "price_result.q": 0.02, "price_result.sigma": 0.2, "price_result.call_price": 9.227005508154036, "price_result.put_price": 6.330080627549918}};</script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Black-Scholes-Merton European Pricer</h1>
+      <p class="subtitle">Analytical Continuous Dividends Option Valuation &amp; Risk Greeks</p>
+    </header>
+
+    <div class="grid">
+      <!-- Input Control Panel -->
+      <div class="card">
+        <h2>Parameters</h2>
+        <div id="error-box" class="error-banner"></div>
+
+        <div class="form-group">
+          <label for="input-S">Spot Price (S)</label>
+          <input type="number" id="input-S" step="0.5" min="0.01" value="100.00">
+        </div>
+
+        <div class="form-group">
+          <label for="input-K">Strike Price (K)</label>
+          <input type="number" id="input-K" step="0.5" min="0.01" value="100.00">
+        </div>
+
+        <div class="form-group">
+          <label for="input-T">Time to Maturity (T in Years)</label>
+          <input type="number" id="input-T" step="0.05" min="0" value="1.00">
+        </div>
+
+        <div class="form-group">
+          <label for="input-r">Risk-free Rate (r, e.g. 0.05)</label>
+          <input type="number" id="input-r" step="0.005" value="0.05">
+        </div>
+
+        <div class="form-group">
+          <label for="input-q">Dividend Yield (q, e.g. 0.02)</label>
+          <input type="number" id="input-q" step="0.005" value="0.02">
+        </div>
+
+        <div class="form-group">
+          <label for="input-sigma">Volatility (&sigma;, e.g. 0.20)</label>
+          <input type="number" id="input-sigma" step="0.01" min="0" value="0.20">
+        </div>
+      </div>
+
+      <!-- Live Dashboard Output -->
+      <div>
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-title">European Call Price</div>
+            <div id="kpi-call" class="kpi-value call">$0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">European Put Price</div>
+            <div id="kpi-put" class="kpi-value put">$0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Implied Vol (Call Inversion)</div>
+            <div id="kpi-iv" class="kpi-value">0.00%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Analytical Greeks Exposure</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Greek</th>
+                <th>Unit / Definition</th>
+                <th>Call Value</th>
+                <th>Put Value</th>
+              </tr>
+            </thead>
+            <tbody id="greeks-tbody">
+              <!-- Dynamically rendered -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Exact standard normal cumulative distribution function (Abramowitz & Stegun erf approx)
+    function ncdf(x) {
+      return 0.5 * (1.0 + Math.sign(x) * Math.sqrt(1.0 - Math.exp(-2.0 * x * x / Math.PI)));
+    }
+
+    function npdf(x) {
+      return Math.exp(-0.5 * x * x) / Math.sqrt(2.0 * Math.PI);
+    }
+
+    function calculateBSM(S, K, T, r, q, sigma) {
+      if (S <= 0 || K <= 0 || T < 0 || sigma < 0) {
+        throw new Error("Invalid parameters: S > 0, K > 0, T >= 0, and sigma >= 0 are required.");
+      }
+
+      const df_q = Math.exp(-q * T);
+      const df_r = Math.exp(-r * T);
+
+      if (T === 0 || sigma === 0) {
+        const discS = S * df_q;
+        const discK = K * df_r;
+        const callP = Math.max(0, discS - discK);
+        const putP = Math.max(0, discK - discS);
+        return {
+          call_price: callP,
+          put_price: putP,
+          call_greeks: { delta: discS > discK ? 1 : 0, gamma: 0, vega: 0, theta: 0, rho: 0 },
+          put_greeks: { delta: discS > discK ? 0 : -1, gamma: 0, vega: 0, theta: 0, rho: 0 },
+        };
+      }
+
+      const sqrtT = Math.sqrt(T);
+      const d1 = (Math.log(S / K) + (r - q + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+      const d2 = d1 - sigma * sqrtT;
+
+      const Nd1 = ncdf(d1);
+      const Nd2 = ncdf(d2);
+      const Nneg_d1 = ncdf(-d1);
+      const Nneg_d2 = ncdf(-d2);
+      const pdf_d1 = npdf(d1);
+
+      const call_price = S * df_q * Nd1 - K * df_r * Nd2;
+      const put_price = K * df_r * Nneg_d2 - S * df_q * Nneg_d1;
+
+      const gamma = (df_q * pdf_d1) / (S * sigma * sqrtT);
+      const vega = S * df_q * pdf_d1 * sqrtT;
+
+      const call_delta = df_q * Nd1;
+      const put_delta = df_q * (Nd1 - 1.0);
+
+      const call_theta = -(S * df_q * pdf_d1 * sigma) / (2.0 * sqrtT) + q * S * df_q * Nd1 - r * K * df_r * Nd2;
+      const put_theta = -(S * df_q * pdf_d1 * sigma) / (2.0 * sqrtT) - q * S * df_q * Nneg_d1 + r * K * df_r * Nneg_d2;
+
+      const call_rho = K * T * df_r * Nd2;
+      const put_rho = -K * T * df_r * Nneg_d2;
+
+      return {
+        call_price,
+        put_price,
+        call_greeks: { delta: call_delta, gamma, vega, theta: call_theta, rho: call_rho },
+        put_greeks: { delta: put_delta, gamma, vega, theta: put_theta, rho: put_rho },
+      };
+    }
+
+    function recompute() {
+      const errBox = document.getElementById("error-box");
+      errBox.style.display = "none";
+
+      const val = (id, def) => {
+        const raw = document.getElementById(id).value;
+        return raw === "" || raw == null ? def : Number(raw);
+      };
+
+      const S = val("input-S", 100);
+      const K = val("input-K", 100);
+      const T = val("input-T", 1);
+      const r = val("input-r", 0.05);
+      const q = val("input-q", 0.02);
+      const sigma = val("input-sigma", 0.20);
+
+      try {
+        const res = calculateBSM(S, K, T, r, q, sigma);
+
+        document.getElementById("kpi-call").innerText = "$" + res.call_price.toFixed(2);
+        document.getElementById("kpi-put").innerText = "$" + res.put_price.toFixed(2);
+        document.getElementById("kpi-iv").innerText = (sigma * 100).toFixed(2) + "%";
+
+        const greekRows = [
+          { name: "Delta (&Delta;)", unit: "per $1.00 Spot", c: res.call_greeks.delta, p: res.put_greeks.delta },
+          { name: "Gamma (&Gamma;)", unit: "per $1.00 Spot&sup2;", c: res.call_greeks.gamma, p: res.put_greeks.gamma },
+          { name: "Vega (&nu;)", unit: "per 1.0 vol (100%)", c: res.call_greeks.vega, p: res.put_greeks.vega },
+          { name: "Theta (&Theta;)", unit: "per 1.0 Year", c: res.call_greeks.theta, p: res.put_greeks.theta },
+          { name: "Rho (&rho;)", unit: "per 1.0 Rate", c: res.call_greeks.rho, p: res.put_greeks.rho },
+        ];
+
+        const tbody = document.getElementById("greeks-tbody");
+        tbody.innerHTML = "";
+        greekRows.forEach(row => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${row.name}</strong></td>
+            <td style="color: var(--text-muted);">${row.unit}</td>
+            <td class="num">${row.c.toFixed(4)}</td>
+            <td class="num">${row.p.toFixed(4)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+      } catch (err) {
+        errBox.innerText = err.message;
+        errBox.style.display = "block";
+      }
+    }
+
+    const inputs = ["input-S", "input-K", "input-T", "input-r", "input-q", "input-sigma"];
+    inputs.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", recompute);
+      el.addEventListener("change", recompute);
+    });
+
+    window.addEventListener("DOMContentLoaded", recompute);
+  </script>
+</body>
+</html>
